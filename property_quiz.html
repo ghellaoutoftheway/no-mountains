@@ -1,0 +1,1408 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Property Law Quiz — Open Note Exam Prep</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: #1a0a2e;
+            color: #f0f0f0;
+            line-height: 1.6;
+            padding: 1rem;
+        }
+        .container { max-width: 800px; margin: 0 auto; }
+
+        header { text-align: center; margin-bottom: 1.5rem; }
+        h1 { font-size: 1.6rem; color: #0b8043; margin-bottom: 0.3rem; }
+        .subtitle { font-size: 0.9rem; color: #69f0ae; margin-bottom: 1rem; }
+
+        /* Tab navigation */
+        .tab-nav {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.4rem;
+            margin-bottom: 1.5rem;
+            justify-content: center;
+        }
+        .tab-btn {
+            padding: 0.5rem 0.8rem;
+            border: 2px solid rgba(11,128,67,0.3);
+            border-radius: 20px;
+            background: rgba(255,255,255,0.05);
+            color: #69f0ae;
+            cursor: pointer;
+            font-size: 0.8rem;
+            font-weight: 600;
+            transition: all 0.2s;
+        }
+        .tab-btn:hover { border-color: #0b8043; color: #fff; }
+        .tab-btn.active {
+            background: #0b8043;
+            color: #fff;
+            border-color: #0b8043;
+        }
+        .tab-btn .badge {
+            display: inline-block;
+            background: rgba(0,0,0,0.3);
+            padding: 0 6px;
+            border-radius: 10px;
+            font-size: 0.7rem;
+            margin-left: 4px;
+        }
+
+        /* Score bar */
+        .score-bar {
+            background: rgba(255,255,255,0.05);
+            border-radius: 8px;
+            padding: 1rem 1.5rem;
+            margin-bottom: 1.5rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-left: 4px solid #0b8043;
+        }
+        .score-bar .score-text { font-size: 1.1rem; font-weight: 700; }
+        .score-bar .streak { color: #69f0ae; font-size: 0.9rem; }
+        .score-bar .reset-btn {
+            padding: 0.4rem 0.8rem;
+            border: 1px solid rgba(11,128,67,0.5);
+            border-radius: 6px;
+            background: transparent;
+            color: #0b8043;
+            cursor: pointer;
+            font-size: 0.8rem;
+        }
+        .score-bar .reset-btn:hover { background: rgba(11,128,67,0.2); }
+
+        /* Quiz section */
+        .quiz-section { display: none; }
+        .quiz-section.active { display: block; }
+
+        .section-header {
+            background: rgba(11,128,67,0.1);
+            border-radius: 8px;
+            padding: 1rem 1.5rem;
+            margin-bottom: 1rem;
+            border-left: 4px solid #0b8043;
+        }
+        .section-header h2 { font-size: 1.1rem; color: #0b8043; margin-bottom: 0.3rem; }
+        .section-header p { font-size: 0.85rem; color: #69f0ae; }
+        .section-header .progress-mini {
+            margin-top: 0.5rem;
+            height: 4px;
+            background: rgba(255,255,255,0.1);
+            border-radius: 2px;
+        }
+        .section-header .progress-mini-fill {
+            height: 100%;
+            background: #0b8043;
+            border-radius: 2px;
+            transition: width 0.3s;
+        }
+
+        /* Question card */
+        .question-card {
+            background: rgba(255,255,255,0.05);
+            border-radius: 10px;
+            padding: 1.5rem;
+            margin-bottom: 1rem;
+            border: 1px solid rgba(255,255,255,0.08);
+        }
+        .question-card.answered-correct {
+            border-color: rgba(52,211,153,0.4);
+            background: rgba(52,211,153,0.05);
+        }
+        .question-card.answered-wrong {
+            border-color: rgba(251,113,133,0.4);
+            background: rgba(251,113,133,0.05);
+        }
+        .q-number {
+            font-size: 0.75rem;
+            color: #0b8043;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            margin-bottom: 0.5rem;
+        }
+        .q-tag {
+            display: inline-block;
+            background: rgba(11,128,67,0.2);
+            color: #0b8043;
+            padding: 2px 8px;
+            border-radius: 4px;
+            font-size: 0.7rem;
+            margin-left: 0.5rem;
+        }
+        .q-tag.exam { background: rgba(46,125,50,0.2); color: #2e7d32; }
+        .q-text {
+            font-size: 1rem;
+            margin-bottom: 1rem;
+            line-height: 1.5;
+        }
+        .q-hypo {
+            background: rgba(105,240,174,0.1);
+            border-left: 3px solid #69f0ae;
+            padding: 0.8rem 1rem;
+            margin-bottom: 1rem;
+            border-radius: 0 6px 6px 0;
+            font-size: 0.9rem;
+            color: #c8e6c9;
+            font-style: italic;
+        }
+
+        /* Answer options */
+        .options { display: flex; flex-direction: column; gap: 0.5rem; }
+        .option-btn {
+            padding: 0.8rem 1rem;
+            border: 2px solid rgba(255,255,255,0.12);
+            border-radius: 8px;
+            background: rgba(255,255,255,0.03);
+            color: #e0e0e0;
+            cursor: pointer;
+            text-align: left;
+            font-size: 0.9rem;
+            transition: all 0.15s;
+        }
+        .option-btn:hover:not(.selected):not(.disabled) {
+            border-color: rgba(105,240,174,0.5);
+            background: rgba(105,240,174,0.1);
+        }
+        .option-btn.selected.correct {
+            border-color: #34d399;
+            background: rgba(52,211,153,0.15);
+            color: #34d399;
+        }
+        .option-btn.selected.wrong {
+            border-color: #fb7185;
+            background: rgba(251,113,133,0.15);
+            color: #fb7185;
+            text-decoration: line-through;
+        }
+        .option-btn.show-correct {
+            border-color: #34d399;
+            background: rgba(52,211,153,0.1);
+        }
+        .option-btn.disabled { cursor: default; opacity: 0.7; }
+
+        /* Explanation */
+        .explanation {
+            display: none;
+            margin-top: 1rem;
+            padding: 1rem;
+            background: rgba(255,255,255,0.05);
+            border-radius: 8px;
+            border-left: 3px solid #69f0ae;
+            font-size: 0.88rem;
+            line-height: 1.6;
+        }
+        .explanation.visible { display: block; }
+        .explanation strong { color: #0b8043; }
+        .explanation .one-sheeter-tip {
+            margin-top: 0.5rem;
+            padding: 0.5rem 0.8rem;
+            background: rgba(46,125,50,0.1);
+            border-radius: 6px;
+            font-size: 0.82rem;
+            color: #2e7d32;
+        }
+        .explanation .one-sheeter-tip::before { content: "📋 One-Sheeter Tip: "; font-weight: 700; }
+
+        /* Just Do 1 button */
+        .just-do-1 {
+            display: block;
+            margin: 1.5rem auto;
+            padding: 0.8rem 2rem;
+            background: linear-gradient(135deg, #0b8043, #69f0ae);
+            border: none;
+            border-radius: 25px;
+            color: #fff;
+            font-size: 1rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: transform 0.15s;
+        }
+        .just-do-1:hover { transform: scale(1.05); }
+
+        /* Pomodoro timer */
+        .timer-bar {
+            background: rgba(255,255,255,0.05);
+            border-radius: 8px;
+            padding: 0.8rem 1.2rem;
+            margin-bottom: 1.5rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .timer-display { font-size: 1.3rem; font-weight: 700; font-family: monospace; color: #0b8043; }
+        .timer-controls { display: flex; gap: 0.5rem; }
+        .timer-btn {
+            padding: 0.3rem 0.7rem;
+            border: 1px solid rgba(11,128,67,0.4);
+            border-radius: 6px;
+            background: transparent;
+            color: #0b8043;
+            cursor: pointer;
+            font-size: 0.8rem;
+        }
+        .timer-btn:hover { background: rgba(11,128,67,0.15); }
+
+        @media (max-width: 600px) {
+            .tab-btn { font-size: 0.7rem; padding: 0.4rem 0.6rem; }
+            .question-card { padding: 1rem; }
+        }
+    </style>
+
+    <style>
+    .hub-nav {
+        position: fixed;
+        top: 0; left: 0; right: 0;
+        z-index: 9999;
+        background: rgba(10,10,46,0.96);
+        backdrop-filter: blur(10px);
+        border-bottom: 1px solid rgba(255,255,255,0.08);
+        padding: 0.55rem 1.2rem;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1rem;
+        font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    }
+    .hub-nav a.hub-home {
+        color: #c4b5fd;
+        text-decoration: none;
+        font-weight: 700;
+        font-size: 0.85rem;
+        letter-spacing: 0.02em;
+        white-space: nowrap;
+    }
+    .hub-nav a.hub-home:hover { color: #fff; }
+    .hub-nav-links {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.4rem 0.8rem;
+        justify-content: flex-end;
+    }
+    .hub-nav-links a {
+        color: #a0a0c0;
+        text-decoration: none;
+        font-size: 0.75rem;
+        white-space: nowrap;
+        padding: 0.2rem 0.5rem;
+        border-radius: 6px;
+        transition: background 0.15s, color 0.15s;
+    }
+    .hub-nav-links a:hover { background: rgba(255,255,255,0.08); color: #fff; }
+    .hub-nav-links a.active { color: #fbbf24; font-weight: 600; }
+    body { padding-top: 42px !important; }
+    @media(max-width:600px){
+        .hub-nav-links { display: none; }
+    }
+    </style>
+
+</head>
+<body>
+<div class="hub-nav">
+        <a class="hub-home" href="index.html">i'yanna's no mountains ✦</a>
+        <div class="hub-nav-links">
+            <a href="index.html">🏠 Hub</a>
+            <a href="crim_law_quiz.html">Crim Quiz</a>
+            <a href="causation_quiz.html">Causation</a>
+            <a href="Rule-Flashcards.html">Crim Cards</a>
+            <a href="Exam-Writer-Simulator.html">Exam Writer</a>
+            <a href="herbert_language_guide.html">Herbert Guide</a>
+            <a href="crim_intoxication_causation_notes.html">Intox Notes</a>
+            <a href="contracts_study_tool.html">Contracts</a>
+            <a href="Contracts-Rule-Order.html">Rule Order</a>
+            <a href="contracts_reverse_quiz.html">Reverse Quiz</a>
+            <a href="property_quiz.html" class="active">Property Quiz</a>
+            <a href="property_mc.html">PROPERTY MC</a>
+            <a href="conlaw_quiz.html">Con Law Quiz</a>
+            <a href="conlaw_flashcards.html">Con Law Cards</a>
+            <a href="conlaw_rules.html">Con Law Rules</a>
+            <a href="exam_prep_checklists.html">Checklists</a>
+            <a href="exam_study_plan.html">Study Plan</a>
+            <a href="Mastery-Analytics.html">Mastery</a>
+        </div>
+    </div>
+<div style="max-width:960px;margin:0 auto;padding:10px 20px 0;"><a href="index.html" style="color:#fbbf24;text-decoration:none;font-size:0.9em;font-family:Segoe UI,sans-serif;">← Back to Study Hub</a></div>
+<div class="container">
+    <header>
+        <h1>🟢 Property Law Quiz Bank</h1>
+        <div class="subtitle">Howard University School of Law — Open Note (One-Sheeter)<br>Exam Date: May 5, 2026</div>
+    </header>
+
+    <!-- Timer -->
+    <div class="timer-bar">
+        <div class="timer-display" id="timer">25:00</div>
+        <div class="timer-controls">
+            <button class="timer-btn" onclick="startTimer()">▶ Start</button>
+            <button class="timer-btn" onclick="pauseTimer()">⏸ Pause</button>
+            <button class="timer-btn" onclick="resetTimer()">↺ Reset</button>
+        </div>
+    </div>
+
+    <!-- Score bar -->
+    <div class="score-bar">
+        <div>
+            <div class="score-text" id="score-display">0 / 0 correct</div>
+            <div class="streak" id="streak-display">🔥 Streak: 0</div>
+        </div>
+        <button class="reset-btn" onclick="resetAllQuizzes()">Reset All</button>
+    </div>
+
+    <!-- Tab navigation -->
+    <div class="tab-nav" id="tab-nav">
+        <button class="tab-btn active" onclick="switchSection('estates')">Estates <span class="badge" id="badge-estates">0/8</span></button>
+        <button class="tab-btn" onclick="switchSection('landlord-tenant')">L-T <span class="badge" id="badge-landlord-tenant">0/8</span></button>
+        <button class="tab-btn" onclick="switchSection('adverse-possession')">Adverse Poss <span class="badge" id="badge-adverse-possession">0/7</span></button>
+        <button class="tab-btn" onclick="switchSection('property-rights')">Prop Rights <span class="badge" id="badge-property-rights">0/6</span></button>
+        <button class="tab-btn" onclick="switchSection('concurrent-estates')">Concurrent <span class="badge" id="badge-concurrent-estates">0/6</span></button>
+        <button class="tab-btn" onclick="switchSection('servitudes')">Servitudes <span class="badge" id="badge-servitudes">0/7</span></button>
+        <button class="tab-btn" onclick="switchSection('land-transactions')">Land Txns <span class="badge" id="badge-land-transactions">0/6</span></button>
+    </div>
+
+    <button class="just-do-1" onclick="jumpToNextUnanswered()">⚡ Just Do 1</button>
+
+    <!-- ==================== ESTATES IN LAND (8 questions) ==================== -->
+    <div class="quiz-section active" id="section-estates">
+        <div class="section-header">
+            <h2>Estates in Land — Fee Simple & Future Interests</h2>
+            <p>Master the hierarchy: fee simple absolute, defeasible fees, life estates, reversions, remainders, executory interests, RAP.</p>
+            <div class="progress-mini"><div class="progress-mini-fill" id="progress-estates" style="width:0%"></div></div>
+        </div>
+
+        <div class="question-card" id="q-es1">
+            <div class="q-number">Estates Q1 <span class="q-tag exam">Open Note OK</span></div>
+            <div class="q-text">Which of the following best defines a "fee simple absolute"?</div>
+            <div class="options">
+                <button class="option-btn" onclick="answer('es1',this,0)">A. Ownership that lasts for a term of years and then reverts to the grantor</button>
+                <button class="option-btn" onclick="answer('es1',this,1)">B. An estate of indefinite duration with full power of disposition; can be passed to heirs and sold freely</button>
+                <button class="option-btn" onclick="answer('es1',this,2)">C. Ownership that is limited by a condition subsequent and can be forfeited</button>
+                <button class="option-btn" onclick="answer('es1',this,3)">D. An estate that automatically ends upon a specified event</button>
+            </div>
+            <div class="explanation" id="exp-es1">
+                <strong>B is correct.</strong> Fee simple absolute is the highest form of ownership—indefinite duration, descendible, alienable, and not subject to defeasance. No conditions, no time limits. It is the "gold standard" of estates. Options C and D describe defeasible fees; Option A describes a term of years.
+                <div class="one-sheeter-tip">Outline a quick hierarchy of estates: FSA at top (absolute ownership), then defeasible fees (with conditions), then life estates (duration of a life), then terms of years.</div>
+            </div>
+        </div>
+
+        <div class="question-card" id="q-es2">
+            <div class="q-number">Estates Q2</div>
+            <div class="q-hypo">O conveys "to A and her heirs, but if the property is ever used for commercial purposes, then to B and her heirs."</div>
+            <div class="q-text">What type of defeasible fee does A receive, and what future interest does B receive?</div>
+            <div class="options">
+                <button class="option-btn" onclick="answer('es2',this,0)">A. A has a fee simple subject to condition subsequent; B has a right of entry (power of termination)</button>
+                <button class="option-btn" onclick="answer('es2',this,1)">B. A has a fee simple determinable; B has an executory interest</button>
+                <button class="option-btn" onclick="answer('es2',this,2)">C. A has a fee simple subject to condition subsequent; B has a remainder</button>
+                <button class="option-btn" onclick="answer('es2',this,3)">D. A has a fee simple determinable; B has a reversion</button>
+            </div>
+            <div class="explanation" id="exp-es2">
+                <strong>A is correct.</strong> The language "but if...then to B" indicates a condition subsequent with a gift over to B. This is a fee simple subject to condition subsequent in A, and B has a right of entry (also called power of termination or right to re-enter). Note: "but if" = condition subsequent; "while" or "so long as" = determinable. When there's a gift over (to B), the future interest in the grantee is an executory interest only if the grantor doesn't have a reverting interest—but here, the structure is condition subsequent with right of entry.
+                <div class="one-sheeter-tip">Key distinction: Determinable = automatic termination (use "while," "so long as," "until"); Condition Subsequent = manual termination via forfeiture (use "but if," "provided that"). Right of entry is held by grantor if no gift over; executory interest if there's a gift over.</div>
+            </div>
+        </div>
+
+        <div class="question-card" id="q-es3">
+            <div class="q-number">Estates Q3</div>
+            <div class="q-hypo">O conveys "to A for life, then to B and her heirs."</div>
+            <div class="q-text">Identify the estate and all future interests.</div>
+            <div class="options">
+                <button class="option-btn" onclick="answer('es3',this,0)">A. A has a life estate; B has a remainder; O retains a reversion</button>
+                <button class="option-btn" onclick="answer('es3',this,1)">B. A has a life estate; B has a vested remainder in fee simple absolute; O retains nothing</button>
+                <button class="option-btn" onclick="answer('es3',this,2)">C. A has a defeasible fee; B has a right of entry</button>
+                <button class="option-btn" onclick="answer('es3',this,3)">D. A has a life estate; B has a contingent remainder; O has a right of entry</button>
+            </div>
+            <div class="explanation" id="exp-es3">
+                <strong>B is correct.</strong> A life estate is carved out (to A for life). B is given the remainder, which vests immediately upon creation (B is identified and there's no condition precedent). Since the remainder is in fee simple absolute (B gets "and her heirs"), it will definitely take. O has fully disposed of the property, so O retains no reversionary interest.
+                <div class="one-sheeter-tip">Remainder test: Is the taker identified? Yes (B). Is there a condition that must occur before the remainder takes? No. Then it's vested. Could the property revert to O? No (B takes fee simple absolute). So O has no reversion.</div>
+            </div>
+        </div>
+
+        <div class="question-card" id="q-es4">
+            <div class="q-number">Estates Q4</div>
+            <div class="q-text">Under the Rule Against Perpetuities, which interest is MOST likely to violate RAP?</div>
+            <div class="options">
+                <button class="option-btn" onclick="answer('es4',this,0)">A. A remainder to a named individual (e.g., "to Sarah and her heirs")</button>
+                <button class="option-btn" onclick="answer('es4',this,1)">B. An executory interest in a person not yet born, contingent on an event that might occur more than 21 years after all lives in being</button>
+                <button class="option-btn" onclick="answer('es4',this,2)">C. A reversion retained by the grantor</button>
+                <button class="option-btn" onclick="answer('es4',this,3)">D. A right of entry held by the original grantor</button>
+            </div>
+            <div class="explanation" id="exp-es4">
+                <strong>B is correct.</strong> RAP voids any interest that might not vest or terminate within lives in being + 21 years. Executory interests in unborn persons, especially contingent on remote events, are classic RAP violators. Note: Interests retained by the grantor (reversion, right of entry) are exempt from RAP. Remainders to named living people are also safe.
+                <div class="one-sheeter-tip">RAP applies to: contingent remainders, vested remainders subject to divestment, executory interests, AND powers of appointment. Exempt: reversions, rights of entry, vested remainders subject to open (if measuring life is identified).</div>
+            </div>
+        </div>
+
+        <div class="question-card" id="q-es5">
+            <div class="q-number">Estates Q5</div>
+            <div class="q-hypo">O conveys "to A and her heirs, but if the land is ever used for a tavern, then to C and her heirs." C dies, and C's will passes her interest to D.</div>
+            <div class="q-text">What happens to the interest that C had? Can D enforce it?</div>
+            <div class="options">
+                <button class="option-btn" onclick="answer('es5',this,0)">A. C's interest died with C; D has no enforceable right</button>
+                <button class="option-btn" onclick="answer('es5',this,1)">B. C had an executory interest, which is descendible and transferable, so D can enforce it if the condition occurs</button>
+                <button class="option-btn" onclick="answer('es5',this,2)">C. C had a right of entry, which is personal to C and does not pass to D</button>
+                <button class="option-btn" onclick="answer('es5',this,3)">D. D becomes the new owner of the property immediately upon C's death</D>
+            </div>
+            <div class="explanation" id="exp-es5">
+                <strong>B is correct.</strong> C received an executory interest (gift over on condition). Executory interests are property interests that can be inherited, devised, and assigned. C's executory interest passes to D under C's will. D can now enforce it. If the condition (use as tavern) occurs, D's interest will vest, and D can take the property. This contrasts with rights of entry (in the original grantor), which traditionally were not assignable—though modern law is changing this rule in some jurisdictions.
+            </div>
+        </div>
+
+        <div class="question-card" id="q-es6">
+            <div class="q-number">Estates Q6</div>
+            <div class="q-hypo">O conveys "to A for life, then to B if B survives A, and if B does not survive A, then to C."</div>
+            <div class="q-text">Classify B's interest.</div>
+            <div class="options">
+                <button class="option-btn" onclick="answer('es6',this,0)">A. Vested remainder subject to divestment</button>
+                <button class="option-btn" onclick="answer('es6',this,1)">B. Contingent remainder</button>
+                <button class="option-btn" onclick="answer('es6',this,2)">C. Executory interest</C>
+                <button class="option-btn" onclick="answer('es6',this,3)">D. Vested remainder subject to open</button>
+            </div>
+            <div class="explanation" id="exp-es6">
+                <strong>B is correct.</strong> B's interest is a contingent remainder because it is subject to the condition precedent: "B must survive A." Until A dies and we know whether B survived, B's remainder is contingent. If the conveyance had been "to A for life, then to B, but if B dies before A, then to C," B would have a vested remainder subject to divestment.
+                <div class="one-sheeter-tip">Condition precedent = contingent remainder (condition must be satisfied before remainder vests). Condition subsequent = vested remainder subject to divestment (interest vests, then might be divested).</div>
+            </div>
+        </div>
+
+        <div class="question-card" id="q-es7">
+            <div class="q-number">Estates Q7</div>
+            <div class="q-text">O conveys "to A and her heirs as long as the property remains a family home, then to B and her heirs." Which statement is correct?</div>
+            <div class="options">
+                <button class="option-btn" onclick="answer('es7',this,0)">A. A has a fee simple determinable; B has a vested remainder in fee simple absolute</button>
+                <button class="option-btn" onclick="answer('es7',this,1)">B. A has a fee simple determinable; B has a possibility of reverter</B>
+                <button class="option-btn" onclick="answer('es7',this,2)">C. A has a fee simple subject to condition subsequent; B has a right of entry</button>
+                <button class="option-btn" onclick="answer('es7',this,3)">D. A has a life estate; O has a reversion</button>
+            </div>
+            <div class="explanation" id="exp-es7">
+                <strong>A is correct.</strong> The phrase "as long as" signals a fee simple determinable (automatic termination upon condition breach). Because there is a gift over to B (not back to O), B receives an executory interest—specifically, a shifting executory interest. When the condition is breached, the property automatically shifts from A to B. Since B's interest will definitely take (one day, the property will not be a family home), B has a vested executory interest, or put differently, a vested remainder in fee simple absolute (in a determinable).
+                <div class="one-sheeter-tip">Gift over to third party = executory interest in the grantee; no gift over (reverts to grantor) = possibility of reverter. Language: "as long as" = determinable; "but if" = condition subsequent.</div>
+            </div>
+        </div>
+
+        <div class="question-card" id="q-es8">
+            <div class="q-number">Estates Q8</div>
+            <div class="q-text">What is the "fertile octogenarian" problem, and why is it a concern under RAP?</div>
+            <div class="options">
+                <button class="option-btn" onclick="answer('es8',this,0)">A. An elderly person who has a life estate cannot have children, so their interest is automatically valid under RAP</button>
+                <button class="option-btn" onclick="answer('es8',this,1)">B. Even a very old person might legally have children, so any executory interest contingent on their having children might vest beyond the RAP perpetuities period</B>
+                <button class="option-btn" onclick="answer('es8',this,2)">C. An 80-year-old grantor cannot create valid future interests</button>
+                <button class="option-btn" onclick="answer('es8',this,3)">D. RAP prohibits property gifts to people over 80 years old</button>
+            </div>
+            <div class="explanation" id="exp-es8">
+                <strong>B is correct.</strong> The "fertile octogenarian" is a RAP pitfall: the law presumes anyone (even an 80-year-old) could have a child, so a contingency like "to the children of X" might include a child born many years in the future—beyond the RAP period. For example, "to X for life, then to X's children who graduate college" violates RAP if one of X's children might graduate college more than 21 years after X and all measuring lives die. Modern perpetuities acts often include presumptions (e.g., after age 55, presume infertile), but the traditional rule is the fertile octogenarian problem.
+                <div class="one-sheeter-tip">RAP shortcuts: Look for "if...then," "when," "condition" language. Identify who must survive or when an event must happen. Can it happen beyond lives + 21 years? If yes, RAP is violated. Use a measuring life: the grantor, the measuring person, or all people alive at the grant.</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== LANDLORD-TENANT (8 questions) ==================== -->
+    <div class="quiz-section" id="section-landlord-tenant">
+        <div class="section-header">
+            <h2>Landlord-Tenant Law</h2>
+            <p>Tenancy types, duties, warranties, constructive eviction, assignment vs. sublease.</p>
+            <div class="progress-mini"><div class="progress-mini-fill" id="progress-landlord-tenant" style="width:0%"></div></div>
+        </div>
+
+        <div class="question-card" id="q-lt1">
+            <div class="q-number">L-T Q1</div>
+            <div class="q-text">Which of the following BEST describes a "tenancy for a term of years"?</div>
+            <div class="options">
+                <button class="option-btn" onclick="answer('lt1',this,0)">A. A lease with no fixed end date, continuing from period to period until terminated by either party</button>
+                <button class="option-btn" onclick="answer('lt1',this,1)">B. A lease for a fixed duration (e.g., one year, five years) with a specific beginning and end date known at the outset</button>
+                <button class="option-btn" onclick="answer('lt1',this,2)">C. A lease that continues so long as the tenant pays rent, with no right to terminate by either party</c>
+                <button class="option-btn" onclick="answer('lt1',this,3)">D. A lease that can be terminated at any moment by the landlord without cause</button>
+            </div>
+            <div class="explanation" id="exp-lt1">
+                <strong>B is correct.</strong> A tenancy for a term of years (or term of tenancy) has a fixed, certain duration established at lease inception. It can be for any duration: one month, one year, 10 years, etc. The key is certainty—both parties know when it ends. Option A describes a periodic tenancy; Option D describes a tenancy at will.
+                <div class="one-sheeter-tip">Four tenancy types: (1) Term of years—fixed end date; (2) Periodic—month-to-month, year-to-year, continues until notice; (3) At will—either party can terminate anytime; (4) At sufferance—tenant wrongfully holds over.</div>
+            </div>
+        </div>
+
+        <div class="question-card" id="q-lt2">
+            <div class="q-number">L-T Q2</div>
+            <div class="q-hypo">Landlord and Tenant orally agree that Tenant will rent an apartment for "as long as Tenant wants to live there." Neither party specifies an end date. Tenant pays monthly rent.</div>
+            <div class="q-text">What type of tenancy is created?</div>
+            <div class="options">
+                <button class="option-btn" onclick="answer('lt2',this,0)">A. A term of years for one month (because rent is monthly)</A>
+                <button class="option-btn" onclick="answer('lt2',this,1)">B. A periodic tenancy (month-to-month, because rent is paid monthly and the agreement is indefinite)</B>
+                <button class="option-btn" onclick="answer('lt2',this,2)">C. A tenancy at will (because either party can terminate at any time)</C>
+                <button class="option-btn" onclick="answer('lt2',this,3)">D. No valid lease (because it was oral and the term is too indefinite)</D>
+            </div>
+            <div class="explanation" id="exp-lt2">
+                <strong>B is correct.</strong> When the lease term is indefinite but rent is paid at regular intervals (monthly), courts imply a periodic tenancy. This is month-to-month unless the parties specify otherwise. Either party can terminate by giving proper notice (typically one month). Note: In most jurisdictions, an oral lease for more than one year violates the Statute of Frauds, but an oral month-to-month periodic tenancy is valid.
+                <div class="one-sheeter-tip">Statute of Frauds for leases: In most states, leases over one year must be in writing. But periodic tenancies (no fixed term) can be oral.</div>
+            </div>
+        </div>
+
+        <div class="question-card" id="q-lt3">
+            <div class="q-number">L-T Q3</div>
+            <div class="q-hypo">Tenant's apartment has a leaking roof, non-functioning heat, and mold. These conditions make the apartment unsafe and uninhabitable. Tenant stops paying rent. Landlord files for eviction.</div>
+            <div class="q-text">What is Tenant's best defense?</div>
+            <div class="options">
+                <button class="option-btn" onclick="answer('lt3',this,0)">A. Breach of implied warranty of habitability; rent abatement defense to eviction</A>
+                <button class="option-btn" onclick="answer('lt3',this,1)">B. Tenant can simply move out and refuse to pay further rent—no defense is needed</B>
+                <button class="option-btn" onclick="answer('lt3',this,2)">C. Landlord breached the duty to repair, but Tenant still must pay rent and can only sue for damages</C>
+                <button class="option-btn" onclick="answer('lt3',this,3)">D. Constructive eviction; Tenant must immediately vacate to preserve the defense</D>
+            </div>
+            <div class="explanation" id="exp-lt3">
+                <strong>A is correct.</strong> All residential leases include an implied warranty of habitability—the property must be safe and fit for human occupancy. If the landlord breaches this warranty, the tenant can: (1) withhold rent (rent abatement), (2) repair and deduct from rent (repair-and-deduct), or (3) defend an eviction with the habitability breach. Option D (constructive eviction) requires the tenant to actually vacate; it's a different remedy. The habitability defense allows the tenant to stay while withholding rent.
+                <div class="one-sheeter-tip">Warranty of habitability applies to residential leases only. It cannot be waived. Tenant remedies: abate rent, repair-and-deduct, defend eviction, or sue for damages. Tenant must give notice to landlord and allow time to cure.</div>
+            </div>
+        </div>
+
+        <div class="question-card" id="q-lt4">
+            <div class="q-number">L-T Q4</div>
+            <div class="q-text">When does a "constructive eviction" occur, and what must Tenant do to preserve this remedy?</div>
+            <div class="options">
+                <button class="option-btn" onclick="answer('lt4',this,0)">A. When landlord fails to heat the building; tenant may stay and withhold rent</A>
+                <button class="option-btn" onclick="answer('lt4',this,1)">B. When conditions are so bad that the tenant is forced to vacate; tenant must leave the premises within a reasonable time to use this defense</B>
+                <button class="option-btn" onclick="answer('lt4',this,2)">C. When the landlord locks the tenant out; this is always wrongful regardless of rent owed</C>
+                <button class="option-btn" onclick="answer('lt4',this,3)">D. When the tenant files a complaint with the housing authority</D>
+            </div>
+            <div class="explanation" id="exp-lt4">
+                <strong>B is correct.</strong> Constructive eviction is when the landlord's breach of the warranty of habitability (or implied covenant of quiet enjoyment) is so severe that the tenant is forced to abandon the premises. To preserve the defense: (1) the conditions must be so bad the premises are uninhabitable, (2) the tenant must give notice to the landlord, (3) the tenant must vacate within a reasonable time, and (4) the tenant must not return. Constructive eviction is a complete escape from the lease—the tenant is no longer liable for future rent. This is different from abatement (stay and withhold rent).
+                <div class="one-sheeter-tip">Habitability breach = can stay and abate rent. Constructive eviction = must leave the premises to escape liability. Choose strategically: stay (abatement) or leave (constructive eviction)?</div>
+            </div>
+        </div>
+
+        <div class="question-card" id="q-lt5">
+            <div class="q-number">L-T Q5</div>
+            <div class="q-hypo">Tenant's lease requires written consent from Landlord before assignment. Tenant assigns the lease to AssigneeX without permission. AssigneeX pays rent for six months, then defaults.</div>
+            <div class="q-text">Can Landlord recover from Tenant for the default?</div>
+            <div class="options">
+                <button class="option-btn" onclick="answer('lt5',this,0)">A. No—once assigned, Tenant is released from liability; only AssigneeX is liable</A>
+                <button class="option-btn" onclick="answer('lt5',this,1)">B. Yes—Tenant remains liable on the original lease covenant even after a valid assignment</B>
+                <button class="option-btn" onclick="answer('lt5',this,2)">C. Yes—Tenant breached the no-assignment clause, and also remains liable as an original lessee</C>
+                <button class="option-btn" onclick="answer('lt5',this,3)">D. No—AssigneeX is the sole occupant and responsible party</D>
+            </div>
+            <div class="explanation" id="exp-lt5">
+                <strong>C is correct.</strong> When a lessee assigns the lease, the original lessee remains liable on the lease covenants (privity of contract)—this liability survives assignment. Additionally, Tenant breached the covenant requiring consent before assignment. Landlord can sue Tenant for the unpaid rent. The assignee (AssigneeX) is liable to Landlord directly only if there is privity of estate (the assignee took "the whole remaining term")—but the original Tenant remains liable regardless.
+                <div class="one-sheeter-tip">Assignment liability: Original lessee stays liable (privity of contract). Assignee is liable only if they have privity of estate (whole remaining term). Landlord can collect from either or both. Sublease is different—sublessee is NOT in privity of estate with landlord.</div>
+            </div>
+        </div>
+
+        <div class="question-card" id="q-lt6">
+            <div class="q-number">L-T Q6</div>
+            <div class="q-text">What is the key difference between an "assignment" and a "sublease"?</div>
+            <div class="options">
+                <button class="option-btn" onclick="answer('lt6',this,0)">A. In an assignment, the tenant transfers the whole remaining lease term; in a sublease, the tenant retains some portion of the remaining term</A>
+                <button class="option-btn" onclick="answer('lt6',this,1)">B. An assignment requires the landlord's written consent; a sublease does not</B>
+                <button class="option-btn" onclick="answer('lt6',this,2)">C. In an assignment, the assignee is in privity of estate with the landlord; in a sublease, the sublessee is only in privity of contract with the original lessee</C>
+                <button class="option-btn" onclick="answer('lt6',this,3)">D. An assignment is permanent; a sublease is always temporary</D>
+            </div>
+            <div class="explanation" id="exp-lt6">
+                <strong>A is correct.</strong> The critical distinction: If the tenant transfers the entire remaining lease term, it is an assignment. If the tenant retains any portion of the remaining term (even one day), it is a sublease. Example: Lease for three years; tenant transfers the remaining two years and 11 months = assignment. Tenant transfers the remaining two years and retains the last one month = sublease. Privity of estate exists only with assignments; sublessees have no privity of estate with the landlord and cannot be held liable by the landlord directly.
+                <div class="one-sheeter-tip">Test: Does the transferee take the entire remaining term? Yes = assignment (whole term). No = sublease (retained some time). This matters for liability: assignee can be sued directly; sublessee cannot.</div>
+            </div>
+        </div>
+
+        <div class="question-card" id="q-lt7">
+            <div class="q-number">L-T Q7</div>
+            <div class="q-hypo">Landlord's building is damaged by an earthquake, making all units uninhabitable. Landlord tells all tenants the building will be demolished in 30 days.</div>
+            <div class="q-text">Can the tenants be forced to continue paying rent? Do they have any claims?</div>
+            <div class="options">
+                <button class="option-btn" onclick="answer('lt7',this,0)">A. Yes, tenants must continue paying rent; the earthquake is a force majeure event, not landlord's fault</A>
+                <button class="option-btn" onclick="answer('lt7',this,1)">B. No—the landlord has breached the warranty of habitability, and tenants can vacate without further rent liability</B>
+                <button class="option-btn" onclick="answer('lt7',this,2)">C. No—the doctrine of frustration of purpose excuses the lease</C>
+                <button class="option-btn" onclick="answer('lt7',this,3)">D. Tenants may sue for specific performance to force the landlord to repair the building</D>
+            </div>
+            <div class="explanation" id="exp-lt7">
+                <strong>B is correct.</strong> Whether the damage is caused by the landlord's negligence or a natural disaster, the building is uninhabitable. Tenants can invoke the warranty of habitability defense—the landlord has failed to maintain the premises in habitable condition. Tenants can vacate and terminate the lease (constructive eviction) or abate rent. Some jurisdictions have "acts of God" clauses in leases, but these cannot eliminate the warranty of habitability in residential leases. Frustration of purpose (option C) rarely excuses a lease. Note: The lease typically terminates if the building is destroyed, but the breach of the warranty of habitability is the tenant's best defense.
+                <div class="one-sheeter-tip">Acts of God don't excuse the warranty of habitability. Uninhabitable = breach, even if not landlord's fault. Tenants can leave and recover rent already paid for the uninhabitable period.</div>
+            </div>
+        </div>
+
+        <div class="question-card" id="q-lt8">
+            <div class="q-number">L-T Q8</div>
+            <div class="q-text">What duty does a tenant owe with respect to the property during the tenancy?</div>
+            <div class="options">
+                <button class="option-btn" onclick="answer('lt8',this,0)">A. Tenant must repair all damage, including structural defects and major systems</A>
+                <button class="option-btn" onclick="answer('lt8',this,1)">B. Tenant must use the property in a reasonable manner and make only ordinary, non-structural repairs; major repairs are the landlord's responsibility</B>
+                <button class="option-btn" onclick="answer('lt8',this,2)">C. Tenant must maintain the property exactly as it was at lease inception; any wear and tear is tenant's responsibility</C>
+                <button class="option-btn" onclick="answer('lt8',this,3)">D. Tenant has no duty to repair; all repairs are the landlord's sole responsibility</D>
+            </div>
+            <div class="explanation" id="exp-lt8">
+                <strong>B is correct.</strong> The tenant must use the property as a reasonable person would use similar property. Tenant is liable for: (1) ordinary repairs and maintenance (e.g., cleaning, minor fixes, painting), (2) damage caused by tenant's negligence or misconduct, but NOT for (3) structural defects, (4) major system failures (heating, plumbing, roof), (5) ordinary wear and tear, or (6) latent defects. The landlord is responsible for major repairs. At the end of the lease, the tenant must return the property in substantially the same condition, excepting ordinary wear and tear.
+                <div class="one-sheeter-tip">Tenant duties: Ordinary care (reasonable use), pay rent, maintain minor upkeep. Landlord duties: Habitability warranty, major repairs, structure. Wear and tear = not tenant's fault.</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== ADVERSE POSSESSION (7 questions) ==================== -->
+    <div class="quiz-section" id="section-adverse-possession">
+        <div class="section-header">
+            <h2>Adverse Possession</h2>
+            <p>Five elements: continuous, open & notorious, actual, exclusive, hostile. Tacking, disability, color of title.</p>
+            <div class="progress-mini"><div class="progress-mini-fill" id="progress-adverse-possession" style="width:0%"></div></div>
+        </div>
+
+        <div class="question-card" id="q-ap1">
+            <div class="q-number">Adverse Poss Q1</div>
+            <div class="q-text">Which of the following is NOT a required element of adverse possession?</div>
+            <div class="options">
+                <button class="option-btn" onclick="answer('ap1',this,0)">A. The possession must be actual and exclusive</A>
+                <button class="option-btn" onclick="answer('ap1',this,1)">B. The possession must be continuous for the statutory period (varies by state, typically 7-21 years)</B>
+                <button class="option-btn" onclick="answer('ap1',this,2)">C. The possession must be open and notorious</C>
+                <button class="option-btn" onclick="answer('ap1',this,3)">D. The adverse possessor must have the actual present intent to claim ownership or ownership documents</D>
+            </div>
+            <div class="explanation" id="exp-ap1">
+                <strong>D is correct.</strong> While the possession must be hostile (adversarial to the true owner's interests), the adverse possessor does not need to have a present intent to own or to possess ownership documents. "Hostile" means without permission; the adverse possessor's subjective state of mind is largely irrelevant. The five elements are: (1) actual, (2) open and notorious, (3) exclusive, (4) continuous, and (5) hostile. The statutory period varies (7-21 years depending on jurisdiction and color of title).
+                <div class="one-sheeter-tip">The "hostile" element means: without permission from the true owner. Courts differ on whether subjective intent matters. Most modern courts don't require the adverse possessor to believe they own the land—just that they possess it without permission.</div>
+            </div>
+        </div>
+
+        <div class="question-card" id="q-ap2">
+            <div class="q-number">Adverse Poss Q2</div>
+            <div class="q-hypo">In 1990, Alice began using a corner of Bob's vacant lot to park her car and store garden tools. She did this openly, without asking Bob's permission. The statutory period in this state is 21 years. Bob was aware of Alice's use but did nothing. In 2011, Alice sued to claim title by adverse possession.</div>
+            <div class="q-text">Can Alice succeed? Why or why not?</div>
+            <div class="options">
+                <button class="option-btn" onclick="answer('ap2',this,0)">A. Yes—Alice has possessed the land openly and without permission for 21 years</A>
+                <button class="option-btn" onclick="answer('ap2',this,1)">B. No—Alice did not satisfy the element of exclusivity because Bob was also aware of the use</B>
+                <button class="option-btn" onclick="answer('ap2',this,2)">C. No—21 years have not passed; only 21 years had passed by 2011, which is not enough time</C>
+                <button class="option-btn" onclick="answer('ap2',this,3)">D. Yes—Bob's knowledge and inaction constitutes permission, making the possession hostile and justified</D>
+            </div>
+            <div class="explanation" id="exp-ap2">
+                <strong>A is correct.</strong> Alice satisfies all five elements: (1) Actual—she uses the corner, (2) Open and notorious—it's visible and known to Bob, (3) Exclusive—she treats it as her own space, (4) Continuous—for 21 years without interruption, (5) Hostile—without permission. Bob's knowledge and inaction do NOT constitute permission; in fact, they support hostility. Alice can claim title. Note: Some jurisdictions do NOT require the adverse possessor to be unaware of non-permission; others (like New Hampshire) require "knowing" possession.
+                <div class="one-sheeter-tip">Don't confuse "acquiescence" with "permission." Bob's inaction doesn't grant Alice permission; it just allows the clock to run. Hostile = without permission, full stop. Bob's knowledge is irrelevant in most jurisdictions.</div>
+            </div>
+        </div>
+
+        <div class="question-card" id="q-ap3">
+            <div class="q-number">Adverse Poss Q3</div>
+            <div class="q-hypo">Alice entered a vacant lot in 2000 and began farming it. She worked the land openly for 10 years. In 2010, Alice stopped farming and abandoned the property. The statutory period is 21 years.</div>
+            <div class="q-text">What happens to Alice's claim to adverse possession?</div>
+            <div class="options">
+                <button class="option-btn" onclick="answer('ap3',this,0)">A. The clock resets when Alice abandons the land; she has no claim</A>
+                <button class="option-btn" onclick="answer('ap3',this,1)">B. The ten years of possession count only if Alice can "tack" them to a successor's possession</B>
+                <button class="option-btn" onclick="answer('ap3',this,2)">C. Alice's possession is not adverse anymore because she abandoned it, so she cannot claim title</C>
+                <button class="option-btn" onclick="answer('ap3',this,3)">D. If Alice does not resume possession within a reasonable time, her claim expires</D>
+            </div>
+            <div class="explanation" id="exp-ap3">
+                <strong>C is correct.</strong> The "continuity" element requires uninterrupted possession. If Alice abandons the land, her possession is no longer continuous, and the statutory period clock may restart (or be broken entirely, depending on the jurisdiction). Abandonment is a break in continuity. Alice would need to resume possession and complete another full statutory period. Tacking (option B) allows a successor or heir to add their possession time to the original possessor's, but only if there is an unbroken chain of possession—Alice's abandonment breaks the chain.
+                <div class="one-sheeter-tip">Continuity = no gaps. If the adverse possessor abandons the property, continuity is broken. Tacking requires an unbroken chain of possession (privity between possessors); a gap breaks the chain and resets the clock.</div>
+            </div>
+        </div>
+
+        <div class="question-card" id="q-ap4">
+            <div class="q-number">Adverse Poss Q4</div>
+            <div class="q-hypo">Alice entered land in 1995 and possessed it openly for 15 years. In 2010, she sold the land to Bob (by quitclaim deed, not claiming any legal title). Bob continued Alice's possession openly for 6 more years (2010-2016). The statutory period is 21 years.</div>
+            <div class="q-text">Can Bob now claim title by adverse possession?</div>
+            <div class="options">
+                <button class="option-btn" onclick="answer('ap4',this,0)">A. No—Bob took the land from Alice, not from the true owner, so he lacks privity</A>
+                <button class="option-btn" onclick="answer('ap4',this,1)">B. Yes—Bob can "tack" Alice's 15 years to his 6 years (21 total) and claim title, because there is privity between Alice and Bob</B>
+                <button class="option-btn" onclick="answer('ap4',this,2)">C. No—Bob cannot tack because a quitclaim deed breaks the chain of privity</C>
+                <button class="option-btn" onclick="answer('ap4',this,3)">D. Only if Bob paid value for the quitclaim deed can he claim adverse possession</D>
+            </div>
+            <div class="explanation" id="exp-ap4">
+                <strong>B is correct.</strong> Tacking allows successive possessors to add their possession time together if there is "privity" between them—a connection in the chain of possession (e.g., sale, devise, gift). Alice and Bob have privity: Alice sold to Bob. Thus, Bob can tack Alice's 15 years to his 6 years = 21 total years, meeting the statutory period. Bob can claim title as the adverse possessor. The type of deed (quitclaim vs. warranty) does not matter—what matters is that there is a transaction showing privity.
+                <div class="one-sheeter-tip">Tacking: Successive possessor can add prior possessor's time if there's privity (a legal connection: sale, devise, inheritance). Alice → Bob = privity. Total time = 21 years. Tacking is valid.</div>
+            </div>
+        </div>
+
+        <div class="question-card" id="q-ap5">
+            <div class="q-number">Adverse Poss Q5</div>
+            <div class="q-text">What is "color of title," and how does it affect adverse possession claims?</div>
+            <div class="options">
+                <button class="option-btn" onclick="answer('ap5',this,0)">A. Color of title is a document (like a deed) that the adverse possessor claims gives them some right to the land</A>
+                <button class="option-btn" onclick="answer('ap5',this,1)">B. Color of title is required for adverse possession; without it, the claim fails</B>
+                <button class="option-btn" onclick="answer('ap5',this,2)">C. Color of title is optional but, if present, may reduce the required statutory period (e.g., from 21 years to 7 years)</C>
+                <button class="option-btn" onclick="answer('ap5',this,3)">D. Color of title means the adverse possessor has painted or marked the boundary of the land</D>
+            </div>
+            <div class="explanation" id="exp-ap5">
+                <strong>C is correct.</strong> Color of title is a document that purports to transfer title but is defective (e.g., a forged deed, a deed executed without proper authority, or a deed from someone who had no right to convey). Color of title is not required, but if present, many jurisdictions reduce the statutory period. For example, with color of title, adverse possession might take only 7-10 years instead of 21. Additionally, color of title allows the adverse possessor to claim constructive possession of the entire parcel described in the defective document, even if they physically occupy only part of it.
+                <div class="one-sheeter-tip">Color of title = defective document claiming to convey title. Benefit: Shorter statutory period, constructive possession of the whole parcel (not just the area physically occupied). Common: invalid deeds, deeds from non-owner, recording errors.</div>
+            </div>
+        </div>
+
+        <div class="question-card" id="q-ap6">
+            <div class="q-number">Adverse Poss Q6</div>
+            <div class="q-hypo">The true owner of land suffers a mental illness and is placed under guardianship in 1990. A third party begins openly possessing the land in 1995. The statutory period is 21 years. The owner dies in 2018.</div>
+            <div class="q-text">Does the "disability" rule affect the adverse possession clock?</div>
+            <div class="options">
+                <button class="option-btn" onclick="answer('ap6',this,0)">A. No—the disability rule is rarely applied and does not suspend the statute</A>
+                <button class="option-btn" onclick="answer('ap6',this,1)">B. Yes—the statute is tolled while the owner is under a disability (mental illness, minority); the statutory period runs from the disability end, not from the possession start</B>
+                <button class="option-btn" onclick="answer('ap6',this,2)">C. Yes—but the tolling applies only to minors, not to mentally ill adults</C>
+                <button class="option-btn" onclick="answer('ap6',this,3)">D. No—the true owner's disability does not affect the adverse possessor's rights</D>
+            </div>
+            <div class="explanation" id="exp-ap6">
+                <strong>B is correct.</strong> Many jurisdictions have "disability" or "tolling" rules that suspend the adverse possession statute when the true owner is under a disability (minority, mental illness, imprisonment, etc.) at the time the adverse possession begins. In this example, the true owner was already disabled when the third party began possessing in 1995. The statute is tolled, meaning the clock does not start running until the disability is removed or a reasonable time passes. When the owner dies in 2018 (23 years after possession began), the heir might have additional time to sue depending on the jurisdiction's tolling rules. This is a policy-driven protection for vulnerable owners.
+                <div class="one-sheeter-tip">Disability rule: If true owner is disabled (minor, mentally ill, etc.) when possession begins, statute is tolled (paused). Clock starts when disability is removed or at a reasonable time (often 10 years). Protects vulnerable owners.</div>
+            </div>
+        </div>
+
+        <div class="question-card" id="q-ap7">
+            <div class="q-number">Adverse Poss Q7</div>
+            <div class="q-hypo">Alice fences and uses a neighboring parcel believing it is part of her own property (honest mistake). She openly farms it for 21 years without the true owner's permission. The true owner knew of Alice's use but never objected.</div>
+            <div class="q-text">Can Alice claim title by adverse possession under the "good faith" or "mistaken boundary" doctrine?</div>
+            <div class="options">
+                <button class="option-btn" onclick="answer('ap7',this,0)">A. No—Alice's good faith mistake does not matter; the use is not hostile because she thought it was her own property</A>
+                <button class="option-btn" onclick="answer('ap7',this,1)">B. Yes—Alice's honest mistake makes her possession "good faith adverse possession," which is valid in all states</B>
+                <button class="option-btn" onclick="answer('ap7',this,2)">C. Maybe—some states recognize good faith adverse possession or color of title based on mistaken boundary, while others do not; this is jurisdictional</C>
+                <button class="option-btn" onclick="answer('ap7',this,3)">D. No—the true owner's knowledge and inaction constitute permission, so Alice's possession is permissive</D>
+            </div>
+            <div class="explanation" id="exp-ap7">
+                <strong>C is correct.</strong> This is a split in authority. Traditional common law: hostility is satisfied if possession is without permission, regardless of the possessor's mental state—so Alice's good faith belief does NOT help her. However, some modern jurisdictions (e.g., California) recognize "good faith adverse possession," where an honest mistake by the possessor (mistaken boundary, bad surveying) is sufficient. Other states have separate "color of title" doctrine. The outcome depends on the jurisdiction. A clear statute or case law is essential when answering an exam question on this issue.
+                <div class="one-sheeter-tip">Good faith adverse possession: Not universally recognized. Traditional rule: subjective intent doesn't matter (hostile = without permission, period). Modern trend: Some states honor good faith claimants. Check your jurisdiction's statute on this.</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== PROPERTY RIGHTS & POSSESSION (6 questions) ==================== -->
+    <div class="quiz-section" id="section-property-rights">
+        <div class="section-header">
+            <h2>Property Rights & Possession</h2>
+            <p>Found property, wild animals, gifts, rule of capture.</p>
+            <div class="progress-mini"><div class="progress-mini-fill" id="progress-property-rights" style="width:0%"></div></div>
+        </div>
+
+        <div class="question-card" id="q-pr1">
+            <div class="q-number">Prop Rights Q1</div>
+            <div class="q-hypo">Alex finds a ring in the grass of a park. The ring has no owner's name or identifying information inside. Alex keeps the ring.</div>
+            <div class="q-text">Who owns the ring?</div>
+            <div class="options">
+                <button class="option-btn" onclick="answer('pr1',this,0)">A. The true owner, whoever they are</A>
+                <button class="option-btn" onclick="answer('pr1',this,1)">B. The city (owner of the park)</B>
+                <button class="option-btn" onclick="answer('pr1',this,2)">C. Alex, as the finder, can claim ownership as "lost property"</C>
+                <button class="option-btn" onclick="answer('pr1',this,3)">D. The ring belongs to whoever can prove they lost it, even if found years later</D>
+            </div>
+            <div class="explanation" id="exp-pr1">
+                <strong>C is correct.</strong> Found property law: If property is lost and the finder cannot locate the true owner, the finder can claim ownership. However, the finder's rights are junior to the true owner's—if the true owner later appears and claims the ring, the true owner wins. But between the finder and the property owner (city), the finder has superior rights. Some jurisdictions require the finder to make reasonable efforts to find the true owner (e.g., posting a notice, checking with the park office) before claiming title.
+                <div class="one-sheeter-tip">Lost property hierarchy: True owner > finder > property owner (park). Mislaid property: If intentionally left, property owner holds it for the true owner. Found property: Finder can claim if no true owner appears. Some states require notice.</div>
+            </div>
+        </div>
+
+        <div class="question-card" id="q-pr2">
+            <div class="q-number">Prop Rights Q2</div>
+            <div class="q-hypo">A woman left her purse on a bench in a shop. The shop owner found it. The purse contained items but no ID.</div>
+            <div class="q-text">What is the likely classification of this property, and who should hold it?</div>
+            <div class="options">
+                <button class="option-btn" onclick="answer('pr2',this,0)">A. Abandoned property; the shop owner can keep it after a reasonable period</A>
+                <button class="option-btn" onclick="answer('pr2',this,1)">B. Lost property; the finder (shop owner) owns it after making reasonable efforts to locate the owner</B>
+                <button class="option-btn" onclick="answer('pr2',this,2)">C. Mislaid property; the shop owner should hold it for the true owner, as the purse was intentionally left there</C>
+                <button class="option-btn" onclick="answer('pr2',this,3)">D. The shop owner has no right to keep it; the purse goes to the police</D>
+            </div>
+            <div class="explanation" id="exp-pr2">
+                <strong>C is correct.</strong> A purse left intentionally (though the owner forgot to retrieve it) is "mislaid" property, not "lost" property. Mislaid property: the property was voluntarily left in a place where the owner might remember or retrace steps. In mislaid property cases, courts favor giving custody to the property owner (the shop), as they can hold it in safekeeping for the true owner. The shop owner does NOT own the purse but holds it as a bailee. Contrast: truly lost property (dropped without intent) can be claimed by the finder.
+                <div class="one-sheeter-tip">Lost vs. Mislaid: Mislaid = intentionally placed; Lost = accidentally dropped or parted with. Mislaid → property owner holds it. Lost → finder owns it (if no true owner). Abandoned = true owner relinquishes intent to possess; finder owns.</div>
+            </div>
+        </div>
+
+        <div class="question-card" id="q-pr3">
+            <div class="q-number">Prop Rights Q3</div>
+            <div class="q-hypo">A hunter shoots a wild deer on public land. The hunter is chasing the deer but has not yet caught or killed it. A second hunter shoots the same deer and kills it, then takes it.</div>
+            <div class="q-text">Who owns the deer under the "rule of capture"?</div>
+            <div class="options">
+                <button class="option-btn" onclick="answer('pr3',this,0)">A. The first hunter, because he began the pursuit</A>
+                <button class="option-btn" onclick="answer('pr3',this,1)">B. The second hunter, who killed and captured the animal</B>
+                <button class="option-btn" onclick="answer('pr3',this,2)">C. The state, as owner of the public land</C>
+                <button class="option-btn" onclick="answer('pr3',this,3)">D. The first hunter, if he was getting close to capturing the animal before the second hunter intervened</D>
+            </div>
+            <div class="explanation" id="exp-pr3">
+                <strong>B is correct.</strong> Under the rule of capture, ownership of a wild animal (ferae naturae) is acquired only by actual possession or capture. Mere pursuit or wounding does not confer ownership. The second hunter killed and possessed the deer, so the second hunter owns it. Note: Legislatures have modified the common law rule in many states with hunting regulations and licensing, but the traditional rule of capture governs: you own what you capture.
+                <div class="one-sheeter-tip">Rule of capture: Ownership = actual capture/possession of the wild animal. Pursuit alone, wounding alone, or trapping on your land does NOT confer ownership until you have actual control. Domesticated animals = different rule (owner's intent matters).</div>
+            </div>
+        </div>
+
+        <div class="question-card" id="q-pr4">
+            <div class="q-number">Prop Rights Q4</div>
+            <div class="q-hypo">Alice gives her watch to Bob as a gift, saying "I want you to have this." Alice places the watch in Bob's hands. Shortly after, Alice changes her mind and demands the watch back.</div>
+            <div class="q-text">Can Alice reclaim the watch?</div>
+            <div class="options">
+                <button class="option-btn" onclick="answer('pr4',this,0)">A. Yes—gifts are always revocable, even after delivery</A>
+                <button class="option-btn" onclick="answer('pr4',this,1)">B. Yes—only if Alice proves she did not intend the gift to be permanent</B>
+                <button class="option-btn" onclick="answer('pr4',this,2)">C. No—a valid gift requires (1) intent to give, (2) delivery, and (3) acceptance; all are satisfied here</C>
+                <button class="option-btn" onclick="answer('pr4',this,3)">D. No—but only if Bob can prove he relied on receiving the gift</D>
+            </div>
+            <div class="explanation" id="exp-pr4">
+                <strong>C is correct.</strong> A gift inter vivos (during life) becomes irrevocable once all three elements are satisfied: (1) donative intent (Alice wanted to give it), (2) delivery (watch was placed in Bob's hands), and (3) acceptance (Bob accepted or could reasonably be deemed to have accepted). Once a gift is perfected, the donor cannot reclaim it. Alice is stuck. (A gift causa mortis—made in contemplation of death—can be revoked if the donor survives.)
+                <div class="one-sheeter-tip">Gift inter vivos = irrevocable if intent + delivery + acceptance. Delivery = manual (hand it over), constructive (give keys/access), or symbolic (give a deed). Gift causa mortis = conditional on death; revoked if donor survives.</div>
+            </div>
+        </div>
+
+        <div class="question-card" id="q-pr5">
+            <div class="q-number">Prop Rights Q5</div>
+            <div class="q-hypo">Alex is dying of cancer. She gives her car to Beth, saying, "I want you to have this because I may not live long." Alex survives longer than expected and recovers from her illness years later.</div>
+            <div class="q-text">Can Alex reclaim the car?</div>
+            <div class="options">
+                <button class="option-btn" onclick="answer('pr5',this,0)">A. No—the gift has been delivered and accepted; Alex cannot revoke it</A>
+                <button class="option-btn" onclick="answer('pr5',this,1)">B. Yes—this is a gift causa mortis, and Alex can revoke it because she survived</B>
+                <button class="option-btn" onclick="answer('pr5',this,2)">C. Yes—gifts made in ill health are always revocable within five years</C>
+                <button class="option-btn" onclick="answer('pr5',this,3)">D. No—only if Alex can prove the gift was not causa mortis</D>
+            </div>
+            <div class="explanation" id="exp-pr5">
+                <strong>B is correct.</strong> A gift causa mortis is a gift made in contemplation of impending death. It is conditional on the donor dying. If the donor survives, the gift is automatically revoked—the condition is not satisfied. This is the key difference from a gift inter vivos, which is irrevocable. Here, Alex gave the car in contemplation of death (her illness), so it was a gift causa mortis. Alex survived, so the gift is revoked, and Alex can reclaim the car. Courts require clear evidence that the gift was made in contemplation of "impending" death, not just general mortality.
+                <div class="one-sheeter-tip">Gift causa mortis: made expecting death soon. Revoked if donor survives. Inter vivos: made unconditionally. Irrevocable. Causa mortis also revoked if donee predeceases donor or if donor changes mind before death.</div>
+            </div>
+        </div>
+
+        <div class="question-card" id="q-pr6">
+            <div class="q-number">Prop Rights Q6</div>
+            <div class="q-hypo">A homeowner invites neighbors over for a barbecue. One neighbor finds a diamond ring in the backyard dirt while helping to dig a fire pit. The homeowner and neighbor both claim the ring.</div>
+            <div class="q-text">Who owns the ring?</div>
+            <div class="options">
+                <button class="option-btn" onclick="answer('pr6',this,0)">A. The homeowner, because the ring was found on the homeowner's property</A>
+                <button class="option-btn" onclick="answer('pr6',this,1)">B. The neighbor (finder), because the neighbor discovered it while doing work</B>
+                <button class="option-btn" onclick="answer('pr6',this,2)">C. It depends on whether the ring was "lost" or "mislaid" on the property; if lost, the finder (neighbor) has priority; if mislaid, the homeowner has priority as property owner</C>
+                <button class="option-btn" onclick="answer('pr6',this,3)">D. They must split the value of the ring 50-50</D>
+            </div>
+            <div class="explanation" id="exp-pr6">
+                <strong>C is correct.</strong> The location where the ring is found matters: If the ring was truly lost (accidentally dropped), the finder (neighbor) has superior rights to the homeowner. If the ring was mislaid (intentionally left), the homeowner (property owner) holds it for the true owner. In this fact pattern, a ring found in dirt while digging is likely "lost" rather than "mislaid," so the neighbor has priority. However, the homeowner might argue the ring was buried/mislaid long ago. This is a classic dispute of fact. The distinction controls the outcome.
+                <div class="one-sheeter-tip">On property: Lost item → finder has priority. Mislaid item → property owner has custody for true owner. Buried items are usually classified as lost. Context matters: Where would the true owner look?</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== CONCURRENT ESTATES (6 questions) ==================== -->
+    <div class="quiz-section" id="section-concurrent-estates">
+        <div class="section-header">
+            <h2>Concurrent Estates</h2>
+            <p>Joint tenancy (four unities), tenancy in common, tenancy by the entirety, severance, survivorship.</p>
+            <div class="progress-mini"><div class="progress-mini-fill" id="progress-concurrent-estates" style="width:0%"></div></div>
+        </div>
+
+        <div class="question-card" id="q-ce1">
+            <div class="q-number">Concurrent Q1</div>
+            <div class="q-text">A joint tenancy is created when both of the following exist EXCEPT:</div>
+            <div class="options">
+                <button class="option-btn" onclick="answer('ce1',this,0)">A. The four unities: time, title, interest, and possession</A>
+                <button class="option-btn" onclick="answer('ce1',this,1)">B. Explicit language indicating intent to create a joint tenancy</B>
+                <button class="option-btn" onclick="answer('ce1',this,2)">C. Right of survivorship</C>
+                <button class="option-btn" onclick="answer('ce1',this,3)">D. Express statement in the deed identifying one joint tenant as the primary owner</D>
+            </div>
+            <div class="explanation" id="exp-ce1">
+                <strong>D is correct.</strong> Joint tenancy requires: (1) the four unities (time—acquired at same time, title—same deed/document, interest—equal shares, possession—each can possess all), and (2) intent (typically shown by "as joint tenants" language). Right of survivorship is a consequence of joint tenancy, not a separate requirement. There is NO "primary owner" in a joint tenancy—both joint tenants have equal rights. Identifying one as primary would likely defeat the joint tenancy.
+                <div class="one-sheeter-tip">Four unities: TIP—Time, Interest, Possession, Title. All must exist. Miss one = no joint tenancy. Survivorship is automatic in joint tenancy (upon death, deceased's interest vanishes; survivor takes all).</div>
+            </div>
+        </div>
+
+        <div class="question-card" id="q-ce2">
+            <div class="q-number">Concurrent Q2</div>
+            <div class="q-hypo">Alice and Bob are joint tenants in a house. Alice dies. Alice's will leaves her share to her daughter, Claire.</div>
+            <div class="q-text">Does Claire receive Alice's share?</div>
+            <div class="options">
+                <button class="option-btn" onclick="answer('ce2',this,0)">A. Yes—Alice's share passes to Claire under Alice's will</A>
+                <button class="option-btn" onclick="answer('ce2',this,1)">B. No—upon Alice's death, her interest is extinguished, and Bob takes the entire property by right of survivorship</B>
+                <button class="option-btn" onclick="answer('ce2',this,2)">C. Partially—Claire gets Alice's share only if Bob consents</C>
+                <button class="option-btn" onclick="answer('ce2',this,3)">D. No—the property escheats to the state</D>
+            </div>
+            <div class="explanation" id="exp-ce2">
+                <strong>B is correct.</strong> The defining feature of joint tenancy is the right of survivorship. When one joint tenant dies, that joint tenant's interest vanishes, and the surviving joint tenant automatically owns the entire property. Alice's interest did not pass through her estate or will. This is a major consequence of choosing joint tenancy over tenancy in common. Alice's will provision about the property is void—she cannot devise property she no longer owns (it was gone upon her death).
+                <div class="one-sheeter-tip">Joint tenancy = right of survivorship (interest goes to survivor, not to deceased's heirs). Tenancy in common = no survivorship (interest goes to deceased's heirs). This is THE critical distinction.</div>
+            </div>
+        </div>
+
+        <div class="question-card" id="q-ce3">
+            <div class="q-number">Concurrent Q3</div>
+            <div class="q-hypo">Alice and Bob are joint tenants. Alice sells her share to Claire without Bob's knowledge. Claire now claims to be a joint tenant with Bob.</div>
+            <div class="q-text">What happens?</div>
+            <div class="options">
+                <button class="option-btn" onclick="answer('ce3',this,0)">A. Claire is now a joint tenant with Bob, and the right of survivorship applies to both</A>
+                <button class="option-btn" onclick="answer('ce3',this,1)">B. The sale is void because Alice cannot transfer a joint tenancy share without Bob's consent</B>
+                <button class="option-btn" onclick="answer('ce3',this,2)">C. Alice's sale severs the joint tenancy; Claire is now a tenant in common with Bob (each owns 50% as tenants in common)</C>
+                <button class="option-btn" onclick="answer('ce3',this,3)">D. Alice retains her joint tenancy with Bob, and Claire has no interest in the property</D>
+            </div>
+            <div class="explanation" id="exp-ce3">
+                <strong>C is correct.</strong> The unities are essential to joint tenancy. When Alice transferred her share to Claire, the unity of title was broken (Alice and Bob took by one deed; Claire took by a different deed). The unity of possession is also broken because the source of title differs. This "severance" converts Alice's share from a joint tenancy to a tenancy in common. Bob remains a joint tenant (of his 50%), but Claire is a tenant in common with Bob (not a joint tenant). Upon Bob's death, his 50% passes to his heirs, not to Claire. Upon Claire's death, her 50% passes to her heirs, not to Bob.
+                <div class="one-sheeter-tip">Severance: Any action that breaks one unity destroys the joint tenancy. Partition, sale, mortgage (in some states), or forcible sale all sever. After severance, parties become tenants in common. Severing party's share becomes TIC; non-severing joint tenants might remain as JT.</div>
+            </div>
+        </div>
+
+        <div class="question-card" id="q-ce4">
+            <div class="q-number">Concurrent Q4</div>
+            <div class="q-text">How does tenancy by the entirety differ from joint tenancy?</div>
+            <div class="options">
+                <button class="option-btn" onclick="answer('ce4',this,0)">A. Tenancy by the entirety applies only to spouses; there is a right of survivorship, and neither spouse can unilaterally sever the tenancy</A>
+                <button class="option-btn" onclick="answer('ce4',this,1)">B. Tenancy by the entirety is identical to joint tenancy except it applies only to married couples</B>
+                <button class="option-btn" onclick="answer('ce4',this,2)">C. Tenancy by the entirety cannot include a right of survivorship</C>
+                <button class="option-btn" onclick="answer('ce4',this,3)">D. Tenancy by the entirety is more easily severable than joint tenancy</D>
+            </div>
+            <div class="explanation" id="exp-ce4">
+                <strong>A is correct.</strong> Tenancy by the entirety is a special form of co-ownership available only to married couples. It includes the right of survivorship (like joint tenancy) but is MORE protective: neither spouse can unilaterally sever the tenancy by sale or transfer. Both must agree. This protects spouses from one spouse secretly selling the property. Upon the death of one spouse, the surviving spouse automatically owns the entire property. Many states have abolished tenancy by the entirety or limited its use.
+                <div class="one-sheeter-tip">Entirety: Spouses only. Right of survivorship. No unilateral severance (both must agree). Protects against secret sales. Joint tenancy: Any co-owners. Either can sever by sale/partition. Modern trend: Some states eliminated entireties; some treat it as JT.</div>
+            </div>
+        </div>
+
+        <div class="question-card" id="q-ce5">
+            <div class="q-number">Concurrent Q5</div>
+            <div class="q-hypo">Alice and Bob are tenants in common, each owning 50%. Alice dies without a will. Her heirs are her daughter Claire and son David (equal share).</div>
+            <div class="q-text">What is the ownership structure after Alice's death?</div>
+            <div class="options">
+                <button class="option-btn" onclick="answer('ce5',this,0)">A. Bob owns 50%; Claire and David each own 25% (all as tenants in common)</A>
+                <button class="option-btn" onclick="answer('ce5',this,1)">B. Bob owns 100% (right of survivorship in TIC)</B>
+                <button class="option-btn" onclick="answer('ce5',this,2)">C. Bob and Alice's heirs are now in dispute and must partition the property</C>
+                <button class="option-btn" onclick="answer('ce5',this,3)">D. Alice's interest passes to the state (escheat) unless she has a will</D>
+            </div>
+            <div class="explanation" id="exp-ce5">
+                <strong>A is correct.</strong> Tenancy in common has NO right of survivorship. Alice's 50% share passes through her estate to her heirs (or via her will if she had one). Since Alice left no will and has two heirs (Claire and David), her 50% is divided equally: 25% to each. The ownership structure becomes: Bob 50%, Claire 25%, David 25%—all as tenants in common. Each owns their percentage and can occupy the entire property. They may eventually partition to partition the property or sell and divide proceeds.
+                <div class="one-sheeter-tip">TIC: No survivorship. Interest goes to heirs/devisees. Multiple owners can have unequal shares (A 60%, B 40%). Any co-tenant can partition (force sale) or sue for contribution (rent/taxes/repairs).</div>
+            </div>
+        </div>
+
+        <div class="question-card" id="q-ce6">
+            <div class="q-number">Concurrent Q6</div>
+            <div class="q-text">What is the right to "partition," and when can a tenant in common use it?</div>
+            <div class="options">
+                <button class="option-btn" onclick="answer('ce6',this,0)">A. Partition is the right to physically divide the property; it can be done only with the consent of all co-tenants</A>
+                <button class="option-btn" onclick="answer('ce6',this,1)">B. Partition is the right to force a sale of the entire property and divide proceeds; a court will order partition upon request of any co-tenant</B>
+                <button class="option-btn" onclick="answer('ce6',this,2)">C. Partition is a legal separation of co-tenants' interests without affecting ownership of the property</C>
+                <button class="option-btn" onclick="answer('ce6',this,3)">D. Partition can be done by any co-tenant without notice to the others</D>
+            </div>
+            <div class="explanation" id="exp-ce6">
+                <strong>B is correct.</strong> Partition is a statutory remedy available to any tenant in common (or joint tenant who wants to end the joint tenancy). Any co-tenant can force partition—they do not need consent from the others. The court can order partition in kind (physically divide the property if feasible) or partition by sale (force a sale and divide proceeds). This prevents deadlock among co-owners. Partition is a powerful right but is subject to the court's discretion about the method (in-kind vs. sale).
+                <div class="one-sheeter-tip">Partition: Right of any co-tenant to force end to shared ownership. Court orders partition in kind (if feasible) or by sale. Proceeds divided by ownership percentage. Cannot be waived in advance in most jurisdictions.</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== SERVITUDES (7 questions) ==================== -->
+    <div class="quiz-section" id="section-servitudes">
+        <div class="section-header">
+            <h2>Servitudes</h2>
+            <p>Easements (appurtenant, in gross, by necessity, prescription, implication), covenants running with land, licenses.</p>
+            <div class="progress-mini"><div class="progress-mini-fill" id="progress-servitudes" style="width:0%"></div></div>
+        </div>
+
+        <div class="question-card" id="q-sv1">
+            <div class="q-number">Servitudes Q1</div>
+            <div class="q-text">Which of the following best defines an "easement"?</div>
+            <div class="options">
+                <button class="option-btn" onclick="answer('sv1',this,0)">A. A right to own property held by someone other than the property owner</A>
+                <button class="option-btn" onclick="answer('sv1',this,1)">B. A right to use another's land for a specific purpose (e.g., walking across it) without owning it</B>
+                <button class="option-btn" onclick="answer('sv1',this,2)">C. A contract to allow someone to use your property temporarily</C>
+                <button class="option-btn" onclick="answer('sv1',this,3)">D. An easement is the same as a lease</D>
+            </div>
+            <div class="explanation" id="exp-sv1">
+                <strong>B is correct.</strong> An easement is a non-possessory interest in land—it allows the holder to use another's land for a specific purpose but does not allow the holder to own, occupy exclusively, or exclude the owner. Examples: easement to cross the neighbor's land, easement for a utility line, easement for drainage. Easements are property interests and can run with land (be assigned, inherited). They are different from leases (which grant possession) and licenses (which are revocable permissions).
+                <div class="one-sheeter-tip">Easement = right to use, not to possess. Compare: License (revocable permission, personal), Lease (possession for a term), Covenant (promise to do/not do something). Easements can be appurtenant (benefit land) or in gross (benefit a person).</div>
+            </div>
+        </div>
+
+        <div class="question-card" id="q-sv2">
+            <div class="q-number">Servitudes Q2</div>
+            <div class="q-hypo">Greenacre and Blueacre are neighboring properties. A deed gives the owner of Greenacre the right to cross Blueacre to access a public road. The deed explicitly states this right "runs with the land" and benefits Greenacre.</div>
+            <div class="q-text">If the original owner of Greenacre sells to Alice, does Alice have the right to cross Blueacre?</div>
+            <div class="options">
+                <button class="option-btn" onclick="answer('sv2',this,0)">A. No—easements are personal to the original grantee and do not transfer</A>
+                <button class="option-btn" onclick="answer('sv2',this,1)">B. Yes—this is an easement appurtenant; it benefits Greenacre and runs with the land to Alice</B>
+                <button class="option-btn" onclick="answer('sv2',this,2)">C. Only if Alice agrees to be bound by the easement terms</C>
+                <button class="option-btn" onclick="answer('sv2',this,3)">D. Yes, but only for the same purposes as the original owner; Alice cannot expand the easement</D>
+            </div>
+            <div class="explanation" id="exp-sv2">
+                <strong>B is correct.</strong> This is an easement appurtenant—it benefits a particular parcel of land (Greenacre, the "dominant tenement"). Easements appurtenant run with the land; they transfer to subsequent owners of the dominant parcel. Alice, as the new owner of Greenacre, automatically has the benefit of the easement. The burdened property (Blueacre, the "servient tenement") continues to be burdened by the easement, binding any new owner of Blueacre as well. This is different from an easement in gross, which is personal to the grantee and does not transfer (with exceptions for commercial easements in gross).
+                <div class="one-sheeter-tip">Appurtenant: Benefits the dominant parcel (land), runs with the land, transfers to new owners of the dominant parcel. In gross: Benefits a person/entity, generally does not transfer (personal), exception: commercial in-gross easements may transfer. Check the deed for appurtenant language.</div>
+            </div>
+        </div>
+
+        <div class="question-card" id="q-sv3">
+            <div class="q-number">Servitudes Q3</div>
+            <div class="q-hypo">A person has been using a path across a neighbor's land to access the street for 25 years, openly and without permission. The statutory period for prescriptive easement in this state is 21 years.</div>
+            <div class="q-text">Can the person claim a prescriptive easement?</div>
+            <div class="options">
+                <button class="option-btn" onclick="answer('sv3',this,0)">A. No—an easement cannot be acquired by prescription; only by grant</A>
+                <button class="option-btn" onclick="answer('sv3',this,1)">B. Yes—the person has openly used the path for 25 years without permission, satisfying the prescriptive easement elements</B>
+                <button class="option-btn" onclick="answer('sv3',this,2)">C. Only if the neighbor is aware of the use; if the neighbor did not notice, prescription does not apply</C>
+                <button class="option-btn" onclick="answer('sv3',this,3)">D. Yes, but only if the person pays the neighbor fair market value for the easement</D>
+            </div>
+            <div class="explanation" id="exp-sv3">
+                <strong>B is correct.</strong> An easement can be acquired by prescription, similar to adverse possession. The requirements are similar: (1) use that is (2) open and notorious, (3) continuous, (4) adverse (without permission), and (5) for the statutory period. Here, the person used the path openly for 25 years (exceeding the 21-year period), without permission. This satisfies prescription. The neighbor's awareness is not necessary (though awareness or knowledge might support the claim, the lack thereof does not defeat it). The person now has a prescriptive easement and can continue using the path.
+                <div class="one-sheeter-tip">Prescriptive easement: Like adverse possession but for easements (non-possessory). Elements: open, notorious, continuous, adverse (without permission), for statutory period. Proof of "necessity" helps but is not always required.</div>
+            </div>
+        </div>
+
+        <div class="question-card" id="q-sv4">
+            <div class="q-number">Servitudes Q4</div>
+            <div class="q-hypo">A property owner is completely landlocked (no access to a public road) due to surrounding properties. An adjacent property has the only feasible route.</div>
+            <div class="q-text">Can the landlocked owner claim an easement by necessity?</div>
+            <div class="options">
+                <button class="option-btn" onclick="answer('sv4',this,0)">A. No—easements cannot be created by necessity; only by grant or prescription</A>
+                <button class="option-btn" onclick="answer('sv4',this,1)">B. Yes—an easement by necessity can be created when property is landlocked and there is no other way to access the property</B>
+                <button class="option-btn" onclick="answer('sv4',this,2)">C. Yes, only if the adjacent property was previously owned by the same person as the landlocked property</C>
+                <button class="option-btn" onclick="answer('sv4',this,3)">D. No—the owner should have ensured access before purchasing the property</D>
+            </div>
+            <div class="explanation" id="exp-sv4">
+                <strong>C is correct, but B is often treated as correct.** An easement by necessity arises when: (1) the property is landlocked (no access to public way), (2) there is an acute necessity (not merely convenience), and (3) in some jurisdictions, the necessity arose from a prior common ownership (the two properties were once owned together, then separated). The traditional rule requires common ownership; some modern courts recognize necessity without common ownership but apply stricter scrutiny. Check your jurisdiction's rule. The better answer is B with the added element of common ownership from C.
+                <div class="one-sheeter-tip">Easement by necessity: Property landlocked + necessity to access + (in traditional rule) prior common ownership of both parcels. Modern trend: Some courts grant by necessity alone. Courts imply easement on the "most convenient" or original route.</div>
+            </div>
+        </div>
+
+        <div class="question-card" id="q-sv5">
+            <div class="q-number">Servitudes Q5</div>
+            <div class="q-hypo">A deed from 1950 includes this language: "The owner covenants that the property shall never be used for commercial purposes. This covenant runs with the land."</div>
+            <div class="q-text">If the property is sold to Alice in 2024, is Alice bound by this covenant?</div>
+            <div class="options">
+                <button class="option-btn" onclick="answer('sv5',this,0)">A. No—covenants do not run with the land in property law</A>
+                <button class="option-btn" onclick="answer('sv5',this,1)">B. Yes—if the covenant satisfies the requirements for running with the land (notice, intent, touch and concern, privity), Alice is bound</B>
+                <button class="option-btn" onclick="answer('sv5',this,2)">C. Only if Alice was aware of the covenant when she purchased</C>
+                <button class="option-btn" onclick="answer('sv5',this,3)">D. Yes, but only for the first buyer; Alice is not bound because she is a subsequent owner</D>
+            </div>
+            <div class="explanation" id="exp-sv5">
+                <strong>B is correct.</strong> A covenant can "run with the land" and bind subsequent owners if: (1) the original parties intended the covenant to run, (2) there is "privity of estate" (connected by a shared property interest, not just contract), (3) the covenant "touches and concerns" the land (affects the land's use or value, not purely personal), and (4) in some states, notice (the subsequent buyer had actual, constructive, or inquiry notice). The 1950 deed explicitly states the covenant "runs with the land," showing intent. The covenant concerns the land's use (touch and concern). If privity and notice are satisfied, Alice is bound even though she did not participate in the original covenant.
+                <div class="one-sheeter-tip">Covenants running with land: Require intent + touch & concern the land + privity (different theories: horizontal privity = shared property interest; vertical privity = successive ownership). Modern law: Touch and concern + notice is often sufficient. "Runs with the land" language helps prove intent.</div>
+            </div>
+        </div>
+
+        <div class="question-card" id="q-sv6">
+            <div class="q-number">Servitudes Q6</div>
+            <div class="q-text">What is the key difference between an "easement" and a "license"?</div>
+            <div class="options">
+                <button class="option-btn" onclick="answer('sv6',this,0)">A. An easement is a property interest that can run with the land; a license is a personal, revocable permission</A>
+                <button class="option-btn" onclick="answer('sv6',this,1)">B. A license can be transferred; an easement cannot</B>
+                <button class="option-btn" onclick="answer('sv6',this,2)">C. An easement must be in writing; a license can be oral</C>
+                <button class="option-btn" onclick="answer('sv6',this,3)">D. There is no meaningful difference; they are the same thing</D>
+            </div>
+            <div class="explanation" id="exp-sv6">
+                <strong>A is correct.</strong> The critical distinction: An easement is a property interest; a license is a personal, revocable permission. Easements can be assigned and run with the land (if appurtenant); licenses are typically revocable by the licensor at will and do not transfer. Example: A driveway easement (easement) is binding on the property; a permission to park in someone's driveway (license) can be revoked anytime. However, some courts recognize "irrevocable licenses" in certain circumstances (e.g., estoppel). Note: The Statute of Frauds may require an easement to be in writing if it is to run with the land, whereas a license can be oral.
+                <div class="one-sheeter-tip">Easement: Property interest, runs with land, can be appurtenant or in gross, generally irrevocable (or only terminable under deed terms). License: Personal permission, revocable, does not run with land. Exception: Irrevocable license by estoppel (if licensee relied and the licensor allowed).</div>
+            </div>
+        </div>
+
+        <div class="question-card" id="q-sv7">
+            <div class="q-number">Servitudes Q7</div>
+            <div class="q-hypo">O owns Greenacre. A grant deed states: "O grants an easement in gross to E to fish in the pond on Greenacre. This easement is freely assignable."</div>
+            <div class="q-text">If E sells the easement to E2, is E2 entitled to fish in the pond?</div>
+            <div class="options">
+                <button class="option-btn" onclick="answer('sv7',this,0)">A. No—easements in gross are personal and cannot be transferred, even if the deed says they are assignable</A>
+                <button class="option-btn" onclick="answer('sv7',this,1)">B. Yes—the deed explicitly states the easement is assignable, so E2 can fish in the pond</B>
+                <button class="option-btn" onclick="answer('sv7',this,2)">C. Only if E2 paid fair market value for the easement</C>
+                <button class="option-btn" onclick="answer('sv7',this,3)">D. Yes, but only if O consents to the assignment</D>
+            </div>
+            <div class="explanation" id="exp-sv7">
+                <strong>B is correct.</strong> The traditional rule is that easements in gross do not transfer (they are personal to the grantee). However, modern law and the deed language can override this. If the deed explicitly states the easement is "assignable" or "freely transferable," courts will honor that language. Additionally, many jurisdictions distinguish commercial easements in gross (e.g., for a utility company) from personal in-gross easements; commercial easements in gross are often transferable. Here, the deed grants assignability, so E2 has the right to fish if the assignment is properly executed.
+                <div class="one-sheeter-tip">Easement in gross: Personal, usually not transferable. Exception: If deed says "assignable" or "transferable," courts honor it. Commercial in-gross: Often transferable by statute or case law. Appurtenant easements: Always transferable with the dominant parcel.</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== LAND TRANSACTIONS (6 questions) ==================== -->
+    <div class="quiz-section" id="section-land-transactions">
+        <div class="section-header">
+            <h2>Land Transactions</h2>
+            <p>Statute of Frauds, marketable title, recording acts (race, notice, race-notice), bona fide purchaser, deeds.</p>
+            <div class="progress-mini"><div class="progress-mini-fill" id="progress-land-transactions" style="width:0%"></div></div>
+        </div>
+
+        <div class="question-card" id="q-lt1">
+            <div class="q-number">Land Txns Q1</div>
+            <div class="q-text">The Statute of Frauds requires that a contract for the sale of land be in writing. Which of the following is a recognized exception?</div>
+            <div class="options">
+                <button class="option-btn" onclick="answer('lt1',this,0)">A. Oral contracts are valid if the buyer has paid part of the purchase price</A>
+                <button class="option-btn" onclick="answer('lt1',this,1)">B. Oral contracts are valid if the seller has orally agreed and the buyer relied on the agreement in good faith</B>
+                <button class="option-btn" onclick="answer('lt1',this,2)">C. Oral contracts are enforceable if the buyer has taken possession and paid part of the price, or if the seller has delivered a deed</C>
+                <button class="option-btn" onclick="answer('lt1',this,3)">D. There are no exceptions to the Statute of Frauds for land contracts</D>
+            </div>
+            <div class="explanation" id="exp-lt1">
+                <strong>C is correct.</strong> The Statute of Frauds requires a signed writing for land sales contracts. However, exceptions exist when the buyer has taken possession (actual possession of the land) and paid part of the purchase price—this "part performance" doctrine excuses the writing requirement in many jurisdictions. Additionally, if the seller has delivered a deed to the buyer, the deed itself may satisfy the writing requirement. Some jurisdictions recognize a "reliance exception" (option B) under the doctrine of promissory estoppel, but this is not universal. The most reliable exceptions are part performance (possession + payment) or delivery of a deed.
+                <div class="one-sheeter-tip">Statute of Frauds: Land contracts must be in writing signed by the party to be charged. Exceptions: (1) Part performance (possession + payment), (2) Delivery of deed, (3) Reliance/estoppel (some jurisdictions). Oral leases under 1 year are usually valid.</div>
+            </div>
+        </div>
+
+        <div class="question-card" id="q-lt2">
+            <div class="q-number">Land Txns Q2</div>
+            <div class="q-hypo">A seller agrees to sell land to a buyer for $500,000. At closing, the buyer discovers that there is a lien on the property (unpaid property taxes from 5 years ago) for $50,000 that the seller had not disclosed.</div>
+            <div class="q-text">Does the seller have "marketable title"?</div>
+            <div class="options">
+                <button class="option-btn" onclick="answer('lt2',this,0)">A. Yes—the land is still physically usable despite the lien</A>
+                <button class="option-btn" onclick="answer('lt2',this,1)">B. No—a lien clouds the title; a reasonable buyer would not accept such title without the lien being cleared first</B>
+                <button class="option-btn" onclick="answer('lt2',this,2)">C. Possibly—it depends on the value of the land relative to the lien amount</C>
+                <button class="option-btn" onclick="answer('lt2',this,3)">D. Yes, because the lien is old and likely not enforceable</D>
+            </div>
+            <div class="explanation" id="exp-lt2">
+                <strong>B is correct.</strong> Marketable title is title that a reasonable buyer would accept—it is free from liens, encumbrances, and defects that would cast doubt on ownership or the right to full enjoyment. A lien is a cloud on the title; it means the property is subject to a creditor's claim. The lien must be cleared (paid off or released) before the title is marketable. The buyer can refuse to close or demand the seller clear the title before closing. The age or amount of the lien does not affect the determination of marketability—any outstanding lien renders the title unmarketable.
+                <div class="one-sheeter-tip">Marketable title: Free from liens, encumbrances, claims, title defects. Not "perfect" title, but reasonably free from defects. A reasonable buyer would accept it. Seller's duty (implied in contract): To provide marketable title at closing. Buyer's remedy: Refuse to close or demand clearing.</div>
+            </div>
+        </div>
+
+        <div class="question-card" id="q-lt3">
+            <div class="q-number">Land Txns Q3</div>
+            <div class="q-hypo">In State A, Alice purchases land from a seller. The deed is not recorded. The seller later sells the same land to Bob, who records the deed. Both Alice and Bob claim to own the land.</div>
+            <div class="q-text">Who owns the land in a "race" notice statute state?</div>
+            <div class="options">
+                <button class="option-btn" onclick="answer('lt3',this,0)">A. Alice, because she purchased first</A>
+                <button class="option-btn" onclick="answer('lt3',this,1)">B. Bob, because he recorded his deed and had no notice of Alice's unrecorded interest</B>
+                <button class="option-btn" onclick="answer('lt3',this,2)">C. Alice, because she has a right to record after Bob, and the first to record wins</C>
+                <button class="option-btn" onclick="answer('lt3',this,3)">D. They must go to court to determine who has better title</D>
+            </div>
+            <div class="explanation" id="exp-lt3">
+                <strong>B is correct.</strong> In a "notice" statute state, a subsequent purchaser who takes without notice of a prior unrecorded interest has priority. The key is whether Bob had notice: Bob recorded, and the recording system (title search) would not show Alice's unrecorded deed, so Bob had no notice. Therefore, Bob is a bona fide purchaser (BFP) without notice and takes priority. Note: This is a "notice" jurisdiction analysis (not "race" or "race-notice"). In a pure "race" jurisdiction, the first to record wins, regardless of notice.
+                <div class="one-sheeter-tip">Recording statutes: (1) Race: First to record wins. (2) Notice: Subsequent BFP without notice wins. (3) Race-notice: Subsequent BFP first to record wins. Check your jurisdiction's statute. Constructive notice (recordable) and inquiry notice (facts on the ground) may defeat BFP status.</div>
+            </div>
+        </div>
+
+        <div class="question-card" id="q-lt4">
+            <div class="q-number">Land Txns Q4</div>
+            <div class="q-text">What is the "shelter rule" in the context of recording and bona fide purchasers?</div>
+            <div class="options">
+                <button class="option-btn" onclick="answer('lt4',this,0)">A. A shelter is a property interest granted to protect a buyer from prior claims</A>
+                <button class="option-btn" onclick="answer('lt4',this,1)">B. A person who takes from a bona fide purchaser (even if the person is not a BFP themselves) has the same protection as the BFP</B>
+                <button class="option-btn" onclick="answer('lt4',this,2)">C. A shelter protects the seller from claims by the buyer</C>
+                <button class="option-btn" onclick="answer('lt4',this,3)">D. The shelter rule applies only to property with a written deed</D>
+            </div>
+            <div class="explanation" id="exp-lt4">
+                <strong>B is correct.</strong> The shelter rule provides that a person who takes title from a bona fide purchaser is also protected like a BFP, even if the person themselves had notice of a prior claim. Example: Alice buys from a thief (without notice, making her a BFP). Alice then sells to Bob, who had notice of the original owner. Bob takes "in the shelter" of Alice's BFP status and has the same protection. The shelter rule encourages the free transferability of land—once a BFP takes, subsequent takers (even non-BFPs) are protected. Exception: The shelter rule does not protect a person who takes from the person who defrauded the original owner (to prevent the fraudster from benefiting from their own fraud).
+                <div class="one-sheeter-tip">Shelter rule: Taker from BFP gets BFP protection, even with notice. Purpose: Encourage free transfer, title certainty. Exception: Fraudster cannot shelter themselves. Example: Thief → BFP (Alice) → Person with notice (Bob) → Bob is sheltered. Thief → Person with notice → thief cannot shelter.</div>
+            </div>
+        </div>
+
+        <div class="question-card" id="q-lt5">
+            <div class="q-number">Land Txns Q5</div>
+            <div class="q-text">A grantor conveys property "to Alice, her heirs and assigns." What type of deed is this language?</div>
+            <div class="options">
+                <button class="option-btn" onclick="answer('lt5',this,0)">A. A quitclaim deed (grantor conveys whatever interest the grantor has)</A>
+                <button class="option-btn" onclick="answer('lt5',this,1)">B. A general/full warranty deed (grantor guarantees clear title and covenants against all claims)</B>
+                <button class="option-btn" onclick="answer('lt5',this,2)">C. A special warranty deed (grantor warrants only against claims arising during the grantor's ownership)</C>
+                <button class="option-btn" onclick="answer('lt5',this,3)">D. A deed of bargain and sale (grantor implies no warranty but indicates grantor had an interest to convey)</D>
+            </div>
+            <div class="explanation" id="exp-lt5">
+                <strong>B is correct.</strong> The language "to Alice, her heirs and assigns" is typical of a general warranty deed. This language conveys a fee simple absolute with full covenants of title (warranty of title, right to convey, freedom from encumbrances, quiet enjoyment, further assurance, warranty of title). A quitclaim deed would say "to Alice, quitclaim deed" or similar and provides no warranty. A special warranty deed would warrant only against defects during the grantor's ownership. The language quoted is the traditional language of a general warranty deed.
+                <div class="one-sheeter-tip">Deed types: (1) General/full warranty: Full covenants (title, quiet enjoyment, further assurance, etc.). (2) Special warranty: Warrants only against grantor's acts/claims. (3) Quitclaim: No warranty. (4) Bargain & sale: Implies grantor had an interest but no express warranty. Choice of deed affects buyer's remedies for title defects.</div>
+            </div>
+        </div>
+
+        <div class="question-card" id="q-lt6">
+            <div class="q-number">Land Txns Q6</div>
+            <div class="q-hypo">A grantor executes a general warranty deed to Alice. The deed contains a covenant against encumbrances. After Alice takes possession, she discovers an easement (not mentioned in the deed) that the grantor created years before. Alice never relied on the deed's warranty of title in making her purchase decision (the easement is minor and does not affect her use).</div>
+            <div class="q-text">Can Alice sue the grantor for breach of the covenant against encumbrances?</div>
+            <div class="options">
+                <button class="option-btn" onclick="answer('lt6',this,0)">A. No—Alice did not rely on the covenant, so it is unenforceable</A>
+                <button class="option-btn" onclick="answer('lt6',this,1)">B. Yes—the covenant against encumbrances is breached by the existence of the easement, even if the easement is minor and Alice did not rely on the warranty</B>
+                <button class="option-btn" onclick="answer('lt6',this,2)">C. Only if Alice can prove she suffered damages (economic loss) due to the easement</C>
+                <button class="option-btn" onclick="answer('lt6',this,3)">D. No—an easement is not an encumbrance under the law</D>
+            </div>
+            <div class="explanation" id="exp-lt6">
+                <strong>B is correct.</strong> The covenant against encumbrances is a guarantee that the property is free from liens, easements, and other third-party claims. This covenant is breached the moment the deed is delivered, if encumbrances exist. Reliance is not required—the warranty exists as a matter of law. Alice can sue for breach even if the easement is minor and does not affect her use. However, damages might be limited (courts might award minimal damages if the encumbrance does not affect use). An easement is an encumbrance—it burdens the property and restricts the owner's rights.
+                <div class="one-sheeter-tip">Covenant against encumbrances: Broken at delivery if encumbrances exist. No reliance required. Damages: Usually measured as loss of value or specific loss (e.g., cost to remove lien). For minor encumbrances, damages might be nominal.</div>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<script>
+    // State management
+    const state = {
+        answers: {},
+        score: 0,
+        total: 0,
+        streak: 0,
+        bestStreak: 0
+    };
+
+    const correctAnswers = {
+        es1: 1, es2: 0, es3: 1, es4: 1, es5: 1, es6: 1, es7: 0, es8: 1,
+        lt1: 1, lt2: 1, lt3: 0, lt4: 1, lt5: 2, lt6: 0, lt7: 1, lt8: 1,
+        ap1: 3, ap2: 0, ap3: 2, ap4: 1, ap5: 2, ap6: 1, ap7: 2,
+        pr1: 2, pr2: 2, pr3: 1, pr4: 2, pr5: 1, pr6: 2,
+        ce1: 3, ce2: 1, ce3: 2, ce4: 0, ce5: 0, ce6: 1,
+        sv1: 1, sv2: 1, sv3: 1, sv4: 2, sv5: 1, sv6: 0, sv7: 1,
+        lt1: 2, lt2: 1, lt3: 1, lt4: 1, lt5: 1, lt6: 1
+    };
+
+    const sections = ['estates', 'landlord-tenant', 'adverse-possession', 'property-rights', 'concurrent-estates', 'servitudes', 'land-transactions'];
+    const sectionCounts = {
+        'estates': 8, 'landlord-tenant': 8, 'adverse-possession': 7, 'property-rights': 6,
+        'concurrent-estates': 6, 'servitudes': 7, 'land-transactions': 6
+    };
+
+    // Load saved state
+    function loadState() {
+        try {
+            const saved = JSON.parse(localStorage.getItem('propertyQuizState') || '{}');
+            if (saved.answers) {
+                state.answers = saved.answers;
+                state.score = saved.score || 0;
+                state.total = saved.total || 0;
+                state.streak = saved.streak || 0;
+                state.bestStreak = saved.bestStreak || 0;
+
+                // Restore visual state for answered questions
+                Object.keys(saved.answers).forEach(qId => {
+                    const { selectedIdx, correct } = saved.answers[qId];
+                    const card = document.getElementById('q-' + qId);
+                    if (!card) return;
+                    const buttons = card.querySelectorAll('.option-btn');
+                    buttons.forEach((btn, idx) => {
+                        btn.classList.add('disabled');
+                        if (idx === selectedIdx) {
+                            btn.classList.add('selected', correct ? 'correct' : 'wrong');
+                        }
+                        if (idx === correctAnswers[qId] && !correct) {
+                            btn.classList.add('show-correct');
+                        }
+                    });
+                    card.classList.add(correct ? 'answered-correct' : 'answered-wrong');
+                    document.getElementById('exp-' + qId).classList.add('visible');
+                });
+            }
+        } catch (e) {}
+        updateDisplay();
+    }
+
+    function saveState() {
+        try {
+            localStorage.setItem('propertyQuizState', JSON.stringify(state));
+        } catch (e) {}
+    }
+
+    function answer(qId, btn, idx) {
+        if (state.answers[qId]) return; // already answered
+
+        const correct = idx === correctAnswers[qId];
+        state.answers[qId] = { selectedIdx: idx, correct };
+        state.total++;
+
+        if (correct) {
+            state.score++;
+            state.streak++;
+            if (state.streak > state.bestStreak) state.bestStreak = state.streak;
+            btn.classList.add('selected', 'correct');
+        } else {
+            state.streak = 0;
+            btn.classList.add('selected', 'wrong');
+            // Show correct answer
+            const card = document.getElementById('q-' + qId);
+            card.querySelectorAll('.option-btn')[correctAnswers[qId]].classList.add('show-correct');
+        }
+
+        // Disable all buttons
+        const card = document.getElementById('q-' + qId);
+        card.querySelectorAll('.option-btn').forEach(b => b.classList.add('disabled'));
+        card.classList.add(correct ? 'answered-correct' : 'answered-wrong');
+
+        // Show explanation
+        document.getElementById('exp-' + qId).classList.add('visible');
+
+        updateDisplay();
+        saveState();
+    }
+
+    function updateDisplay() {
+        document.getElementById('score-display').textContent = `${state.score} / ${state.total} correct`;
+        document.getElementById('streak-display').textContent = `🔥 Streak: ${state.streak}` + (state.bestStreak > state.streak ? ` (Best: ${state.bestStreak})` : '');
+
+        // Update badges and progress bars
+        sections.forEach(sec => {
+            const prefixMap = {
+                'estates': 'es',
+                'landlord-tenant': 'lt',
+                'adverse-possession': 'ap',
+                'property-rights': 'pr',
+                'concurrent-estates': 'ce',
+                'servitudes': 'sv',
+                'land-transactions': 'lt'
+            };
+            const prefix = prefixMap[sec];
+            let answered = 0;
+            const total = sectionCounts[sec];
+            for (let i = 1; i <= total; i++) {
+                if (state.answers[prefix + i]) answered++;
+            }
+            const badge = document.getElementById('badge-' + sec);
+            if (badge) badge.textContent = `${answered}/${total}`;
+            const progress = document.getElementById('progress-' + sec);
+            if (progress) progress.style.width = (answered / total * 100) + '%';
+        });
+    }
+
+    function switchSection(sec) {
+        document.querySelectorAll('.quiz-section').forEach(el => el.classList.remove('active'));
+        document.querySelectorAll('.tab-btn').forEach(el => el.classList.remove('active'));
+        document.getElementById('section-' + sec).classList.add('active');
+        // Find the right tab button
+        const tabs = document.querySelectorAll('.tab-btn');
+        tabs.forEach(t => {
+            if (t.textContent.toLowerCase().includes(sec.split('-')[0])) t.classList.add('active');
+        });
+    }
+
+    function jumpToNextUnanswered() {
+        for (const sec of sections) {
+            const prefixMap = {
+                'estates': 'es',
+                'landlord-tenant': 'lt',
+                'adverse-possession': 'ap',
+                'property-rights': 'pr',
+                'concurrent-estates': 'ce',
+                'servitudes': 'sv',
+                'land-transactions': 'lt'
+            };
+            const prefix = prefixMap[sec];
+            for (let i = 1; i <= sectionCounts[sec]; i++) {
+                if (!state.answers[prefix + i]) {
+                    switchSection(sec);
+                    setTimeout(() => {
+                        document.getElementById('q-' + prefix + i).scrollIntoView({ behavior: 'smooth', block: 'center' });
+                    }, 100);
+                    return;
+                }
+            }
+        }
+        alert('🎉 You\'ve answered all 48 questions! Hit "Reset All" to try again.');
+    }
+
+    function resetAllQuizzes() {
+        if (!confirm('Reset all quiz progress? This cannot be undone.')) return;
+        state.answers = {};
+        state.score = 0;
+        state.total = 0;
+        state.streak = 0;
+        state.bestStreak = 0;
+        localStorage.removeItem('propertyQuizState');
+
+        // Reset all visual states
+        document.querySelectorAll('.question-card').forEach(card => {
+            card.classList.remove('answered-correct', 'answered-wrong');
+        });
+        document.querySelectorAll('.option-btn').forEach(btn => {
+            btn.classList.remove('selected', 'correct', 'wrong', 'show-correct', 'disabled');
+        });
+        document.querySelectorAll('.explanation').forEach(exp => {
+            exp.classList.remove('visible');
+        });
+        updateDisplay();
+    }
+
+    // Pomodoro timer
+    let timerInterval = null;
+    let timerSeconds = 25 * 60;
+
+    function startTimer() {
+        if (timerInterval) return;
+        timerInterval = setInterval(() => {
+            timerSeconds--;
+            if (timerSeconds <= 0) {
+                clearInterval(timerInterval);
+                timerInterval = null;
+                timerSeconds = 0;
+                alert('⏰ Pomodoro complete! Take a 5-minute break.');
+            }
+            updateTimerDisplay();
+        }, 1000);
+    }
+
+    function pauseTimer() {
+        if (timerInterval) {
+            clearInterval(timerInterval);
+            timerInterval = null;
+        }
+    }
+
+    function resetTimer() {
+        pauseTimer();
+        timerSeconds = 25 * 60;
+        updateTimerDisplay();
+    }
+
+    function updateTimerDisplay() {
+        const mins = Math.floor(timerSeconds / 60);
+        const secs = timerSeconds % 60;
+        document.getElementById('timer').textContent = `${mins}:${secs.toString().padStart(2, '0')}`;
+    }
+
+    // Initialize on load
+    loadState();
+</script>
+</body>
+</html>

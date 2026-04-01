@@ -1,0 +1,778 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes"/>
+<meta name="apple-mobile-web-app-capable" content="yes"/>
+<title>Exam Study Plan — Spring 2026</title>
+<style>
+  :root {
+    --text: #1E1E2E;
+    --text-muted: #555566;
+    --bg: #FAFAF8;
+    --card: #FFFFFF;
+    --divider: #E0DDD6;
+    --crim: #E8567F;
+    --crim-bg: #FFF0F3;
+    --contracts: #0984E3;
+    --contracts-bg: #EBF5FF;
+    --property: #00B894;
+    --property-bg: #E8FAF7;
+    --conlaw: #6C5CE7;
+    --conlaw-bg: #F3F0FF;
+    --exam-red: #D63031;
+    --exam-bg: #FFF0F0;
+    --rest: #636e72;
+    --rest-bg: #f5f5f5;
+  }
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    -webkit-text-size-adjust: 100%;
+    line-height: 1.55;
+  }
+  .header {
+    background: linear-gradient(135deg, #1E1E2E 0%, #2D2B3D 100%);
+    padding: 24px 18px 16px;
+    color: #fff;
+  }
+  .header-sub { font-size: 11px; text-transform: uppercase; letter-spacing: 1.5px; opacity: 0.6; margin-bottom: 4px; }
+  .header-title { font-family: Georgia, serif; font-size: 22px; font-weight: 700; line-height: 1.25; }
+  .header-info { font-size: 12px; opacity: 0.5; margin-top: 6px; }
+
+  .legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    padding: 12px 16px;
+    background: var(--card);
+    border-bottom: 1px solid var(--divider);
+    position: sticky;
+    top: 0;
+    z-index: 10;
+  }
+  .legend-item {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 11px;
+    font-weight: 600;
+  }
+  .legend-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+  }
+
+  .content { padding: 14px 12px 40px; }
+
+  .week-label {
+    font-size: 13px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: var(--text-muted);
+    margin: 18px 0 8px 4px;
+  }
+  .week-label:first-child { margin-top: 0; }
+
+  .day-card {
+    background: var(--card);
+    border-radius: 10px;
+    margin-bottom: 8px;
+    overflow: hidden;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.04);
+    border-left: 4px solid var(--divider);
+  }
+  .day-card.crim { border-left-color: var(--crim); }
+  .day-card.contracts { border-left-color: var(--contracts); }
+  .day-card.property { border-left-color: var(--property); }
+  .day-card.conlaw { border-left-color: var(--conlaw); }
+  .day-card.exam { border-left-color: var(--exam-red); background: var(--exam-bg); }
+  .day-card.rest { border-left-color: var(--rest); background: var(--rest-bg); }
+  .day-card.multi { border-left-color: var(--text); }
+
+  .day-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 10px 14px;
+    cursor: pointer;
+  }
+  .day-date { font-weight: 700; font-size: 14px; }
+  .day-dow { font-size: 12px; color: var(--text-muted); margin-left: 6px; }
+  .day-tags { display: flex; gap: 4px; flex-wrap: wrap; }
+  .day-tag {
+    font-size: 10px;
+    font-weight: 700;
+    padding: 2px 7px;
+    border-radius: 8px;
+    color: #fff;
+  }
+  .tag-crim { background: var(--crim); }
+  .tag-contracts { background: var(--contracts); }
+  .tag-property { background: var(--property); }
+  .tag-conlaw { background: var(--conlaw); }
+  .tag-exam { background: var(--exam-red); }
+  .tag-rest { background: var(--rest); }
+
+  .day-body {
+    display: none;
+    padding: 0 14px 12px;
+    font-size: 13.5px;
+  }
+  .day-card.open .day-body { display: block; }
+
+  .task {
+    padding: 8px 10px;
+    border-radius: 6px;
+    margin-bottom: 6px;
+    font-size: 13px;
+    line-height: 1.5;
+  }
+  .task.crim { background: var(--crim-bg); }
+  .task.contracts { background: var(--contracts-bg); }
+  .task.property { background: var(--property-bg); }
+  .task.conlaw { background: var(--conlaw-bg); }
+  .task.general { background: #f7f7f5; }
+
+  .task-time { font-weight: 700; font-size: 11px; color: var(--text-muted); }
+  .task-title { font-weight: 600; }
+
+  .countdown {
+    text-align: center;
+    padding: 14px;
+    background: var(--card);
+    border-radius: 10px;
+    margin-bottom: 14px;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.04);
+  }
+  .countdown-number { font-size: 36px; font-weight: 800; color: var(--crim); }
+  .countdown-label { font-size: 12px; color: var(--text-muted); }
+
+  .exam-banner {
+    padding: 14px;
+    background: var(--exam-bg);
+    border: 2px solid var(--exam-red);
+    border-radius: 10px;
+    text-align: center;
+    font-weight: 700;
+    font-size: 16px;
+    color: var(--exam-red);
+    margin-bottom: 6px;
+  }
+</style>
+
+    <style>
+    .hub-nav {
+        position: fixed;
+        top: 0; left: 0; right: 0;
+        z-index: 9999;
+        background: rgba(10,10,46,0.96);
+        backdrop-filter: blur(10px);
+        border-bottom: 1px solid rgba(255,255,255,0.08);
+        padding: 0.55rem 1.2rem;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1rem;
+        font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    }
+    .hub-nav a.hub-home {
+        color: #c4b5fd;
+        text-decoration: none;
+        font-weight: 700;
+        font-size: 0.85rem;
+        letter-spacing: 0.02em;
+        white-space: nowrap;
+    }
+    .hub-nav a.hub-home:hover { color: #fff; }
+    .hub-nav-links {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.4rem 0.8rem;
+        justify-content: flex-end;
+    }
+    .hub-nav-links a {
+        color: #a0a0c0;
+        text-decoration: none;
+        font-size: 0.75rem;
+        white-space: nowrap;
+        padding: 0.2rem 0.5rem;
+        border-radius: 6px;
+        transition: background 0.15s, color 0.15s;
+    }
+    .hub-nav-links a:hover { background: rgba(255,255,255,0.08); color: #fff; }
+    .hub-nav-links a.active { color: #fbbf24; font-weight: 600; }
+    body { padding-top: 42px !important; }
+    @media(max-width:600px){
+        .hub-nav-links { display: none; }
+    }
+    </style>
+
+</head>
+<body>
+<div class="hub-nav">
+        <a class="hub-home" href="index.html">i'yanna's no mountains ✦</a>
+        <div class="hub-nav-links">
+            <a href="index.html">🏠 Hub</a>
+            <a href="crim_law_quiz.html">Crim Quiz</a>
+            <a href="causation_quiz.html">Causation</a>
+            <a href="Rule-Flashcards.html">Crim Cards</a>
+            <a href="Exam-Writer-Simulator.html">Exam Writer</a>
+            <a href="herbert_language_guide.html">Herbert Guide</a>
+            <a href="crim_intoxication_causation_notes.html">Intox Notes</a>
+            <a href="contracts_study_tool.html">Contracts</a>
+            <a href="Contracts-Rule-Order.html">Rule Order</a>
+            <a href="contracts_reverse_quiz.html">Reverse Quiz</a>
+            <a href="property_quiz.html">Property Quiz</a>
+            <a href="property_mc.html">PROPERTY MC</a>
+            <a href="conlaw_quiz.html">Con Law Quiz</a>
+            <a href="conlaw_flashcards.html">Con Law Cards</a>
+            <a href="conlaw_rules.html">Con Law Rules</a>
+            <a href="exam_prep_checklists.html">Checklists</a>
+            <a href="exam_study_plan.html" class="active">Study Plan</a>
+            <a href="Mastery-Analytics.html">Mastery</a>
+        </div>
+    </div>
+<div style="max-width:960px;margin:0 auto;padding:10px 20px 0;"><a href="index.html" style="color:#fbbf24;text-decoration:none;font-size:0.9em;font-family:Segoe UI,sans-serif;">← Back to Study Hub</a></div>
+
+<div class="header">
+  <div class="header-sub">Howard University School of Law</div>
+  <div class="header-title">35-Day Exam Study Plan</div>
+  <div class="header-info">Mar 25 → May 7, 2026 — 4 Exams</div>
+</div>
+
+<div class="legend">
+  <div class="legend-item"><div class="legend-dot" style="background:var(--crim)"></div>Crim Law (Apr 29)</div>
+  <div class="legend-item"><div class="legend-dot" style="background:var(--contracts)"></div>Contracts (May 1)</div>
+  <div class="legend-item"><div class="legend-dot" style="background:var(--property)"></div>Property (May 5)</div>
+  <div class="legend-item"><div class="legend-dot" style="background:var(--conlaw)"></div>Con Law (May 7)</div>
+</div>
+
+<div class="content">
+
+<div class="countdown">
+  <div class="countdown-number" id="countdown"></div>
+  <div class="countdown-label">days until first exam (Crim Law, Apr 29)</div>
+</div>
+
+<!-- ============ WEEK 1: Mar 25-31 — Foundation Outlines ============ -->
+<div class="week-label">Week 1 — Build Your Outlines (Mar 25–31)</div>
+
+<div class="day-card crim">
+  <div class="day-header" onclick="toggle(this)">
+    <div><span class="day-date">Mar 25</span><span class="day-dow">Wed</span></div>
+    <div class="day-tags"><span class="day-tag tag-crim">CRIM</span></div>
+  </div>
+  <div class="day-body">
+    <div class="task crim"><span class="task-time">6:30 PM — PRACTICE block</span><br/><span class="task-title">Crim Law: Causation outline.</span> Build your attack outline for causation — but-for, substantial factor, proximate cause, intervening/superseding causes. Use your notes + Herbert's language guide. Write out the full analytical framework you'd use on the exam.</div>
+  </div>
+</div>
+
+<div class="day-card multi">
+  <div class="day-header" onclick="toggle(this)">
+    <div><span class="day-date">Mar 26</span><span class="day-dow">Thu</span></div>
+    <div class="day-tags"><span class="day-tag tag-conlaw">CON LAW</span></div>
+  </div>
+  <div class="day-body">
+    <div class="task general"><span class="task-time">All day — Classes</span><br/>Contracts, Property, Con Law, Crim Law. Pay attention to any exam hints dropped in lecture.</div>
+    <div class="task conlaw"><span class="task-time">6:30 PM — PRACTICE block</span><br/><span class="task-title">Con Law: Start attack outline.</span> Identify the major topics covered this semester. Create a master list of doctrines and cases. Begin structuring your outline by topic.</div>
+  </div>
+</div>
+
+<div class="day-card crim">
+  <div class="day-header" onclick="toggle(this)">
+    <div><span class="day-date">Mar 27</span><span class="day-dow">Fri</span></div>
+    <div class="day-tags"><span class="day-tag tag-crim">CRIM</span></div>
+  </div>
+  <div class="day-body">
+    <div class="task general"><span class="task-time">9:10 AM — Legal Research</span></div>
+    <div class="task crim"><span class="task-time">6:30 PM — REVIEW block</span><br/><span class="task-title">Crim Law: Intoxication + Mens Rea outline.</span> Build attack outlines for intoxication (voluntary/involuntary, MPC § 2.08, cases) and mens rea. Integrate Herbert's language — "prohibited social harm," "held firmly culpable."</div>
+  </div>
+</div>
+
+<div class="day-card contracts">
+  <div class="day-header" onclick="toggle(this)">
+    <div><span class="day-date">Mar 28</span><span class="day-dow">Sat</span></div>
+    <div class="day-tags"><span class="day-tag tag-contracts">CONTRACTS</span><span class="day-tag tag-crim">CRIM</span></div>
+  </div>
+  <div class="day-body">
+    <div class="task crim"><span class="task-time">10:00 AM — PRACTICE EXAM block</span><br/><span class="task-title">Timed Essay: Crim Law.</span> Write a full practice essay under exam conditions. Focus on IRAC structure and using Herbert's terminology.</div>
+    <div class="task contracts"><span class="task-time">Afternoon</span><br/><span class="task-title">Contracts: Start attack outline.</span> Map out the major topics — formation, consideration, defenses, performance, remedies. Create your master framework.</div>
+  </div>
+</div>
+
+<div class="day-card property">
+  <div class="day-header" onclick="toggle(this)">
+    <div><span class="day-date">Mar 29</span><span class="day-dow">Sun</span></div>
+    <div class="day-tags"><span class="day-tag tag-property">PROPERTY</span></div>
+  </div>
+  <div class="day-body">
+    <div class="task general"><span class="task-time">9:00 AM — READING block</span><br/>Weekly case prep for all classes.</div>
+    <div class="task property"><span class="task-time">Afternoon</span><br/><span class="task-title">Property: Start attack outline.</span> Map Schneider's major topics. Create master framework. Identify your weakest areas — these get priority in the coming weeks.</div>
+  </div>
+</div>
+
+<div class="day-card contracts">
+  <div class="day-header" onclick="toggle(this)">
+    <div><span class="day-date">Mar 30</span><span class="day-dow">Mon</span></div>
+    <div class="day-tags"><span class="day-tag tag-contracts">CONTRACTS</span></div>
+  </div>
+  <div class="day-body">
+    <div class="task contracts"><span class="task-time">6:30 PM — PRACTICE block</span><br/><span class="task-title">Contracts: Deep dive — Formation &amp; Consideration.</span> Outline offer, acceptance, mailbox rule, consideration doctrine. Write out the rules in your own words with case support.</div>
+  </div>
+</div>
+
+<div class="day-card multi">
+  <div class="day-header" onclick="toggle(this)">
+    <div><span class="day-date">Mar 31</span><span class="day-dow">Tue</span></div>
+    <div class="day-tags"><span class="day-tag tag-property">PROPERTY</span></div>
+  </div>
+  <div class="day-body">
+    <div class="task general"><span class="task-time">All day — Classes</span><br/>Contracts, Property, Con Law, Crim Law.</div>
+    <div class="task property"><span class="task-time">6:30 PM — PRACTICE block</span><br/><span class="task-title">Property: Deep dive — Estates &amp; Future Interests</span> (or whatever your weakest Schneider topic is). Drill the classification system. Make a flowchart if it helps.</div>
+  </div>
+</div>
+
+<!-- ============ WEEK 2: Apr 1-7 — Deep Review ============ -->
+<div class="week-label">Week 2 — Deep Review &amp; Practice (Apr 1–7)</div>
+
+<div class="day-card crim">
+  <div class="day-header" onclick="toggle(this)">
+    <div><span class="day-date">Apr 1</span><span class="day-dow">Wed</span></div>
+    <div class="day-tags"><span class="day-tag tag-crim">CRIM</span></div>
+  </div>
+  <div class="day-body">
+    <div class="task general"><span class="task-time">8:00 AM — Timed Essay Writing</span><br/>General practice — any subject.</div>
+    <div class="task general"><span class="task-time">9:00 AM — Medical Appointment</span></div>
+    <div class="task general"><span class="task-time">10:10 AM — Legal Writing</span></div>
+    <div class="task crim"><span class="task-time">6:00 PM — STUDY block</span><br/><span class="task-title">Crim Law: Homicide outline.</span> Murder degrees, manslaughter (voluntary/involuntary), felony murder rule, MPC approach. Map Herbert's cases to each category.</div>
+  </div>
+</div>
+
+<div class="day-card contracts">
+  <div class="day-header" onclick="toggle(this)">
+    <div><span class="day-date">Apr 2</span><span class="day-dow">Thu</span></div>
+    <div class="day-tags"><span class="day-tag tag-contracts">CONTRACTS</span></div>
+  </div>
+  <div class="day-body">
+    <div class="task general"><span class="task-time">All day — Classes + Timed Essay (8 AM)</span></div>
+    <div class="task contracts"><span class="task-time">6:00 PM — STUDY block</span><br/><span class="task-title">Contracts: Defenses &amp; Statute of Frauds.</span> Capacity, duress, unconscionability, misrepresentation, SOF. Outline each with elements and key cases.</div>
+  </div>
+</div>
+
+<div class="day-card conlaw">
+  <div class="day-header" onclick="toggle(this)">
+    <div><span class="day-date">Apr 3</span><span class="day-dow">Fri</span></div>
+    <div class="day-tags"><span class="day-tag tag-conlaw">CON LAW</span></div>
+  </div>
+  <div class="day-body">
+    <div class="task general"><span class="task-time">8:00 AM — Timed Essay / 9:10 AM — Legal Research</span></div>
+    <div class="task conlaw"><span class="task-time">6:00 PM — STUDY block</span><br/><span class="task-title">Con Law: Judicial Review &amp; Federalism.</span> Marbury, standing, political question doctrine, Commerce Clause, 10th/11th Amendments. Deep outline with Motala's framework.</div>
+  </div>
+</div>
+
+<div class="day-card crim">
+  <div class="day-header" onclick="toggle(this)">
+    <div><span class="day-date">Apr 4</span><span class="day-dow">Sat</span></div>
+    <div class="day-tags"><span class="day-tag tag-crim">CRIM</span></div>
+  </div>
+  <div class="day-body">
+    <div class="task crim"><span class="task-time">9:00 AM — FULL PRACTICE EXAM (4 hrs)</span><br/><span class="task-title">Crim Law Practice Exam.</span> Full-length, timed. Simulate real conditions. Use Herbert's language throughout.</div>
+  </div>
+</div>
+
+<div class="day-card property">
+  <div class="day-header" onclick="toggle(this)">
+    <div><span class="day-date">Apr 5</span><span class="day-dow">Sun</span></div>
+    <div class="day-tags"><span class="day-tag tag-property">PROPERTY</span></div>
+  </div>
+  <div class="day-body">
+    <div class="task general"><span class="task-time">9:00 AM — Review Model Answers</span><br/>Review yesterday's practice exam. Identify gaps.</div>
+    <div class="task property"><span class="task-time">Afternoon</span><br/><span class="task-title">Property: Landlord-Tenant &amp; Transfers.</span> Lease types, duties, assignment/sublease, recording acts. Build outline sections.</div>
+  </div>
+</div>
+
+<div class="day-card conlaw">
+  <div class="day-header" onclick="toggle(this)">
+    <div><span class="day-date">Apr 6</span><span class="day-dow">Mon</span></div>
+    <div class="day-tags"><span class="day-tag tag-conlaw">CON LAW</span></div>
+  </div>
+  <div class="day-body">
+    <div class="task conlaw"><span class="task-time">6:00 PM — STUDY block</span><br/><span class="task-title">Con Law: Separation of Powers &amp; Executive Authority.</span> Youngstown framework, war powers, executive privilege, appointment/removal. Outline with Motala's emphasis.</div>
+  </div>
+</div>
+
+<div class="day-card crim">
+  <div class="day-header" onclick="toggle(this)">
+    <div><span class="day-date">Apr 7</span><span class="day-dow">Tue</span></div>
+    <div class="day-tags"><span class="day-tag tag-crim">CRIM</span></div>
+  </div>
+  <div class="day-body">
+    <div class="task general"><span class="task-time">All day — Classes</span></div>
+    <div class="task crim"><span class="task-time">6:00 PM — STUDY block</span><br/><span class="task-title">Crim Law: Defenses outline.</span> Self-defense, necessity, duress, insanity (M'Naghten, MPC, irresistible impulse). Map Herbert's framework for each.</div>
+  </div>
+</div>
+
+<!-- ============ WEEK 3: Apr 8-14 — Issue Spotting & Practice ============ -->
+<div class="week-label">Week 3 — Issue Spotting &amp; Timed Practice (Apr 8–14)</div>
+
+<div class="day-card contracts">
+  <div class="day-header" onclick="toggle(this)">
+    <div><span class="day-date">Apr 8</span><span class="day-dow">Wed</span></div>
+    <div class="day-tags"><span class="day-tag tag-contracts">CONTRACTS</span></div>
+  </div>
+  <div class="day-body">
+    <div class="task general"><span class="task-time">8:00 AM — Timed Essay / 10:10 AM — Legal Writing / 2 PM — Workout</span></div>
+    <div class="task contracts"><span class="task-time">6:00 PM — STUDY block</span><br/><span class="task-title">Contracts: Performance, Breach &amp; Remedies.</span> Conditions, material breach, anticipatory repudiation, UCC vs. common law. Expectation, reliance, restitution damages.</div>
+  </div>
+</div>
+
+<div class="day-card property">
+  <div class="day-header" onclick="toggle(this)">
+    <div><span class="day-date">Apr 9</span><span class="day-dow">Thu</span></div>
+    <div class="day-tags"><span class="day-tag tag-property">PROPERTY</span></div>
+  </div>
+  <div class="day-body">
+    <div class="task general"><span class="task-time">All day — Classes</span></div>
+    <div class="task property"><span class="task-time">6:00 PM — STUDY block</span><br/><span class="task-title">Property: Easements, Covenants &amp; Servitudes.</span> Creation, scope, termination. Real covenants vs. equitable servitudes — elements for each. Schneider's key cases.</div>
+  </div>
+</div>
+
+<div class="day-card crim">
+  <div class="day-header" onclick="toggle(this)">
+    <div><span class="day-date">Apr 10</span><span class="day-dow">Fri</span></div>
+    <div class="day-tags"><span class="day-tag tag-crim">CRIM</span></div>
+  </div>
+  <div class="day-body">
+    <div class="task general"><span class="task-time">8:00 AM — Timed Essay / 9:10 AM — Legal Research</span></div>
+    <div class="task crim"><span class="task-time">6:00 PM — STUDY block</span><br/><span class="task-title">Crim Law: Inchoate Crimes &amp; Complicity.</span> Attempt, conspiracy, solicitation, accomplice liability. Outline elements and defenses for each. Pinkerton doctrine.</div>
+  </div>
+</div>
+
+<div class="day-card contracts">
+  <div class="day-header" onclick="toggle(this)">
+    <div><span class="day-date">Apr 11</span><span class="day-dow">Sat</span></div>
+    <div class="day-tags"><span class="day-tag tag-contracts">CONTRACTS</span></div>
+  </div>
+  <div class="day-body">
+    <div class="task contracts"><span class="task-time">9:00 AM — FULL PRACTICE EXAM (4 hrs)</span><br/><span class="task-title">Contracts Practice Exam.</span> Full-length, timed conditions. Focus on issue spotting and organized IRAC.</div>
+  </div>
+</div>
+
+<div class="day-card conlaw">
+  <div class="day-header" onclick="toggle(this)">
+    <div><span class="day-date">Apr 12</span><span class="day-dow">Sun</span></div>
+    <div class="day-tags"><span class="day-tag tag-conlaw">CON LAW</span></div>
+  </div>
+  <div class="day-body">
+    <div class="task general"><span class="task-time">9:00 AM — Review Model Answers</span><br/>Review yesterday's Contracts practice exam.</div>
+    <div class="task conlaw"><span class="task-time">Afternoon</span><br/><span class="task-title">Con Law: Due Process &amp; Equal Protection.</span> Substantive vs. procedural DP, levels of scrutiny, suspect classifications. Build the full framework Motala uses.</div>
+  </div>
+</div>
+
+<div class="day-card property">
+  <div class="day-header" onclick="toggle(this)">
+    <div><span class="day-date">Apr 13</span><span class="day-dow">Mon</span></div>
+    <div class="day-tags"><span class="day-tag tag-property">PROPERTY</span></div>
+  </div>
+  <div class="day-body">
+    <div class="task property"><span class="task-time">8:00 AM — Timed Essay</span><br/><span class="task-title">Property timed essay.</span></div>
+    <div class="task property"><span class="task-time">6:00 PM — STUDY block</span><br/><span class="task-title">Property: Adverse Possession &amp; Takings.</span> Elements, tacking, disabilities. Regulatory takings (Penn Central, Lucas). Build exam-ready outlines.</div>
+  </div>
+</div>
+
+<div class="day-card crim">
+  <div class="day-header" onclick="toggle(this)">
+    <div><span class="day-date">Apr 14</span><span class="day-dow">Tue</span></div>
+    <div class="day-tags"><span class="day-tag tag-crim">CRIM</span></div>
+  </div>
+  <div class="day-body">
+    <div class="task general"><span class="task-time">All day — Classes (last Tue with full schedule before reading period changes)</span></div>
+    <div class="task crim"><span class="task-time">6:00 PM — STUDY block</span><br/><span class="task-title">Crim Law: FULL OUTLINE REVIEW.</span> Go through your complete Crim outline start to finish. Flag weak spots. This is 15 days before the exam — identify exactly what needs more work.</div>
+  </div>
+</div>
+
+<!-- ============ WEEK 4: Apr 15-21 — Tighten & Drill ============ -->
+<div class="week-label">Week 4 — Tighten Outlines &amp; Drill (Apr 15–21)</div>
+
+<div class="day-card contracts">
+  <div class="day-header" onclick="toggle(this)">
+    <div><span class="day-date">Apr 15</span><span class="day-dow">Wed</span></div>
+    <div class="day-tags"><span class="day-tag tag-contracts">CONTRACTS</span></div>
+  </div>
+  <div class="day-body">
+    <div class="task general"><span class="task-time">8:00 AM — Timed Essay / 10:10 AM — Legal Writing / 2 PM — Workout</span></div>
+    <div class="task contracts"><span class="task-time">6:00 PM — STUDY block</span><br/><span class="task-title">Contracts: Third-party beneficiaries, Assignment &amp; Delegation, Parol Evidence.</span> Clean up remaining outline sections. Thomas's key cases and frameworks.</div>
+  </div>
+</div>
+
+<div class="day-card crim">
+  <div class="day-header" onclick="toggle(this)">
+    <div><span class="day-date">Apr 16</span><span class="day-dow">Thu</span></div>
+    <div class="day-tags"><span class="day-tag tag-crim">CRIM</span></div>
+  </div>
+  <div class="day-body">
+    <div class="task general"><span class="task-time">All day — Classes + Light Outline Review (9 AM) + Daily Essay (2 PM)</span></div>
+    <div class="task crim"><span class="task-time">Evening</span><br/><span class="task-title">Crim Law: Weak spot drill.</span> Whatever you flagged on Apr 14 — hit those topics hard. Rewrite the sections of your outline that felt shaky. Quiz yourself.</div>
+  </div>
+</div>
+
+<div class="day-card conlaw">
+  <div class="day-header" onclick="toggle(this)">
+    <div><span class="day-date">Apr 17</span><span class="day-dow">Fri</span></div>
+    <div class="day-tags"><span class="day-tag tag-conlaw">CON LAW</span></div>
+  </div>
+  <div class="day-body">
+    <div class="task general"><span class="task-time">9:00 AM — Light Review / 9:10 AM — Legal Research / 2 PM — Daily Essay</span></div>
+    <div class="task conlaw"><span class="task-time">Evening</span><br/><span class="task-title">Con Law: First Amendment.</span> Free speech framework, content-based vs. content-neutral, time/place/manner, free exercise, establishment clause. Motala's approach.</div>
+  </div>
+</div>
+
+<div class="day-card rest">
+  <div class="day-header" onclick="toggle(this)">
+    <div><span class="day-date">Apr 18</span><span class="day-dow">Sat</span></div>
+    <div class="day-tags"><span class="day-tag tag-crim">CRIM</span><span class="day-tag tag-rest">EVENT</span></div>
+  </div>
+  <div class="day-body">
+    <div class="task crim"><span class="task-time">9:00 AM — Light Review + 2 PM — Daily Essay</span><br/><span class="task-title">Crim Law essay practice.</span> Do a timed essay hitting causation specifically — use Herbert's language.</div>
+    <div class="task general"><span class="task-time">6:00 PM — Barristers Ball</span><br/>Enjoy it. You've earned a night off. Don't study after.</div>
+  </div>
+</div>
+
+<div class="day-card property">
+  <div class="day-header" onclick="toggle(this)">
+    <div><span class="day-date">Apr 19</span><span class="day-dow">Sun</span></div>
+    <div class="day-tags"><span class="day-tag tag-property">PROPERTY</span></div>
+  </div>
+  <div class="day-body">
+    <div class="task property"><span class="task-time">9:00 AM — Review + 2 PM — Essay</span><br/><span class="task-title">Property: FULL OUTLINE REVIEW.</span> Go through your entire Property outline. Flag weak spots. This is 16 days before the exam.</div>
+  </div>
+</div>
+
+<div class="day-card contracts">
+  <div class="day-header" onclick="toggle(this)">
+    <div><span class="day-date">Apr 20</span><span class="day-dow">Mon</span></div>
+    <div class="day-tags"><span class="day-tag tag-contracts">CONTRACTS</span></div>
+  </div>
+  <div class="day-body">
+    <div class="task contracts"><span class="task-time">9:00 AM — Review + 2 PM — Essay</span><br/><span class="task-title">Contracts: FULL OUTLINE REVIEW.</span> Go through your entire Contracts outline. 11 days to exam. Identify final gaps.</div>
+  </div>
+</div>
+
+<div class="day-card conlaw">
+  <div class="day-header" onclick="toggle(this)">
+    <div><span class="day-date">Apr 21</span><span class="day-dow">Tue</span></div>
+    <div class="day-tags"><span class="day-tag tag-conlaw">CON LAW</span></div>
+  </div>
+  <div class="day-body">
+    <div class="task general"><span class="task-time">Classes: Contracts, Property, Con Law, Crim Law</span></div>
+    <div class="task conlaw"><span class="task-time">Evening</span><br/><span class="task-title">Con Law: FULL OUTLINE REVIEW.</span> Go through your entire Con Law outline. 16 days to exam. Identify final gaps.</div>
+  </div>
+</div>
+
+<!-- ============ WEEK 5: Apr 22-28 — Final Push ============ -->
+<div class="week-label">Week 5 — Final Push: Crim Law Focus (Apr 22–28)</div>
+
+<div class="day-card crim">
+  <div class="day-header" onclick="toggle(this)">
+    <div><span class="day-date">Apr 22</span><span class="day-dow">Wed</span></div>
+    <div class="day-tags"><span class="day-tag tag-crim">CRIM</span></div>
+  </div>
+  <div class="day-body">
+    <div class="task general"><span class="task-time">10:10 AM — Legal Writing</span></div>
+    <div class="task crim"><span class="task-time">9:00 AM Review + 2 PM Essay</span><br/><span class="task-title">Crim Law: Practice exam under timed conditions.</span> Full essay. Focus on hitting every element — actus reus (voluntary act + omission!), mens rea, causation (but-for → proximate), defenses. Use Herbert's language throughout.</div>
+  </div>
+</div>
+
+<div class="day-card contracts">
+  <div class="day-header" onclick="toggle(this)">
+    <div><span class="day-date">Apr 23</span><span class="day-dow">Thu</span></div>
+    <div class="day-tags"><span class="day-tag tag-contracts">CONTRACTS</span></div>
+  </div>
+  <div class="day-body">
+    <div class="task contracts"><span class="task-time">9:00 AM Review + 2 PM Essay</span><br/><span class="task-title">Contracts: Practice exam under timed conditions.</span> Full Contracts essay. Focus on issue spotting — Thomas will hide issues in the facts.</div>
+  </div>
+</div>
+
+<div class="day-card crim">
+  <div class="day-header" onclick="toggle(this)">
+    <div><span class="day-date">Apr 24</span><span class="day-dow">Fri</span></div>
+    <div class="day-tags"><span class="day-tag tag-crim">CRIM</span></div>
+  </div>
+  <div class="day-body">
+    <div class="task crim"><span class="task-time">All day</span><br/><span class="task-title">Crim Law: Final deep review.</span> 5 days to exam. Go topic by topic through your outline. For each topic, ask: can I spot this issue? Can I state the rule? Can I apply it to novel facts? Can I use Herbert's exact language?</div>
+  </div>
+</div>
+
+<div class="day-card property">
+  <div class="day-header" onclick="toggle(this)">
+    <div><span class="day-date">Apr 25</span><span class="day-dow">Sat</span></div>
+    <div class="day-tags"><span class="day-tag tag-property">PROPERTY</span><span class="day-tag tag-crim">CRIM</span></div>
+  </div>
+  <div class="day-body">
+    <div class="task crim"><span class="task-time">Morning</span><br/><span class="task-title">Crim Law: One more timed essay.</span> Final practice run. Review your answer against the model.</div>
+    <div class="task property"><span class="task-time">Afternoon</span><br/><span class="task-title">Property: Practice essay.</span> Keep Property warm — exam is May 5.</div>
+  </div>
+</div>
+
+<div class="day-card conlaw">
+  <div class="day-header" onclick="toggle(this)">
+    <div><span class="day-date">Apr 26</span><span class="day-dow">Sun</span></div>
+    <div class="day-tags"><span class="day-tag tag-conlaw">CON LAW</span><span class="day-tag tag-contracts">CONTRACTS</span></div>
+  </div>
+  <div class="day-body">
+    <div class="task contracts"><span class="task-time">Morning</span><br/><span class="task-title">Contracts: Final outline polish.</span> Exam is May 1 — 5 days out. Tighten your attack outline to a condensed version you can memorize.</div>
+    <div class="task conlaw"><span class="task-time">Afternoon</span><br/><span class="task-title">Con Law: Practice essay.</span> Keep Con Law warm — exam is May 7.</div>
+  </div>
+</div>
+
+<div class="day-card crim">
+  <div class="day-header" onclick="toggle(this)">
+    <div><span class="day-date">Apr 27</span><span class="day-dow">Mon</span></div>
+    <div class="day-tags"><span class="day-tag tag-crim">CRIM</span></div>
+  </div>
+  <div class="day-body">
+    <div class="task crim"><span class="task-time">Morning</span><br/><span class="task-title">Crim Law: Final outline read-through.</span> Read your condensed outline 2–3 times. Don't learn anything new. Just reinforce what you know.</div>
+    <div class="task general"><span class="task-time">Afternoon</span><br/><span class="task-title">Rest.</span> Light physical activity. No heavy studying. Your brain needs to consolidate.</div>
+  </div>
+</div>
+
+<div class="day-card crim">
+  <div class="day-header" onclick="toggle(this)">
+    <div><span class="day-date">Apr 28</span><span class="day-dow">Tue</span></div>
+    <div class="day-tags"><span class="day-tag tag-crim">CRIM</span></div>
+  </div>
+  <div class="day-body">
+    <div class="task crim"><span class="task-time">9:00 AM — Light Review Only</span><br/><span class="task-title">Crim Law: Skim your condensed outline one last time.</span> Focus on Herbert's key phrases and your analytical sequence. That's it.</div>
+    <div class="task general"><span class="task-time">7:00 PM — Early to Bed</span><br/>Sleep. Trust your preparation.</div>
+  </div>
+</div>
+
+<!-- ============ EXAM WEEK 1 ============ -->
+<div class="week-label">Exam Week 1 — Crim Law &amp; Contracts (Apr 29 – May 1)</div>
+
+<div class="day-card exam">
+  <div class="day-header" onclick="toggle(this)">
+    <div><span class="day-date">Apr 29</span><span class="day-dow">Wed</span></div>
+    <div class="day-tags"><span class="day-tag tag-exam">EXAM</span></div>
+  </div>
+  <div class="day-body">
+    <div class="exam-banner">EXAM: Criminal Law (Herbert)</div>
+    <div class="task general"><span class="task-time">After exam</span><br/><span class="task-title">Switch to Contracts mode.</span> Light Contracts outline review in the evening — don't overdo it. You have one day.</div>
+    <div class="task general"><span class="task-time">7:00 PM — Early to Bed</span></div>
+  </div>
+</div>
+
+<div class="day-card contracts">
+  <div class="day-header" onclick="toggle(this)">
+    <div><span class="day-date">Apr 30</span><span class="day-dow">Thu</span></div>
+    <div class="day-tags"><span class="day-tag tag-contracts">CONTRACTS</span></div>
+  </div>
+  <div class="day-body">
+    <div class="task contracts"><span class="task-time">9:00 AM — Light Review</span><br/><span class="task-title">Contracts: Final condensed outline review.</span> Read through 2–3 times. Focus on Thomas's frameworks and key cases.</div>
+    <div class="task general"><span class="task-time">Afternoon — Rest. 7:00 PM — Early to Bed.</span></div>
+  </div>
+</div>
+
+<div class="day-card exam">
+  <div class="day-header" onclick="toggle(this)">
+    <div><span class="day-date">May 1</span><span class="day-dow">Fri</span></div>
+    <div class="day-tags"><span class="day-tag tag-exam">EXAM</span></div>
+  </div>
+  <div class="day-body">
+    <div class="exam-banner">EXAM: Contracts (Thomas)</div>
+    <div class="task general"><span class="task-time">After exam</span><br/><span class="task-title">Take the rest of the day off.</span> You just did two exams in three days. Decompress. You have a 4-day gap before Property.</div>
+  </div>
+</div>
+
+<!-- ============ EXAM WEEK 2 ============ -->
+<div class="week-label">Exam Week 2 — Property &amp; Con Law (May 2–7)</div>
+
+<div class="day-card property">
+  <div class="day-header" onclick="toggle(this)">
+    <div><span class="day-date">May 2</span><span class="day-dow">Sat</span></div>
+    <div class="day-tags"><span class="day-tag tag-property">PROPERTY</span></div>
+  </div>
+  <div class="day-body">
+    <div class="task property"><span class="task-time">Morning</span><br/><span class="task-title">Property: Full outline review.</span> 3 days to exam. Go through the entire outline methodically. Flag anything that doesn't feel automatic.</div>
+    <div class="task conlaw"><span class="task-time">Afternoon</span><br/><span class="task-title">Con Law: Keep warm.</span> Skim your Con Law outline for 1 hour. Don't go deep — just maintain familiarity.</div>
+  </div>
+</div>
+
+<div class="day-card property">
+  <div class="day-header" onclick="toggle(this)">
+    <div><span class="day-date">May 3</span><span class="day-dow">Sun</span></div>
+    <div class="day-tags"><span class="day-tag tag-property">PROPERTY</span></div>
+  </div>
+  <div class="day-body">
+    <div class="task property"><span class="task-time">Morning</span><br/><span class="task-title">Property: Practice essay under timed conditions.</span> Final practice run for Schneider's exam.</div>
+    <div class="task property"><span class="task-time">Afternoon</span><br/><span class="task-title">Property: Weak spot drill.</span> Whatever felt shaky in the practice essay — hit those topics.</div>
+  </div>
+</div>
+
+<div class="day-card property">
+  <div class="day-header" onclick="toggle(this)">
+    <div><span class="day-date">May 4</span><span class="day-dow">Mon</span></div>
+    <div class="day-tags"><span class="day-tag tag-property">PROPERTY</span></div>
+  </div>
+  <div class="day-body">
+    <div class="task property"><span class="task-time">Morning</span><br/><span class="task-title">Property: Final condensed outline read-through.</span> 2–3 passes. Don't learn new material. Reinforce.</div>
+    <div class="task general"><span class="task-time">Afternoon — Rest. Evening — Early to Bed.</span></div>
+  </div>
+</div>
+
+<div class="day-card exam">
+  <div class="day-header" onclick="toggle(this)">
+    <div><span class="day-date">May 5</span><span class="day-dow">Tue</span></div>
+    <div class="day-tags"><span class="day-tag tag-exam">EXAM</span></div>
+  </div>
+  <div class="day-body">
+    <div class="exam-banner">EXAM: Property (Schneider)</div>
+    <div class="task conlaw"><span class="task-time">After exam</span><br/><span class="task-title">Switch to Con Law.</span> Evening: review your Con Law condensed outline. You have one full day before the final exam.</div>
+  </div>
+</div>
+
+<div class="day-card conlaw">
+  <div class="day-header" onclick="toggle(this)">
+    <div><span class="day-date">May 6</span><span class="day-dow">Wed</span></div>
+    <div class="day-tags"><span class="day-tag tag-conlaw">CON LAW</span></div>
+  </div>
+  <div class="day-body">
+    <div class="task conlaw"><span class="task-time">Morning</span><br/><span class="task-title">Con Law: Full outline review.</span> Final pass through every topic. Motala's frameworks, key cases, levels of scrutiny.</div>
+    <div class="task conlaw"><span class="task-time">Afternoon</span><br/><span class="task-title">Con Law: One timed practice essay.</span> Final simulation.</div>
+    <div class="task general"><span class="task-time">Evening — Early to Bed.</span> Last exam tomorrow. You're almost done.</div>
+  </div>
+</div>
+
+<div class="day-card exam">
+  <div class="day-header" onclick="toggle(this)">
+    <div><span class="day-date">May 7</span><span class="day-dow">Thu</span></div>
+    <div class="day-tags"><span class="day-tag tag-exam">EXAM</span></div>
+  </div>
+  <div class="day-body">
+    <div class="exam-banner">EXAM: Constitutional Law I (Motala)</div>
+    <div class="task general" style="text-align:center;font-size:16px;font-weight:700;padding:16px;">You're done. Go celebrate. 🎉</div>
+  </div>
+</div>
+
+</div><!-- end content -->
+
+<script>
+function toggle(el) {
+  el.parentElement.classList.toggle('open');
+}
+
+// Countdown
+const examDate = new Date('2026-04-29T00:00:00');
+const today = new Date();
+today.setHours(0,0,0,0);
+const diff = Math.ceil((examDate - today) / (1000 * 60 * 60 * 24));
+document.getElementById('countdown').textContent = diff;
+</script>
+</body>
+</html>

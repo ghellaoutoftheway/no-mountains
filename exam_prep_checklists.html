@@ -1,0 +1,1430 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Exam Prep Checklists — Yanna's Law School Master Plan</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background-color: #001a4d;
+            color: #f0f0f0;
+            line-height: 1.6;
+            padding: 1rem;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+
+        h1 {
+            font-size: 1.8rem;
+            margin-bottom: 0.5rem;
+            color: #fff;
+        }
+
+        .subtitle {
+            font-size: 0.95rem;
+            color: #b0c4ff;
+            margin-bottom: 1.5rem;
+        }
+
+        /* Overall progress bar */
+        .progress-section {
+            margin-bottom: 2rem;
+            background: rgba(255, 255, 255, 0.05);
+            padding: 1.5rem;
+            border-radius: 8px;
+            border-left: 4px solid #3498db;
+        }
+
+        .progress-label {
+            font-size: 0.9rem;
+            color: #b0c4ff;
+            margin-bottom: 0.5rem;
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 24px;
+            background-color: rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            overflow: hidden;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #3498db, #2ecc71, #9b59b6, #e94560);
+            border-radius: 12px;
+            transition: width 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.75rem;
+            color: #fff;
+            font-weight: bold;
+        }
+
+        .motivational-message {
+            margin-top: 1rem;
+            font-size: 1rem;
+            font-style: italic;
+            color: #b0c4ff;
+            text-align: center;
+            padding: 0.75rem;
+            background: rgba(52, 152, 219, 0.1);
+            border-radius: 6px;
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 2rem;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            padding: 0.75rem 1.5rem;
+            border: none;
+            border-radius: 6px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            white-space: nowrap;
+        }
+
+        .btn-primary {
+            background-color: #3498db;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background-color: #2980b9;
+            transform: translateY(-2px);
+        }
+
+        .btn-secondary {
+            background-color: rgba(255, 255, 255, 0.1);
+            color: #b0c4ff;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .btn-secondary:hover {
+            background-color: rgba(255, 255, 255, 0.15);
+        }
+
+        /* Tabs */
+        .tabs {
+            display: flex;
+            gap: 0.5rem;
+            margin-bottom: 2rem;
+            flex-wrap: wrap;
+            border-bottom: 2px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .tab-button {
+            padding: 1rem 1.5rem;
+            background: none;
+            border: none;
+            border-bottom: 3px solid transparent;
+            color: #b0c4ff;
+            font-size: 0.95rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .tab-button.active {
+            color: #fff;
+            border-bottom-color: currentColor;
+        }
+
+        .tab-button.crim-law { color: #e94560; }
+        .tab-button.contracts { color: #3498db; }
+        .tab-button.property { color: #2ecc71; }
+        .tab-button.con-law { color: #9b59b6; }
+
+        .tab-button.active.crim-law { border-bottom-color: #e94560; }
+        .tab-button.active.contracts { border-bottom-color: #3498db; }
+        .tab-button.active.property { border-bottom-color: #2ecc71; }
+        .tab-button.active.con-law { border-bottom-color: #9b59b6; }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        /* Class header */
+        .class-header {
+            padding: 1.5rem;
+            border-radius: 8px 8px 0 0;
+            margin-bottom: 1.5rem;
+            color: white;
+        }
+
+        .class-header h2 {
+            font-size: 1.5rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .class-meta {
+            display: flex;
+            gap: 1.5rem;
+            flex-wrap: wrap;
+            font-size: 0.9rem;
+            opacity: 0.9;
+        }
+
+        .class-meta-item {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        /* Class progress */
+        .class-progress {
+            margin-bottom: 2rem;
+            background: rgba(255, 255, 255, 0.05);
+            padding: 1rem;
+            border-radius: 6px;
+        }
+
+        .class-progress-label {
+            font-size: 0.85rem;
+            color: #b0c4ff;
+            margin-bottom: 0.5rem;
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .class-progress-bar {
+            width: 100%;
+            height: 20px;
+            background-color: rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            overflow: hidden;
+            border: 1px solid rgba(255, 255, 255, 0.15);
+        }
+
+        .class-progress-fill {
+            height: 100%;
+            border-radius: 10px;
+            transition: width 0.3s ease;
+        }
+
+        /* Checklist sections */
+        .section {
+            margin-bottom: 2rem;
+        }
+
+        .section-title {
+            font-size: 1.1rem;
+            font-weight: 700;
+            margin-bottom: 1rem;
+            color: #fff;
+            padding-bottom: 0.5rem;
+            border-bottom: 2px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .checklist {
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+        }
+
+        .checklist-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 0.75rem;
+            padding: 0.75rem;
+            background: rgba(255, 255, 255, 0.02);
+            border-radius: 6px;
+            transition: all 0.2s ease;
+        }
+
+        .checklist-item:hover {
+            background: rgba(255, 255, 255, 0.08);
+        }
+
+        .checklist-item.completed {
+            opacity: 0.6;
+        }
+
+        .checklist-item.completed label {
+            text-decoration: line-through;
+        }
+
+        .checklist-item input[type="checkbox"] {
+            width: 20px;
+            height: 20px;
+            margin-top: 2px;
+            cursor: pointer;
+            accent-color: #3498db;
+            flex-shrink: 0;
+        }
+
+        .checklist-item label {
+            flex: 1;
+            cursor: pointer;
+            font-size: 0.95rem;
+            color: #f0f0f0;
+        }
+
+        /* Color-coded class headers */
+        .crim-law-header {
+            background-color: #e94560;
+        }
+
+        .contracts-header {
+            background-color: #3498db;
+        }
+
+        .property-header {
+            background-color: #2ecc71;
+        }
+
+        .con-law-header {
+            background-color: #9b59b6;
+        }
+
+        .crim-law-fill {
+            background-color: #e94560;
+        }
+
+        .contracts-fill {
+            background-color: #3498db;
+        }
+
+        .property-fill {
+            background-color: #2ecc71;
+        }
+
+        .con-law-fill {
+            background-color: #9b59b6;
+        }
+
+        /* Highlight next item */
+        .checklist-item.next-item {
+            background: rgba(255, 255, 255, 0.15);
+            border-left: 4px solid #f0ad4e;
+        }
+
+        /* Print styles */
+        @media print {
+            body {
+                background-color: white;
+                color: black;
+            }
+
+            .action-buttons,
+            .tabs,
+            .btn {
+                display: none;
+            }
+
+            .tab-content {
+                display: block !important;
+                page-break-inside: avoid;
+            }
+
+            .class-header {
+                color: white;
+                page-break-inside: avoid;
+            }
+
+            .checklist-item {
+                page-break-inside: avoid;
+                background: white;
+                border: 1px solid #ddd;
+            }
+
+            .section {
+                page-break-inside: avoid;
+            }
+
+            h2 {
+                page-break-after: avoid;
+            }
+        }
+
+        /* Mobile responsiveness */
+        @media (max-width: 600px) {
+            h1 {
+                font-size: 1.5rem;
+            }
+
+            .tabs {
+                gap: 0.25rem;
+            }
+
+            .tab-button {
+                padding: 0.75rem 1rem;
+                font-size: 0.85rem;
+            }
+
+            .class-header h2 {
+                font-size: 1.25rem;
+            }
+
+            .class-meta {
+                gap: 1rem;
+                font-size: 0.85rem;
+            }
+
+            .action-buttons {
+                flex-direction: column;
+            }
+
+            .btn {
+                width: 100%;
+                text-align: center;
+            }
+
+            .section-title {
+                font-size: 1rem;
+            }
+
+            .checklist-item label {
+                font-size: 0.9rem;
+            }
+        }
+    </style>
+
+    <style>
+    .hub-nav {
+        position: fixed;
+        top: 0; left: 0; right: 0;
+        z-index: 9999;
+        background: rgba(10,10,46,0.96);
+        backdrop-filter: blur(10px);
+        border-bottom: 1px solid rgba(255,255,255,0.08);
+        padding: 0.55rem 1.2rem;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1rem;
+        font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    }
+    .hub-nav a.hub-home {
+        color: #c4b5fd;
+        text-decoration: none;
+        font-weight: 700;
+        font-size: 0.85rem;
+        letter-spacing: 0.02em;
+        white-space: nowrap;
+    }
+    .hub-nav a.hub-home:hover { color: #fff; }
+    .hub-nav-links {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.4rem 0.8rem;
+        justify-content: flex-end;
+    }
+    .hub-nav-links a {
+        color: #a0a0c0;
+        text-decoration: none;
+        font-size: 0.75rem;
+        white-space: nowrap;
+        padding: 0.2rem 0.5rem;
+        border-radius: 6px;
+        transition: background 0.15s, color 0.15s;
+    }
+    .hub-nav-links a:hover { background: rgba(255,255,255,0.08); color: #fff; }
+    .hub-nav-links a.active { color: #fbbf24; font-weight: 600; }
+    body { padding-top: 42px !important; }
+    @media(max-width:600px){
+        .hub-nav-links { display: none; }
+    }
+    </style>
+
+</head>
+<body>
+<div class="hub-nav">
+        <a class="hub-home" href="index.html">i'yanna's no mountains ✦</a>
+        <div class="hub-nav-links">
+            <a href="index.html">🏠 Hub</a>
+            <a href="crim_law_quiz.html">Crim Quiz</a>
+            <a href="causation_quiz.html">Causation</a>
+            <a href="Rule-Flashcards.html">Crim Cards</a>
+            <a href="Exam-Writer-Simulator.html">Exam Writer</a>
+            <a href="herbert_language_guide.html">Herbert Guide</a>
+            <a href="crim_intoxication_causation_notes.html">Intox Notes</a>
+            <a href="contracts_study_tool.html">Contracts</a>
+            <a href="Contracts-Rule-Order.html">Rule Order</a>
+            <a href="contracts_reverse_quiz.html">Reverse Quiz</a>
+            <a href="property_quiz.html">Property Quiz</a>
+            <a href="property_mc.html">PROPERTY MC</a>
+            <a href="conlaw_quiz.html">Con Law Quiz</a>
+            <a href="conlaw_flashcards.html">Con Law Cards</a>
+            <a href="conlaw_rules.html">Con Law Rules</a>
+            <a href="exam_prep_checklists.html" class="active">Checklists</a>
+            <a href="exam_study_plan.html">Study Plan</a>
+            <a href="Mastery-Analytics.html">Mastery</a>
+        </div>
+    </div>
+<div style="max-width:960px;margin:0 auto;padding:10px 20px 0;"><a href="index.html" style="color:#fbbf24;text-decoration:none;font-size:0.9em;font-family:Segoe UI,sans-serif;">← Back to Study Hub</a></div>
+    <div class="container">
+        <header>
+            <h1>📚 Exam Prep Checklists</h1>
+            <p class="subtitle">Yanna's Law School Master Plan — Howard University</p>
+        </header>
+
+        <!-- Overall Progress -->
+        <div class="progress-section">
+            <div class="progress-label">
+                <span>Overall Progress</span>
+                <span id="overall-count">0 / 0</span>
+            </div>
+            <div class="progress-bar">
+                <div class="progress-fill" id="overall-progress" style="width: 0%;">0%</div>
+            </div>
+            <div class="motivational-message" id="motivational">You've started — that's the hardest part. Keep going.</div>
+        </div>
+
+        <!-- Action Buttons -->
+        <div class="action-buttons">
+            <button class="btn btn-primary" onclick="justDoOne()">🎯 Just Do 1</button>
+            <button class="btn btn-secondary" onclick="resetAllData()">↺ Reset Progress</button>
+            <button class="btn btn-secondary" onclick="window.print()">🖨️ Print</button>
+        </div>
+
+        <!-- Tabs -->
+        <div class="tabs">
+            <button class="tab-button active crim-law" onclick="switchTab('crim-law')">🔴 Crim Law</button>
+            <button class="tab-button contracts" onclick="switchTab('contracts')">🔵 Contracts</button>
+            <button class="tab-button property" onclick="switchTab('property')">🟢 Property</button>
+            <button class="tab-button con-law" onclick="switchTab('con-law')">🟣 Con Law</button>
+        </div>
+
+        <!-- TAB: CRIMINAL LAW -->
+        <div id="crim-law" class="tab-content active">
+            <div class="class-header crim-law-header">
+                <h2>Criminal Law — Prof. Herbert</h2>
+                <div class="class-meta">
+                    <div class="class-meta-item">📅 Exam: April 29, 2026</div>
+                    <div class="class-meta-item" id="crim-law-countdown">⏳ 36 days away</div>
+                </div>
+            </div>
+
+            <div class="class-progress">
+                <div class="class-progress-label">
+                    <span>Class Progress</span>
+                    <span id="crim-law-count">0 / 65</span>
+                </div>
+                <div class="class-progress-bar">
+                    <div class="class-progress-fill crim-law-fill" id="crim-law-progress" style="width: 0%;"></div>
+                </div>
+            </div>
+
+            <!-- PART ONE: GENERAL FOUNDATIONS -->
+            <div class="section">
+                <div class="section-title">Part 1: General Foundations (Ch. 1-3, 7)</div>
+                <div class="checklist">
+                    <div class="checklist-item">
+                        <input type="checkbox" id="cl-1" class="crim-law-check" onchange="updateProgress()">
+                        <label for="cl-1">Ch. 1 — Overview of criminal justice system (pp. 3-29) outlined</label>
+                    </div>
+                    <div class="checklist-item">
+                        <input type="checkbox" id="cl-2" class="crim-law-check" onchange="updateProgress()">
+                        <label for="cl-2">Ch. 15 skim — Defenses intro (pp. 475-479) reviewed</label>
+                    </div>
+                    <div class="checklist-item">
+                        <input type="checkbox" id="cl-3" class="crim-law-check" onchange="updateProgress()">
+                        <label for="cl-3">Ch. 2 — Principles of punishment (pp. 31-50): retribution, deterrence, incapacitation, rehabilitation</label>
+                    </div>
+                    <div class="checklist-item">
+                        <input type="checkbox" id="cl-4" class="crim-law-check" onchange="updateProgress()">
+                        <label for="cl-4">Ch. 7 — Concurrence principle outlined</label>
+                    </div>
+                    <div class="checklist-item">
+                        <input type="checkbox" id="cl-5" class="crim-law-check" onchange="updateProgress()">
+                        <label for="cl-5">Ch. 7 — Proof beyond a reasonable doubt (§7.02, pp. 220-233)</label>
+                    </div>
+                    <div class="checklist-item">
+                        <input type="checkbox" id="cl-6" class="crim-law-check" onchange="updateProgress()">
+                        <label for="cl-6">Owens v. State (TWEN) — case brief complete</label>
+                    </div>
+                    <div class="checklist-item">
+                        <input type="checkbox" id="cl-7" class="crim-law-check" onchange="updateProgress()">
+                        <label for="cl-7">Ch. 3 — Criminal statutes (pp. 73-84): legality principle, lenity</label>
+                    </div>
+                    <div class="checklist-item">
+                        <input type="checkbox" id="cl-8" class="crim-law-check" onchange="updateProgress()">
+                        <label for="cl-8">Ch. 3 — Constitutional limits on criminal law (§3.04, pp. 93-98); Problem Seven</label>
+                    </div>
+                </div>
+            </div>
+
+            <!-- PART TWO: ELEMENTS OF A CRIME -->
+            <div class="section">
+                <div class="section-title">Part 2: Elements of a Crime (Ch. 4-6, 20)</div>
+                <div class="checklist">
+                    <div class="checklist-item">
+                        <input type="checkbox" id="cl-9" class="crim-law-check" onchange="updateProgress()">
+                        <label for="cl-9">Ch. 4 — Actus reus: voluntary act requirement (pp. 107-113)</label>
+                    </div>
+                    <div class="checklist-item">
+                        <input type="checkbox" id="cl-10" class="crim-law-check" onchange="updateProgress()">
+                        <label for="cl-10">Ch. 4 — Omission as actus reus (pp. 113-118): 5 categories of legal duty memorized</label>
+                    </div>
+                    <div class="checklist-item">
+                        <input type="checkbox" id="cl-11" class="crim-law-check" onchange="updateProgress()">
+                        <label for="cl-11">People v. Beardsley (TWEN) — case brief + Herbert's analysis</label>
+                    </div>
+                    <div class="checklist-item">
+                        <input type="checkbox" id="cl-12" class="crim-law-check" onchange="updateProgress()">
+                        <label for="cl-12">Ch. 4 — Possession & status crimes (pp. 118-127)</label>
+                    </div>
+                    <div class="checklist-item">
+                        <input type="checkbox" id="cl-13" class="crim-law-check" onchange="updateProgress()">
+                        <label for="cl-13">KEY: Must address BOTH omission AND voluntary act on exam</label>
+                    </div>
+                    <div class="checklist-item">
+                        <input type="checkbox" id="cl-14" class="crim-law-check" onchange="updateProgress()">
+                        <label for="cl-14">Ch. 5 — Mens rea: common law categories (pp. 129-153); Problem Nine</label>
+                    </div>
+                    <div class="checklist-item">
+                        <input type="checkbox" id="cl-15" class="crim-law-check" onchange="updateProgress()">
+                        <label for="cl-15">Ch. 5 — MPC mental states: purposely, knowingly, recklessly, negligently (pp. 153-170)</label>
+                    </div>
+                    <div class="checklist-item">
+                        <input type="checkbox" id="cl-16" class="crim-law-check" onchange="updateProgress()">
+                        <label for="cl-16">Ch. 5 — Transferred intent (pp. 170-181)</label>
+                    </div>
+                    <div class="checklist-item">
+                        <input type="checkbox" id="cl-17" class="crim-law-check" onchange="updateProgress()">
+                        <label for="cl-17">Ch. 5 — Strict liability & mistake of fact/law (pp. 182-189, 194-196)</label>
+                    </div>
+                    <div class="checklist-item">
+                        <input type="checkbox" id="cl-18" class="crim-law-check" onchange="updateProgress()">
+                        <label for="cl-18">Ch. 20 — Intoxication: voluntary vs. involuntary (pp. 621-636); Problem 58</label>
+                    </div>
+                    <div class="checklist-item">
+                        <input type="checkbox" id="cl-19" class="crim-law-check" onchange="updateProgress()">
+                        <label for="cl-19">Intoxication: MPC §2.08 — can negate purpose/knowledge but NOT recklessness</label>
+                    </div>
+                    <div class="checklist-item">
+                        <input type="checkbox" id="cl-20" class="crim-law-check" onchange="updateProgress()">
+                        <label for="cl-20">Ch. 6 — Causation: but-for (actual) cause (pp. 197-216)</label>
+                    </div>
+                    <div class="checklist-item">
+                        <input type="checkbox" id="cl-21" class="crim-law-check" onchange="updateProgress()">
+                        <label for="cl-21">Ch. 6 — Proximate cause: coincidental vs. responsive intervening causes</label>
+                    </div>
+                    <div class="checklist-item">
+                        <input type="checkbox" id="cl-22" class="crim-law-check" onchange="updateProgress()">
+                        <label for="cl-22">Herbert's terms: coincidental = independent, responsive = dependent</label>
+                    </div>
+                    <div class="checklist-item">
+                        <input type="checkbox" id="cl-23" class="crim-law-check" onchange="updateProgress()">
+                        <label for="cl-23">Kibbe v. Henderson (TWEN) — case brief + causation chain analysis</label>
+                    </div>
+                    <div class="checklist-item">
+                        <input type="checkbox" id="cl-24" class="crim-law-check" onchange="updateProgress()">
+                        <label for="cl-24">Problem 15 worked through</label>
+                    </div>
+                </div>
+            </div>
+
+            <!-- PART FOUR: CRIMES -->
+            <div class="section">
+                <div class="section-title">Part 4: Crimes — Homicide & Theft (Ch. 8, 10)</div>
+                <div class="checklist">
+                    <div class="checklist-item">
+                        <input type="checkbox" id="cl-25" class="crim-law-check" onchange="updateProgress()">
+                        <label for="cl-25">Ch. 8 — First-degree murder: premeditation + deliberation (pp. 245-266); Problem 21</label>
+                    </div>
+                    <div class="checklist-item">
+                        <input type="checkbox" id="cl-26" class="crim-law-check" onchange="updateProgress()">
+                        <label for="cl-26">Ch. 8 — Second-degree murder & depraved heart (pp. 266-292)</label>
+                    </div>
+                    <div class="checklist-item">
+                        <input type="checkbox" id="cl-27" class="crim-law-check" onchange="updateProgress()">
+                        <label for="cl-27">Ch. 8 — Voluntary manslaughter: adequate provocation / heat of passion</label>
+                    </div>
+                    <div class="checklist-item">
+                        <input type="checkbox" id="cl-28" class="crim-law-check" onchange="updateProgress()">
+                        <label for="cl-28">Ch. 8 — Involuntary manslaughter & felony murder (pp. 292-320); Problem 24</label>
+                    </div>
+                    <div class="checklist-item">
+                        <input type="checkbox" id="cl-29" class="crim-law-check" onchange="updateProgress()">
+                        <label for="cl-29">Full homicide ladder memorized: 1st degree → 2nd degree → vol. manslaughter → invol. manslaughter</label>
+                    </div>
+                    <div class="checklist-item">
+                        <input type="checkbox" id="cl-30" class="crim-law-check" onchange="updateProgress()">
+                        <label for="cl-30">Felony murder rule: inherently dangerous felony test + merger doctrine</label>
+                    </div>
+                    <div class="checklist-item">
+                        <input type="checkbox" id="cl-31" class="crim-law-check" onchange="updateProgress()">
+                        <label for="cl-31">Ch. 10 — Theft offenses: larceny, embezzlement, false pretenses (pp. 347-381); Problem 32</label>
+                    </div>
+                    <div class="checklist-item">
+                        <input type="checkbox" id="cl-32" class="crim-law-check" onchange="updateProgress()">
+                        <label for="cl-32">Distinguish: trespassory taking (larceny) vs. lawful possession converted (embezzlement) vs. title obtained by fraud (false pretenses)</label>
+                    </div>
+                </div>
+            </div>
+
+            <!-- PART FIVE: INCHOATE CRIMES -->
+            <div class="section">
+                <div class="section-title">Part 5: Inchoate Crimes (Ch. 11)</div>
+                <div class="checklist">
+                    <div class="checklist-item">
+                        <input type="checkbox" id="cl-33" class="crim-law-check" onchange="updateProgress()">
+                        <label for="cl-33">Ch. 11 — Attempt: specific intent required (pp. 385-412)</label>
+                    </div>
+                    <div class="checklist-item">
+                        <input type="checkbox" id="cl-34" class="crim-law-check" onchange="updateProgress()">
+                        <label for="cl-34">Attempt tests: last act, dangerous proximity, substantial step (MPC)</label>
+                    </div>
+                    <div class="checklist-item">
+                        <input type="checkbox" id="cl-35" class="crim-law-check" onchange="updateProgress()">
+                        <label for="cl-35">Impossibility: factual vs. legal impossibility</label>
+                    </div>
+                    <div class="checklist-item">
+                        <input type="checkbox" id="cl-36" class="crim-law-check" onchange="updateProgress()">
+                        <label for="cl-36">Abandonment/renunciation defense; Problem 35</label>
+                    </div>
+                </div>
+            </div>
+
+            <!-- PART SIX: DEFENSES -->
+            <div class="section">
+                <div class="section-title">Part 6: Defenses (Ch. 15-17, 20)</div>
+                <div class="checklist">
+                    <div class="checklist-item">
+                        <input type="checkbox" id="cl-37" class="crim-law-check" onchange="updateProgress()">
+                        <label for="cl-37">Ch. 15 — General defenses overview (pp. 475-498): justification vs. excuse</label>
+                    </div>
+                    <div class="checklist-item">
+                        <input type="checkbox" id="cl-38" class="crim-law-check" onchange="updateProgress()">
+                        <label for="cl-38">Ch. 16 — Self-defense: reasonable belief + proportional force (pp. 499-528); Problem 49</label>
+                    </div>
+                    <div class="checklist-item">
+                        <input type="checkbox" id="cl-39" class="crim-law-check" onchange="updateProgress()">
+                        <label for="cl-39">Ch. 16 — Duty to retreat vs. stand your ground; castle doctrine</label>
+                    </div>
+                    <div class="checklist-item">
+                        <input type="checkbox" id="cl-40" class="crim-law-check" onchange="updateProgress()">
+                        <label for="cl-40">Ch. 16 — Defense of others & defense of property (pp. 529-545)</label>
+                    </div>
+                    <div class="checklist-item">
+                        <input type="checkbox" id="cl-41" class="crim-law-check" onchange="updateProgress()">
+                        <label for="cl-41">Ch. 16 — Imperfect self-defense: reduces murder to manslaughter</label>
+                    </div>
+                    <div class="checklist-item">
+                        <input type="checkbox" id="cl-42" class="crim-law-check" onchange="updateProgress()">
+                        <label for="cl-42">Ch. 17 — Necessity: lesser evil / choice of evils (pp. 561-578)</label>
+                    </div>
+                    <div class="checklist-item">
+                        <input type="checkbox" id="cl-43" class="crim-law-check" onchange="updateProgress()">
+                        <label for="cl-43">Ch. 17 — Duress: threat of imminent death/serious bodily harm; Problem 53</label>
+                    </div>
+                    <div class="checklist-item">
+                        <input type="checkbox" id="cl-44" class="crim-law-check" onchange="updateProgress()">
+                        <label for="cl-44">Distinguish necessity (natural forces) from duress (human threat)</label>
+                    </div>
+                    <div class="checklist-item">
+                        <input type="checkbox" id="cl-45" class="crim-law-check" onchange="updateProgress()">
+                        <label for="cl-45">Ch. 20 review — Intoxication as defense (revisit pp. 621-636); Problem 58</label>
+                    </div>
+                </div>
+            </div>
+
+            <!-- HERBERT-SPECIFIC LANGUAGE & TOOLS -->
+            <div class="section">
+                <div class="section-title">Herbert's Language & Key Distinctions</div>
+                <div class="checklist">
+                    <div class="checklist-item">
+                        <input type="checkbox" id="cl-46" class="crim-law-check" onchange="updateProgress()">
+                        <label for="cl-46">Herbert Language Guide reviewed & key terms memorized</label>
+                    </div>
+                    <div class="checklist-item">
+                        <input type="checkbox" id="cl-47" class="crim-law-check" onchange="updateProgress()">
+                        <label for="cl-47">Interchangeable terms: coincidental = independent, responsive = dependent</label>
+                    </div>
+                    <div class="checklist-item">
+                        <input type="checkbox" id="cl-48" class="crim-law-check" onchange="updateProgress()">
+                        <label for="cl-48">Common law vs. MPC distinctions clear for: mens rea, homicide, attempt, defenses</label>
+                    </div>
+                    <div class="checklist-item">
+                        <input type="checkbox" id="cl-49" class="crim-law-check" onchange="updateProgress()">
+                        <label for="cl-49">Can write a complete IRAC for each major topic using Herbert's exact phrasing</label>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ACTIVE RECALL & PRACTICE -->
+            <div class="section">
+                <div class="section-title">Active Recall & Practice</div>
+                <div class="checklist">
+                    <div class="checklist-item">
+                        <input type="checkbox" id="cl-50" class="crim-law-check" onchange="updateProgress()">
+                        <label for="cl-50">Causation quiz completed (25 questions)</label>
+                    </div>
+                    <div class="checklist-item">
+                        <input type="checkbox" id="cl-51" class="crim-law-check" onchange="updateProgress()">
+                        <label for="cl-51">Homicide hypo: classify a killing through the full ladder (1st → invol.)</label>
+                    </div>
+                    <div class="checklist-item">
+                        <input type="checkbox" id="cl-52" class="crim-law-check" onchange="updateProgress()">
+                        <label for="cl-52">Self-defense hypo: apply reasonable belief + proportionality + retreat rule</label>
+                    </div>
+                    <div class="checklist-item">
+                        <input type="checkbox" id="cl-53" class="crim-law-check" onchange="updateProgress()">
+                        <label for="cl-53">Attempt hypo: identify act test + specific intent + impossibility</label>
+                    </div>
+                    <div class="checklist-item">
+                        <input type="checkbox" id="cl-54" class="crim-law-check" onchange="updateProgress()">
+                        <label for="cl-54">Full timed practice essay #1 written</label>
+                    </div>
+                    <div class="checklist-item">
+                        <input type="checkbox" id="cl-55" class="crim-law-check" onchange="updateProgress()">
+                        <label for="cl-55">Full timed practice essay #2 written</label>
+                    </div>
+                    <div class="checklist-item">
+                        <input type="checkbox" id="cl-56" class="crim-law-check" onchange="updateProgress()">
+                        <label for="cl-56">Practice essay reviewed against model answers</label>
+                    </div>
+                    <div class="checklist-item">
+                        <input type="checkbox" id="cl-57" class="crim-law-check" onchange="updateProgress()">
+                        <label for="cl-57">Weak spots from mid-term identified and re-drilled</label>
+                    </div>
+                    <div class="checklist-item">
+                        <input type="checkbox" id="cl-58" class="crim-law-check" onchange="updateProgress()">
+                        <label for="cl-58">All assigned Problems reworked: 7, 8, 9, 15, 21, 24, 32, 35, 49, 53, 58</label>
+                    </div>
+                </div>
+            </div>
+
+            <!-- EXAM DAY PREP -->
+            <div class="section">
+                <div class="section-title">Exam Day Prep</div>
+                <div class="checklist">
+                    <div class="checklist-item">
+                        <input type="checkbox" id="cl-59" class="crim-law-check" onchange="updateProgress()">
+                        <label for="cl-59">Master outline finalized & printed/accessible</label>
+                    </div>
+                    <div class="checklist-item">
+                        <input type="checkbox" id="cl-60" class="crim-law-check" onchange="updateProgress()">
+                        <label for="cl-60">Herbert Language Guide printed</label>
+                    </div>
+                    <div class="checklist-item">
+                        <input type="checkbox" id="cl-61" class="crim-law-check" onchange="updateProgress()">
+                        <label for="cl-61">One-page "cheat sheet" of key rules + elements created</label>
+                    </div>
+                    <div class="checklist-item">
+                        <input type="checkbox" id="cl-62" class="crim-law-check" onchange="updateProgress()">
+                        <label for="cl-62">Bag packed night before (Apr 28)</label>
+                    </div>
+                    <div class="checklist-item">
+                        <input type="checkbox" id="cl-63" class="crim-law-check" onchange="updateProgress()">
+                        <label for="cl-63">Early bedtime night before</label>
+                    </div>
+                    <div class="checklist-item">
+                        <input type="checkbox" id="cl-64" class="crim-law-check" onchange="updateProgress()">
+                        <label for="cl-64">2 alarms set</label>
+                    </div>
+                    <div class="checklist-item">
+                        <input type="checkbox" id="cl-65" class="crim-law-check" onchange="updateProgress()">
+                        <label for="cl-65">Light review morning of — NO new material</label>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- TAB: CONTRACTS -->
+        <div id="contracts" class="tab-content">
+            <div class="class-header contracts-header">
+                <h2>Contracts — Prof. Thomas</h2>
+                <div class="class-meta">
+                    <div class="class-meta-item">📅 Exam: May 1, 2026</div>
+                    <div class="class-meta-item" id="contracts-countdown">⏳ 38 days away</div>
+                </div>
+            </div>
+
+            <div class="class-progress">
+                <div class="class-progress-label">
+                    <span>Class Progress</span>
+                    <span id="contracts-count">0 / 50</span>
+                </div>
+                <div class="class-progress-bar">
+                    <div class="class-progress-fill contracts-fill" id="contracts-progress" style="width: 0%;"></div>
+                </div>
+            </div>
+
+            <div class="section">
+                <div class="section-title">Outline & Materials</div>
+                <div class="checklist">
+                    <div class="checklist-item">
+                        <input type="checkbox" id="con-1" class="contracts-check" onchange="updateProgress()">
+                        <label for="con-1">8-step analytical framework memorized (Roadmap → Law → Formation → Defenses → Terms → Breach → Excuses → Remedies → Alternatives)</label>
+                    </div>
+                    <div class="checklist-item">
+                        <input type="checkbox" id="con-2" class="contracts-check" onchange="updateProgress()">
+                        <label for="con-2">RCA sentence formula memorized</label>
+                    </div>
+                    <div class="checklist-item">
+                        <input type="checkbox" id="con-3" class="contracts-check" onchange="updateProgress()">
+                        <label for="con-3">Step 0: Analytical Roadmap template memorized (/15 pts)</label>
+                    </div>
+                    <div class="checklist-item">
+                        <input type="checkbox" id="con-4" class="contracts-check" onchange="updateProgress()">
+                        <label for="con-4">Step I: What Law Governs — UCC scope analysis memorized (/25 pts)</label>
+                    </div>
+                    <div class="checklist-item">
+                        <input type="checkbox" id="con-5" class="contracts-check" onchange="updateProgress()">
+                        <label for="con-5">Transaction (4 sub-elements) memorized</label>
+                    </div>
+                    <div class="checklist-item">
+                        <input type="checkbox" id="con-6" class="contracts-check" onchange="updateProgress()">
+                        <label for="con-6">Good (3 sub-elements) memorized</label>
+                    </div>
+                    <div class="checklist-item">
+                        <input type="checkbox" id="con-7" class="contracts-check" onchange="updateProgress()">
+                        <label for="con-7">Predominate Purpose Test (5 factors) memorized</label>
+                    </div>
+                    <div class="checklist-item">
+                        <input type="checkbox" id="con-8" class="contracts-check" onchange="updateProgress()">
+                        <label for="con-8">Step II: Formation — Offer (7 elements), Acceptance (5 elements), Consideration memorized</label>
+                    </div>
+                    <div class="checklist-item">
+                        <input type="checkbox" id="con-9" class="contracts-check" onchange="updateProgress()">
+                        <label for="con-9">Firm Offer §2-205 (6 elements) memorized</label>
+                    </div>
+                    <div class="checklist-item">
+                        <input type="checkbox" id="con-10" class="contracts-check" onchange="updateProgress()">
+                        <label for="con-10">Battle of the Forms §2-207 memorized</label>
+                    </div>
+                    <div class="checklist-item">
+                        <input type="checkbox" id="con-11" class="contracts-check" onchange="updateProgress()">
+                        <label for="con-11">Hamer v. Sidway 3-step test memorized</label>
+                    </div>
+                    <div class="checklist-item">
+                        <input type="checkbox" id="con-12" class="contracts-check" onchange="updateProgress()">
+                        <label for="con-12">Step III: Defenses — Statute of Frauds §2-201 memorized (/15 pts)</label>
+                    </div>
+                    <div class="checklist-item">
+                        <input type="checkbox" id="con-13" class="contracts-check" onchange="updateProgress()">
+                        <label for="con-13">Step IV: Terms — Parol Evidence Rule §2-202 + 7 integration factors memorized (/75+ pts)</label>
+                    </div>
+                    <div class="checklist-item">
+                        <input type="checkbox" id="con-14" class="contracts-check" onchange="updateProgress()">
+                        <label for="con-14">Statutory gap fillers with section numbers memorized (at least 5)</label>
+                    </div>
+                    <div class="checklist-item">
+                        <input type="checkbox" id="con-15" class="contracts-check" onchange="updateProgress()">
+                        <label for="con-15">Step V: Breach — Perfect Tender §2-601, Cure §2-508, Rejection §2-602 memorized (/40 pts)</label>
+                    </div>
+                    <div class="checklist-item">
+                        <input type="checkbox" id="con-16" class="contracts-check" onchange="updateProgress()">
+                        <label for="con-16">Adequate Assurance §2-609, Anticipatory Repudiation §2-610 memorized</label>
+                    </div>
+                    <div class="checklist-item">
+                        <input type="checkbox" id="con-17" class="contracts-check" onchange="updateProgress()">
+                        <label for="con-17">Step VI: Excuses memorized (/15 pts)</label>
+                    </div>
+                    <div class="checklist-item">
+                        <input type="checkbox" id="con-18" class="contracts-check" onchange="updateProgress()">
+                        <label for="con-18">Step VII: Remedies — Buyer (§§2-711 to 2-715) + Seller (§§2-703 to 2-710) memorized (/20 pts)</label>
+                    </div>
+                    <div class="checklist-item">
+                        <input type="checkbox" id="con-19" class="contracts-check" onchange="updateProgress()">
+                        <label for="con-19">Step VIII: Alternative theories memorized</label>
+                    </div>
+                    <div class="checklist-item">
+                        <input type="checkbox" id="con-20" class="contracts-check" onchange="updateProgress()">
+                        <label for="con-20">All transitional conclusions memorized</label>
+                    </div>
+                    <div class="checklist-item">
+                        <input type="checkbox" id="con-21" class="contracts-check" onchange="updateProgress()">
+                        <label for="con-21">UCC section numbers memorized</label>
+                    </div>
+                </div>
+            </div>
+
+            <div class="section">
+                <div class="section-title">Active Recall & Practice</div>
+                <div class="checklist">
+                    <div class="checklist-item">
+                        <input type="checkbox" id="con-22" class="contracts-check" onchange="updateProgress()">
+                        <label for="con-22">Contracts study tool Quiz mode — scored 80%+</label>
+                    </div>
+                    <div class="checklist-item">
+                        <input type="checkbox" id="con-23" class="contracts-check" onchange="updateProgress()">
+                        <label for="con-23">Contracts study tool Speed Run completed</label>
+                    </div>
+                    <div class="checklist-item">
+                        <input type="checkbox" id="con-24" class="contracts-check" onchange="updateProgress()">
+                        <label for="con-24">Full timed practice essay #1 written</label>
+                    </div>
+                    <div class="checklist-item">
+                        <input type="checkbox" id="con-25" class="contracts-check" onchange="updateProgress()">
+                        <label for="con-25">Full timed practice essay #2 written</label>
+                    </div>
+                    <div class="checklist-item">
+                        <input type="checkbox" id="con-26" class="contracts-check" onchange="updateProgress()">
+                        <label for="con-26">8-step framework recited from memory (no notes)</label>
+                    </div>
+                    <div class="checklist-item">
+                        <input type="checkbox" id="con-27" class="contracts-check" onchange="updateProgress()">
+                        <label for="con-27">All offer elements recited with i.e. definitions</label>
+                    </div>
+                    <div class="checklist-item">
+                        <input type="checkbox" id="con-28" class="contracts-check" onchange="updateProgress()">
+                        <label for="con-28">Weak spots identified and drilled</label>
+                    </div>
+                    <div class="checklist-item">
+                        <input type="checkbox" id="con-29" class="contracts-check" onchange="updateProgress()">
+                        <label for="con-29">Thomas's exact language used in practice essays</label>
+                    </div>
+                </div>
+            </div>
+
+            <div class="section">
+                <div class="section-title">Exam Day Prep</div>
+                <div class="checklist">
+                    <div class="checklist-item">
+                        <input type="checkbox" id="con-30" class="contracts-check" onchange="updateProgress()">
+                        <label for="con-30">Full framework outline printed/accessible</label>
+                    </div>
+                    <div class="checklist-item">
+                        <input type="checkbox" id="con-31" class="contracts-check" onchange="updateProgress()">
+                        <label for="con-31">UCC section number cheat sheet ready</label>
+                    </div>
+                    <div class="checklist-item">
+                        <input type="checkbox" id="con-32" class="contracts-check" onchange="updateProgress()">
+                        <label for="con-32">Bag packed night before</label>
+                    </div>
+                    <div class="checklist-item">
+                        <input type="checkbox" id="con-33" class="contracts-check" onchange="updateProgress()">
+                        <label for="con-33">Early bedtime night before</label>
+                    </div>
+                    <div class="checklist-item">
+                        <input type="checkbox" id="con-34" class="contracts-check" onchange="updateProgress()">
+                        <label for="con-34">Speed Run on study tool morning of</label>
+                    </div>
+                    <div class="checklist-item">
+                        <input type="checkbox" id="con-35" class="contracts-check" onchange="updateProgress()">
+                        <label for="con-35">Light review — NO new material</label>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- TAB: PROPERTY -->
+        <div id="property" class="tab-content">
+            <div class="class-header property-header">
+                <h2>Property — Prof. Schneider</h2>
+                <div class="class-meta">
+                    <div class="class-meta-item">📅 Exam: May 5, 2026</div>
+                    <div class="class-meta-item" id="property-countdown">⏳ 42 days away</div>
+                </div>
+            </div>
+
+            <div class="class-progress">
+                <div class="class-progress-label">
+                    <span>Class Progress</span>
+                    <span id="property-count">0 / 24</span>
+                </div>
+                <div class="class-progress-bar">
+                    <div class="class-progress-fill property-fill" id="property-progress" style="width: 0%;"></div>
+                </div>
+            </div>
+
+            <div class="section">
+                <div class="section-title">Outline & Materials</div>
+                <div class="checklist">
+                    <div class="checklist-item">
+                        <input type="checkbox" id="prop-1" class="property-check" onchange="updateProgress()">
+                        <label for="prop-1">Landlord-Tenant outline complete</label>
+                    </div>
+                    <div class="checklist-item">
+                        <input type="checkbox" id="prop-2" class="property-check" onchange="updateProgress()">
+                        <label for="prop-2">Transfers outline complete</label>
+                    </div>
+                    <div class="checklist-item">
+                        <input type="checkbox" id="prop-3" class="property-check" onchange="updateProgress()">
+                        <label for="prop-3">Easements, Covenants & Servitudes outline complete</label>
+                    </div>
+                    <div class="checklist-item">
+                        <input type="checkbox" id="prop-4" class="property-check" onchange="updateProgress()">
+                        <label for="prop-4">Adverse Possession outline complete</label>
+                    </div>
+                    <div class="checklist-item">
+                        <input type="checkbox" id="prop-5" class="property-check" onchange="updateProgress()">
+                        <label for="prop-5">Takings outline complete</label>
+                    </div>
+                    <div class="checklist-item">
+                        <input type="checkbox" id="prop-6" class="property-check" onchange="updateProgress()">
+                        <label for="prop-6">Attack outline complete</label>
+                    </div>
+                    <div class="checklist-item">
+                        <input type="checkbox" id="prop-7" class="property-check" onchange="updateProgress()">
+                        <label for="prop-7">Full outline review done — weak spots flagged</label>
+                    </div>
+                </div>
+            </div>
+
+            <div class="section">
+                <div class="section-title">Active Recall & Practice</div>
+                <div class="checklist">
+                    <div class="checklist-item">
+                        <input type="checkbox" id="prop-8" class="property-check" onchange="updateProgress()">
+                        <label for="prop-8">Practice essay #1 written</label>
+                    </div>
+                    <div class="checklist-item">
+                        <input type="checkbox" id="prop-9" class="property-check" onchange="updateProgress()">
+                        <label for="prop-9">Practice essay #2 written</label>
+                    </div>
+                    <div class="checklist-item">
+                        <input type="checkbox" id="prop-10" class="property-check" onchange="updateProgress()">
+                        <label for="prop-10">Weak spot drill completed</label>
+                    </div>
+                    <div class="checklist-item">
+                        <input type="checkbox" id="prop-11" class="property-check" onchange="updateProgress()">
+                        <label for="prop-11">Model answers reviewed</label>
+                    </div>
+                    <div class="checklist-item">
+                        <input type="checkbox" id="prop-12" class="property-check" onchange="updateProgress()">
+                        <label for="prop-12">Key cases memorized</label>
+                    </div>
+                </div>
+            </div>
+
+            <div class="section">
+                <div class="section-title">Exam Day Prep</div>
+                <div class="checklist">
+                    <div class="checklist-item">
+                        <input type="checkbox" id="prop-13" class="property-check" onchange="updateProgress()">
+                        <label for="prop-13">Outline printed/accessible</label>
+                    </div>
+                    <div class="checklist-item">
+                        <input type="checkbox" id="prop-14" class="property-check" onchange="updateProgress()">
+                        <label for="prop-14">Bag packed night before</label>
+                    </div>
+                    <div class="checklist-item">
+                        <input type="checkbox" id="prop-15" class="property-check" onchange="updateProgress()">
+                        <label for="prop-15">Early bedtime night before</label>
+                    </div>
+                    <div class="checklist-item">
+                        <input type="checkbox" id="prop-16" class="property-check" onchange="updateProgress()">
+                        <label for="prop-16">Light review morning of — NO new material</label>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- TAB: CONSTITUTIONAL LAW -->
+        <div id="con-law" class="tab-content">
+            <div class="class-header con-law-header">
+                <h2>Constitutional Law I — Prof. Motala</h2>
+                <div class="class-meta">
+                    <div class="class-meta-item">📅 Exam: May 7, 2026</div>
+                    <div class="class-meta-item" id="con-law-countdown">⏳ 44 days away</div>
+                </div>
+            </div>
+
+            <div class="class-progress">
+                <div class="class-progress-label">
+                    <span>Class Progress</span>
+                    <span id="con-law-count">0 / 22</span>
+                </div>
+                <div class="class-progress-bar">
+                    <div class="class-progress-fill con-law-fill" id="con-law-progress" style="width: 0%;"></div>
+                </div>
+            </div>
+
+            <div class="section">
+                <div class="section-title">Outline & Materials</div>
+                <div class="checklist">
+                    <div class="checklist-item">
+                        <input type="checkbox" id="cl2-1" class="con-law-check" onchange="updateProgress()">
+                        <label for="cl2-1">Judicial Review & Federalism outline complete</label>
+                    </div>
+                    <div class="checklist-item">
+                        <input type="checkbox" id="cl2-2" class="con-law-check" onchange="updateProgress()">
+                        <label for="cl2-2">Separation of Powers & Executive outline complete</label>
+                    </div>
+                    <div class="checklist-item">
+                        <input type="checkbox" id="cl2-3" class="con-law-check" onchange="updateProgress()">
+                        <label for="cl2-3">Due Process & Equal Protection outline complete</label>
+                    </div>
+                    <div class="checklist-item">
+                        <input type="checkbox" id="cl2-4" class="con-law-check" onchange="updateProgress()">
+                        <label for="cl2-4">First Amendment outline complete</label>
+                    </div>
+                    <div class="checklist-item">
+                        <input type="checkbox" id="cl2-5" class="con-law-check" onchange="updateProgress()">
+                        <label for="cl2-5">Attack outline complete</label>
+                    </div>
+                    <div class="checklist-item">
+                        <input type="checkbox" id="cl2-6" class="con-law-check" onchange="updateProgress()">
+                        <label for="cl2-6">Full outline review done — weak spots flagged</label>
+                    </div>
+                </div>
+            </div>
+
+            <div class="section">
+                <div class="section-title">Active Recall & Practice</div>
+                <div class="checklist">
+                    <div class="checklist-item">
+                        <input type="checkbox" id="cl2-7" class="con-law-check" onchange="updateProgress()">
+                        <label for="cl2-7">Practice essay #1 written</label>
+                    </div>
+                    <div class="checklist-item">
+                        <input type="checkbox" id="cl2-8" class="con-law-check" onchange="updateProgress()">
+                        <label for="cl2-8">Practice essay #2 written</label>
+                    </div>
+                    <div class="checklist-item">
+                        <input type="checkbox" id="cl2-9" class="con-law-check" onchange="updateProgress()">
+                        <label for="cl2-9">Weak spot drill completed</label>
+                    </div>
+                    <div class="checklist-item">
+                        <input type="checkbox" id="cl2-10" class="con-law-check" onchange="updateProgress()">
+                        <label for="cl2-10">Model answers reviewed</label>
+                    </div>
+                    <div class="checklist-item">
+                        <input type="checkbox" id="cl2-11" class="con-law-check" onchange="updateProgress()">
+                        <label for="cl2-11">Key cases memorized</label>
+                    </div>
+                </div>
+            </div>
+
+            <div class="section">
+                <div class="section-title">Exam Day Prep</div>
+                <div class="checklist">
+                    <div class="checklist-item">
+                        <input type="checkbox" id="cl2-12" class="con-law-check" onchange="updateProgress()">
+                        <label for="cl2-12">Outline printed/accessible</label>
+                    </div>
+                    <div class="checklist-item">
+                        <input type="checkbox" id="cl2-13" class="con-law-check" onchange="updateProgress()">
+                        <label for="cl2-13">Bag packed night before</label>
+                    </div>
+                    <div class="checklist-item">
+                        <input type="checkbox" id="cl2-14" class="con-law-check" onchange="updateProgress()">
+                        <label for="cl2-14">Early bedtime night before</label>
+                    </div>
+                    <div class="checklist-item">
+                        <input type="checkbox" id="cl2-15" class="con-law-check" onchange="updateProgress()">
+                        <label for="cl2-15">Light review morning of — NO new material</label>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const EXAM_DATES = {
+            'crim-law': new Date('2026-04-29'),
+            'contracts': new Date('2026-05-01'),
+            'property': new Date('2026-05-05'),
+            'con-law': new Date('2026-05-07')
+        };
+
+        const ITEM_COUNTS = {
+            'crim-law': 21,
+            'contracts': 35,
+            'property': 16,
+            'con-law': 15
+        };
+
+        // Initialize on page load
+        window.addEventListener('DOMContentLoaded', function() {
+            loadAllProgress();
+            updateCountdowns();
+            updateProgress();
+            setInterval(updateCountdowns, 60000); // Update every minute
+        });
+
+        // Load progress from localStorage
+        function loadAllProgress() {
+            ['crim-law', 'contracts', 'property', 'con-law'].forEach(className => {
+                const checkboxes = document.querySelectorAll(`.${className}-check`);
+                checkboxes.forEach(checkbox => {
+                    const saved = localStorage.getItem(checkbox.id);
+                    if (saved === 'true') {
+                        checkbox.checked = true;
+                    }
+                });
+            });
+        }
+
+        // Save progress to localStorage
+        document.addEventListener('change', function(e) {
+            if (e.target.type === 'checkbox') {
+                localStorage.setItem(e.target.id, e.target.checked);
+            }
+        });
+
+        // Update progress bars
+        function updateProgress() {
+            let totalCompleted = 0;
+            let totalItems = 0;
+
+            ['crim-law', 'contracts', 'property', 'con-law'].forEach(className => {
+                const checkboxes = document.querySelectorAll(`.${className}-check`);
+                const completed = Array.from(checkboxes).filter(cb => cb.checked).length;
+                const total = checkboxes.length;
+
+                totalCompleted += completed;
+                totalItems += total;
+
+                // Update class progress
+                const percentage = total === 0 ? 0 : (completed / total) * 100;
+                const progressBar = document.getElementById(`${className}-progress`);
+                const countLabel = document.getElementById(`${className}-count`);
+
+                if (progressBar) {
+                    progressBar.style.width = percentage + '%';
+                }
+                if (countLabel) {
+                    countLabel.textContent = `${completed} / ${total}`;
+                }
+
+                // Update checklist items styling
+                checkboxes.forEach(checkbox => {
+                    const item = checkbox.closest('.checklist-item');
+                    if (checkbox.checked) {
+                        item.classList.add('completed');
+                    } else {
+                        item.classList.remove('completed');
+                    }
+                });
+            });
+
+            // Update overall progress
+            const overallPercentage = totalItems === 0 ? 0 : (totalCompleted / totalItems) * 100;
+            const overallProgress = document.getElementById('overall-progress');
+            const overallCount = document.getElementById('overall-count');
+
+            if (overallProgress) {
+                overallProgress.style.width = overallPercentage + '%';
+                overallProgress.textContent = Math.round(overallPercentage) + '%';
+            }
+            if (overallCount) {
+                overallCount.textContent = `${totalCompleted} / ${totalItems}`;
+            }
+
+            // Update motivational message
+            updateMotivationalMessage(overallPercentage);
+        }
+
+        // Update motivational message based on progress
+        function updateMotivationalMessage(percentage) {
+            const message = document.getElementById('motivational');
+            let text = '';
+
+            if (percentage === 0) {
+                text = "You've started — that's the hardest part. Keep going.";
+            } else if (percentage < 25) {
+                text = "You've started — that's the hardest part. Keep going.";
+            } else if (percentage < 50) {
+                text = "You're building momentum. Don't stop now.";
+            } else if (percentage < 75) {
+                text = "Over halfway. You're going to crush this.";
+            } else if (percentage < 100) {
+                text = "Almost there. Finish strong.";
+            } else {
+                text = "READY. You've done the work. Trust yourself.";
+            }
+
+            if (message) {
+                message.textContent = text;
+            }
+        }
+
+        // Update countdowns
+        function updateCountdowns() {
+            const today = new Date();
+            today.setHours(0, 0, 0, 0);
+
+            Object.entries(EXAM_DATES).forEach(([className, examDate]) => {
+                const daysUntil = Math.ceil((examDate - today) / (1000 * 60 * 60 * 24));
+                const countdownEl = document.getElementById(`${className}-countdown`);
+                if (countdownEl) {
+                    if (daysUntil === 0) {
+                        countdownEl.textContent = '📅 TODAY IS THE DAY';
+                    } else if (daysUntil === 1) {
+                        countdownEl.textContent = '⏳ Tomorrow!';
+                    } else if (daysUntil > 0) {
+                        countdownEl.textContent = `⏳ ${daysUntil} days away`;
+                    } else {
+                        countdownEl.textContent = `✅ Exam passed!`;
+                    }
+                }
+            });
+        }
+
+        // Switch tabs
+        function switchTab(tabName) {
+            // Hide all tabs
+            document.querySelectorAll('.tab-content').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            document.querySelectorAll('.tab-button').forEach(btn => {
+                btn.classList.remove('active');
+            });
+
+            // Show selected tab
+            const tabEl = document.getElementById(tabName);
+            const btnEl = document.querySelector(`[onclick="switchTab('${tabName}')"]`);
+            if (tabEl) tabEl.classList.add('active');
+            if (btnEl) btnEl.classList.add('active');
+        }
+
+        // Just Do One - highlight next unchecked item
+        function justDoOne() {
+            // Remove any existing highlight
+            document.querySelectorAll('.checklist-item.next-item').forEach(el => {
+                el.classList.remove('next-item');
+            });
+
+            // Find first unchecked item across all classes
+            const allCheckboxes = document.querySelectorAll('.crim-law-check, .contracts-check, .property-check, .con-law-check');
+            for (let checkbox of allCheckboxes) {
+                if (!checkbox.checked) {
+                    const item = checkbox.closest('.checklist-item');
+                    item.classList.add('next-item');
+                    item.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                    return;
+                }
+            }
+
+            // If all checked, congratulate
+            alert('🎉 All tasks complete! You\'re exam-ready!');
+        }
+
+        // Reset all progress
+        function resetAllData() {
+            if (confirm('Are you sure? This will erase all progress.')) {
+                localStorage.clear();
+                document.querySelectorAll('input[type="checkbox"]').forEach(cb => {
+                    cb.checked = false;
+                });
+                updateProgress();
+            }
+        }
+    </script>
+</body>
+</html>

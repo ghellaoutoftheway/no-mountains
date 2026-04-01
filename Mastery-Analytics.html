@@ -1,0 +1,750 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mastery Analytics | Yanna's Exam Command Center</title>
+    <style>
+        :root {
+            --bg: #0a0a2e;
+            --bg2: #12123a;
+            --card: rgba(255,255,255,0.05);
+            --card-border: rgba(255,255,255,0.08);
+            --gold: #fbbf24;
+            --gold-dim: rgba(251,191,36,0.15);
+            --green: #22c55e;
+            --red: #ef4444;
+            --blue: #3b82f6;
+            --purple: #a78bfa;
+            --white: #f0f0f0;
+            --gray: #888;
+            --light-gray: #a0a0c0;
+            --crim: #e64a4e;
+            --contracts: #3f51b5;
+            --property: #0b8043;
+            --conlaw: #8e24aa;
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, var(--bg) 0%, #1a1a4e 50%, #0d2137 100%);
+            color: var(--white);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        .container { max-width: 960px; margin: 0 auto; }
+        header { text-align: center; margin-bottom: 30px; }
+        header h1 { font-size: 1.8em; margin-bottom: 6px; }
+        header .sub { color: var(--light-gray); font-size: 0.9em; }
+        .back-link { display: inline-block; color: var(--gold); text-decoration: none; margin-bottom: 15px; font-size: 0.9em; }
+        .back-link:hover { text-decoration: underline; }
+
+        /* Overall summary */
+        .summary-row {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 12px;
+            margin-bottom: 25px;
+        }
+        .summary-card {
+            background: var(--card);
+            border: 1px solid var(--card-border);
+            border-radius: 12px;
+            padding: 18px;
+            text-align: center;
+        }
+        .summary-card .num { font-size: 2.2em; font-weight: 700; }
+        .summary-card .label { font-size: 0.75em; color: var(--gray); text-transform: uppercase; letter-spacing: 0.5px; margin-top: 4px; }
+        .num-gold { color: var(--gold); }
+        .num-green { color: var(--green); }
+        .num-red { color: var(--red); }
+        .num-blue { color: var(--blue); }
+
+        /* Subject breakdown */
+        .section-title {
+            font-size: 1.1em; font-weight: 700;
+            margin: 25px 0 15px; color: var(--gold);
+            display: flex; align-items: center; gap: 8px;
+        }
+        .section-title .dot { width: 10px; height: 10px; border-radius: 50%; }
+
+        .subject-card {
+            background: var(--card);
+            border: 1px solid var(--card-border);
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 15px;
+        }
+        .subject-header-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+        }
+        .subject-name { font-size: 1.1em; font-weight: 700; }
+        .mastery-pct {
+            font-size: 1.4em; font-weight: 700;
+            padding: 4px 14px; border-radius: 20px;
+        }
+        .mastery-low { background: rgba(239,68,68,0.15); color: var(--red); }
+        .mastery-mid { background: rgba(251,191,36,0.15); color: var(--gold); }
+        .mastery-high { background: rgba(34,197,94,0.15); color: var(--green); }
+
+        /* Progress bar */
+        .progress-bar-outer {
+            width: 100%; height: 10px;
+            background: rgba(255,255,255,0.08);
+            border-radius: 5px;
+            overflow: hidden;
+            margin-bottom: 12px;
+        }
+        .progress-bar-inner {
+            height: 100%;
+            border-radius: 5px;
+            transition: width 0.5s ease;
+        }
+        .bar-crim { background: var(--crim); }
+        .bar-contracts { background: var(--contracts); }
+        .bar-property { background: var(--property); }
+        .bar-conlaw { background: var(--conlaw); }
+
+        /* Topic breakdown */
+        .topic-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 8px;
+        }
+        .topic-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: rgba(255,255,255,0.03);
+            border-radius: 8px;
+            padding: 8px 12px;
+            font-size: 0.85em;
+        }
+        .topic-name { color: var(--light-gray); }
+        .topic-score { font-weight: 700; }
+        .topic-score.strong { color: var(--green); }
+        .topic-score.medium { color: var(--gold); }
+        .topic-score.weak { color: var(--red); }
+
+        /* Weak spots */
+        .weak-spot-list {
+            background: rgba(239,68,68,0.05);
+            border: 1px solid rgba(239,68,68,0.2);
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+        .weak-spot-title {
+            font-size: 1em; font-weight: 700; color: var(--red);
+            margin-bottom: 12px;
+        }
+        .weak-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 8px 0;
+            border-bottom: 1px solid rgba(255,255,255,0.05);
+            font-size: 0.9em;
+        }
+        .weak-item:last-child { border-bottom: none; }
+        .weak-item .subject-tag {
+            padding: 2px 8px;
+            border-radius: 10px;
+            font-size: 0.75em;
+            font-weight: 600;
+        }
+        .tag-crim { background: rgba(230,74,78,0.2); color: #ff8a8e; }
+        .tag-contracts { background: rgba(63,81,181,0.2); color: #8c9eff; }
+        .tag-property { background: rgba(11,128,67,0.2); color: #69f0ae; }
+        .tag-conlaw { background: rgba(142,36,170,0.2); color: #ce93d8; }
+
+        /* Session history */
+        .session-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.88em;
+        }
+        .session-table th {
+            text-align: left;
+            padding: 8px 10px;
+            color: var(--gray);
+            font-size: 0.8em;
+            text-transform: uppercase;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+        }
+        .session-table td {
+            padding: 8px 10px;
+            border-bottom: 1px solid rgba(255,255,255,0.05);
+        }
+
+        /* Heat map */
+        .heatmap {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 4px;
+            margin: 15px 0;
+        }
+        .heatmap-day {
+            aspect-ratio: 1;
+            border-radius: 4px;
+            position: relative;
+        }
+        .heat-0 { background: rgba(255,255,255,0.03); }
+        .heat-1 { background: rgba(34,197,94,0.2); }
+        .heat-2 { background: rgba(34,197,94,0.4); }
+        .heat-3 { background: rgba(34,197,94,0.6); }
+        .heat-4 { background: rgba(34,197,94,0.85); }
+        .heatmap-labels {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 4px;
+            margin-bottom: 4px;
+        }
+        .heatmap-labels span { text-align: center; font-size: 0.7em; color: var(--gray); }
+
+        /* Drill suggestions */
+        .drill-box {
+            background: rgba(251,191,36,0.05);
+            border: 1px solid rgba(251,191,36,0.2);
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+        .drill-title {
+            font-size: 1em; font-weight: 700; color: var(--gold);
+            margin-bottom: 12px;
+        }
+        .drill-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 8px 0;
+            border-bottom: 1px solid rgba(255,255,255,0.05);
+            font-size: 0.9em;
+        }
+        .drill-item:last-child { border-bottom: none; }
+        .drill-priority {
+            padding: 2px 8px;
+            border-radius: 10px;
+            font-size: 0.7em;
+            font-weight: 700;
+            text-transform: uppercase;
+        }
+        .priority-high { background: rgba(239,68,68,0.2); color: var(--red); }
+        .priority-med { background: rgba(251,191,36,0.2); color: var(--gold); }
+        .priority-low { background: rgba(34,197,94,0.2); color: var(--green); }
+
+        .btn {
+            padding: 10px 20px; border: none; border-radius: 8px;
+            cursor: pointer; font-weight: 600; transition: all 0.2s;
+        }
+        .btn-gold { background: var(--gold); color: #111; }
+        .btn-gold:hover { filter: brightness(1.1); }
+        .btn-outline { background: none; border: 2px solid var(--gold); color: var(--gold); }
+        .btn-outline:hover { background: var(--gold-dim); }
+        .btn-red { background: none; border: 2px solid var(--red); color: var(--red); font-size: 0.85em; }
+        .btn-red:hover { background: rgba(239,68,68,0.1); }
+        .controls { display: flex; gap: 10px; justify-content: center; margin: 20px 0; flex-wrap: wrap; }
+
+        .empty-state {
+            text-align: center; padding: 60px 20px;
+            color: var(--gray);
+        }
+        .empty-state h2 { color: var(--gold); margin-bottom: 10px; }
+
+        @media (max-width: 600px) {
+            .summary-row { grid-template-columns: repeat(2, 1fr); }
+            .topic-grid { grid-template-columns: 1fr; }
+        }
+    </style>
+
+    <style>
+    .hub-nav {
+        position: fixed;
+        top: 0; left: 0; right: 0;
+        z-index: 9999;
+        background: rgba(10,10,46,0.96);
+        backdrop-filter: blur(10px);
+        border-bottom: 1px solid rgba(255,255,255,0.08);
+        padding: 0.55rem 1.2rem;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1rem;
+        font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    }
+    .hub-nav a.hub-home {
+        color: #c4b5fd;
+        text-decoration: none;
+        font-weight: 700;
+        font-size: 0.85rem;
+        letter-spacing: 0.02em;
+        white-space: nowrap;
+    }
+    .hub-nav a.hub-home:hover { color: #fff; }
+    .hub-nav-links {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.4rem 0.8rem;
+        justify-content: flex-end;
+    }
+    .hub-nav-links a {
+        color: #a0a0c0;
+        text-decoration: none;
+        font-size: 0.75rem;
+        white-space: nowrap;
+        padding: 0.2rem 0.5rem;
+        border-radius: 6px;
+        transition: background 0.15s, color 0.15s;
+    }
+    .hub-nav-links a:hover { background: rgba(255,255,255,0.08); color: #fff; }
+    .hub-nav-links a.active { color: #fbbf24; font-weight: 600; }
+    body { padding-top: 42px !important; }
+    @media(max-width:600px){
+        .hub-nav-links { display: none; }
+    }
+    </style>
+
+</head>
+<body>
+<div class="hub-nav">
+        <a class="hub-home" href="index.html">i'yanna's no mountains ✦</a>
+        <div class="hub-nav-links">
+            <a href="index.html">🏠 Hub</a>
+            <a href="crim_law_quiz.html">Crim Quiz</a>
+            <a href="causation_quiz.html">Causation</a>
+            <a href="Rule-Flashcards.html">Crim Cards</a>
+            <a href="Exam-Writer-Simulator.html">Exam Writer</a>
+            <a href="herbert_language_guide.html">Herbert Guide</a>
+            <a href="crim_intoxication_causation_notes.html">Intox Notes</a>
+            <a href="contracts_study_tool.html">Contracts</a>
+            <a href="Contracts-Rule-Order.html">Rule Order</a>
+            <a href="contracts_reverse_quiz.html">Reverse Quiz</a>
+            <a href="property_quiz.html">Property Quiz</a>
+            <a href="property_mc.html">PROPERTY MC</a>
+            <a href="conlaw_quiz.html">Con Law Quiz</a>
+            <a href="conlaw_flashcards.html">Con Law Cards</a>
+            <a href="conlaw_rules.html">Con Law Rules</a>
+            <a href="exam_prep_checklists.html">Checklists</a>
+            <a href="exam_study_plan.html">Study Plan</a>
+            <a href="Mastery-Analytics.html" class="active">Mastery</a>
+        </div>
+    </div>
+<div class="container">
+    
+    <header>
+        <h1>Mastery Analytics</h1>
+        <div class="sub">Track what you know, drill what you don't</div>
+    </header>
+
+    <div id="app"></div>
+
+    <div class="controls">
+        <button class="btn btn-gold" onclick="exportData()">Export Data (JSON)</button>
+        <button class="btn btn-red" onclick="confirmReset()">Reset All Data</button>
+    </div>
+</div>
+
+<script>
+// ============================================================
+// MASTERY TRACKER SHARED LIBRARY
+// All study apps write to: localStorage "masteryTracker"
+// Format: { sessions: [...], topicScores: { subject: { topic: { correct, total } } } }
+// ============================================================
+
+function getTrackerData() {
+    const raw = localStorage.getItem('masteryTracker');
+    if (!raw) return { sessions: [], topicScores: {} };
+    try { return JSON.parse(raw); } catch(e) { return { sessions: [], topicScores: {} }; }
+}
+
+function saveTrackerData(data) {
+    localStorage.setItem('masteryTracker', JSON.stringify(data));
+}
+
+// Also pull in scores from existing individual app localStorage keys
+function importLegacyScores() {
+    const data = getTrackerData();
+    let changed = false;
+
+    // Check if we already imported legacy data
+    if (data._legacyImported) return data;
+
+    // Contracts study tool
+    const contractsStreak = localStorage.getItem('contractsStreak');
+    const contractsQuizData = localStorage.getItem('contractsQuizState');
+    if (contractsStreak) {
+        if (!data.topicScores['contracts']) data.topicScores['contracts'] = {};
+        if (!data.topicScores['contracts']['_streak']) {
+            data.topicScores['contracts']['_streak'] = { value: parseInt(contractsStreak) || 0 };
+            changed = true;
+        }
+    }
+
+    // Crim law flashcards
+    const crimFlashcardState = localStorage.getItem('crimFlashcardState');
+    if (crimFlashcardState) {
+        try {
+            const cf = JSON.parse(crimFlashcardState);
+            if (cf.knownCards) {
+                if (!data.topicScores['crim']) data.topicScores['crim'] = {};
+                if (!data.topicScores['crim']['Flashcard Mastery']) {
+                    data.topicScores['crim']['Flashcard Mastery'] = {
+                        correct: cf.knownCards.length || 0,
+                        total: 78
+                    };
+                    changed = true;
+                }
+            }
+        } catch(e) {}
+    }
+
+    if (changed) {
+        data._legacyImported = true;
+        saveTrackerData(data);
+    }
+    return data;
+}
+
+// ============================================================
+// BUILD DASHBOARD
+// ============================================================
+function buildDashboard() {
+    const data = importLegacyScores();
+    const app = document.getElementById('app');
+
+    const subjects = {
+        crim: { name: 'Criminal Law', color: 'crim', examDate: '2026-04-29' },
+        contracts: { name: 'Contracts', color: 'contracts', examDate: '2026-05-01' },
+        property: { name: 'Property', color: 'property', examDate: '2026-05-05' },
+        conlaw: { name: 'Con Law', color: 'conlaw', examDate: '2026-05-07' }
+    };
+
+    // Calculate overall stats
+    let totalCorrect = 0, totalAttempted = 0, totalSessions = data.sessions.length;
+    const subjectStats = {};
+
+    Object.keys(subjects).forEach(key => {
+        subjectStats[key] = { correct: 0, total: 0, topics: {} };
+        const topicData = data.topicScores[key] || {};
+        Object.entries(topicData).forEach(([topic, scores]) => {
+            if (topic === '_streak') return;
+            subjectStats[key].correct += scores.correct || 0;
+            subjectStats[key].total += scores.total || 0;
+            subjectStats[key].topics[topic] = scores;
+        });
+        totalCorrect += subjectStats[key].correct;
+        totalAttempted += subjectStats[key].total;
+    });
+
+    const overallPct = totalAttempted > 0 ? Math.round((totalCorrect / totalAttempted) * 100) : 0;
+
+    // Build study streak from sessions
+    const sessionDates = [...new Set(data.sessions.map(s => s.date))].sort();
+    let studyStreak = 0;
+    if (sessionDates.length > 0) {
+        const today = new Date().toISOString().split('T')[0];
+        let checkDate = today;
+        for (let i = 0; i < 365; i++) {
+            if (sessionDates.includes(checkDate)) {
+                studyStreak++;
+                const d = new Date(checkDate);
+                d.setDate(d.getDate() - 1);
+                checkDate = d.toISOString().split('T')[0];
+            } else {
+                break;
+            }
+        }
+    }
+
+    // Find weak spots (topics with <60% accuracy and at least 2 attempts)
+    const weakSpots = [];
+    Object.entries(subjectStats).forEach(([key, stats]) => {
+        Object.entries(stats.topics).forEach(([topic, scores]) => {
+            if (scores.total >= 2) {
+                const pct = Math.round((scores.correct / scores.total) * 100);
+                if (pct < 70) {
+                    weakSpots.push({ subject: key, topic, pct, correct: scores.correct, total: scores.total });
+                }
+            }
+        });
+    });
+    weakSpots.sort((a, b) => a.pct - b.pct);
+
+    // Generate drill suggestions based on weak spots + exam proximity
+    const drills = [];
+    Object.entries(subjects).forEach(([key, info]) => {
+        const daysUntil = Math.ceil((new Date(info.examDate) - new Date()) / (1000*60*60*24));
+        const subjectWeak = weakSpots.filter(w => w.subject === key);
+        const stats = subjectStats[key];
+        const pct = stats.total > 0 ? Math.round((stats.correct / stats.total) * 100) : 0;
+
+        if (stats.total === 0) {
+            drills.push({
+                subject: key,
+                text: `Start drilling ${info.name} — ${daysUntil} days until exam and no practice logged yet`,
+                priority: daysUntil <= 14 ? 'high' : 'med'
+            });
+        } else if (subjectWeak.length > 0) {
+            subjectWeak.slice(0, 2).forEach(w => {
+                drills.push({
+                    subject: key,
+                    text: `${info.name}: "${w.topic}" — ${w.pct}% (${w.correct}/${w.total})`,
+                    priority: w.pct < 50 ? 'high' : 'med'
+                });
+            });
+        } else if (pct >= 80) {
+            drills.push({
+                subject: key,
+                text: `${info.name} looking strong at ${pct}% — do a quick review to maintain`,
+                priority: 'low'
+            });
+        }
+    });
+    drills.sort((a, b) => {
+        const p = { high: 0, med: 1, low: 2 };
+        return p[a.priority] - p[b.priority];
+    });
+
+    // Activity heatmap (last 28 days)
+    const heatmapDays = [];
+    for (let i = 27; i >= 0; i--) {
+        const d = new Date();
+        d.setDate(d.getDate() - i);
+        const ds = d.toISOString().split('T')[0];
+        const count = data.sessions.filter(s => s.date === ds).length;
+        const dayLabel = d.toLocaleDateString('en-US', { weekday: 'short' }).charAt(0);
+        heatmapDays.push({ date: ds, count, label: d.getDate(), dayLabel });
+    }
+
+    // ---- RENDER ----
+    let html = '';
+
+    // Overall summary cards
+    html += `
+        <div class="summary-row">
+            <div class="summary-card">
+                <div class="num num-gold">${overallPct}%</div>
+                <div class="label">Overall Mastery</div>
+            </div>
+            <div class="summary-card">
+                <div class="num num-green">${totalCorrect}</div>
+                <div class="label">Correct Answers</div>
+            </div>
+            <div class="summary-card">
+                <div class="num num-blue">${totalSessions}</div>
+                <div class="label">Study Sessions</div>
+            </div>
+            <div class="summary-card">
+                <div class="num num-gold">${studyStreak}</div>
+                <div class="label">Day Streak</div>
+            </div>
+        </div>
+    `;
+
+    // Activity heatmap
+    html += `
+        <div class="section-title">Activity — Last 28 Days</div>
+        <div class="subject-card">
+            <div class="heatmap-labels">
+                ${['S','M','T','W','T','F','S'].map(d => `<span>${d}</span>`).join('')}
+            </div>
+            <div class="heatmap">
+                ${heatmapDays.map(d => {
+                    const level = d.count === 0 ? 0 : d.count <= 1 ? 1 : d.count <= 3 ? 2 : d.count <= 5 ? 3 : 4;
+                    return `<div class="heatmap-day heat-${level}" title="${d.date}: ${d.count} sessions"></div>`;
+                }).join('')}
+            </div>
+            <div style="text-align:center;font-size:0.75em;color:var(--gray);margin-top:6px;">
+                Less <span style="display:inline-block;width:12px;height:12px;border-radius:2px;vertical-align:middle;" class="heat-0"></span>
+                <span style="display:inline-block;width:12px;height:12px;border-radius:2px;vertical-align:middle;" class="heat-1"></span>
+                <span style="display:inline-block;width:12px;height:12px;border-radius:2px;vertical-align:middle;" class="heat-2"></span>
+                <span style="display:inline-block;width:12px;height:12px;border-radius:2px;vertical-align:middle;" class="heat-3"></span>
+                <span style="display:inline-block;width:12px;height:12px;border-radius:2px;vertical-align:middle;" class="heat-4"></span> More
+            </div>
+        </div>
+    `;
+
+    // Drill suggestions
+    if (drills.length > 0) {
+        html += `
+            <div class="drill-box">
+                <div class="drill-title">What to Drill Next</div>
+                ${drills.map(d => `
+                    <div class="drill-item">
+                        <span class="drill-priority priority-${d.priority}">${d.priority}</span>
+                        <span class="subject-tag tag-${d.subject}">${subjects[d.subject].name}</span>
+                        <span>${d.text}</span>
+                    </div>
+                `).join('')}
+            </div>
+        `;
+    }
+
+    // Weak spots
+    if (weakSpots.length > 0) {
+        html += `
+            <div class="weak-spot-list">
+                <div class="weak-spot-title">Weak Spots (Under 70%)</div>
+                ${weakSpots.map(w => `
+                    <div class="weak-item">
+                        <span>
+                            <span class="subject-tag tag-${w.subject}">${subjects[w.subject].name}</span>
+                            ${w.topic}
+                        </span>
+                        <span style="color:var(--red);font-weight:700;">${w.pct}% (${w.correct}/${w.total})</span>
+                    </div>
+                `).join('')}
+            </div>
+        `;
+    }
+
+    // Per-subject breakdown
+    html += '<div class="section-title">Subject Breakdown</div>';
+
+    Object.entries(subjects).forEach(([key, info]) => {
+        const stats = subjectStats[key];
+        const pct = stats.total > 0 ? Math.round((stats.correct / stats.total) * 100) : 0;
+        const masteryClass = pct >= 80 ? 'mastery-high' : pct >= 50 ? 'mastery-mid' : 'mastery-low';
+        const daysUntil = Math.ceil((new Date(info.examDate) - new Date()) / (1000*60*60*24));
+        const topicEntries = Object.entries(stats.topics);
+
+        html += `
+            <div class="subject-card">
+                <div class="subject-header-row">
+                    <div>
+                        <div class="subject-name">${info.name}</div>
+                        <div style="font-size:0.8em;color:var(--gray);">${stats.total} questions attempted · ${daysUntil} days until exam</div>
+                    </div>
+                    <div class="mastery-pct ${masteryClass}">${stats.total > 0 ? pct + '%' : '—'}</div>
+                </div>
+                <div class="progress-bar-outer">
+                    <div class="progress-bar-inner bar-${key}" style="width:${pct}%"></div>
+                </div>
+                ${topicEntries.length > 0 ? `
+                    <div class="topic-grid">
+                        ${topicEntries.map(([topic, scores]) => {
+                            const tpct = scores.total > 0 ? Math.round((scores.correct / scores.total) * 100) : 0;
+                            const cls = tpct >= 80 ? 'strong' : tpct >= 50 ? 'medium' : 'weak';
+                            return `
+                                <div class="topic-item">
+                                    <span class="topic-name">${topic}</span>
+                                    <span class="topic-score ${cls}">${tpct}% (${scores.correct}/${scores.total})</span>
+                                </div>
+                            `;
+                        }).join('')}
+                    </div>
+                ` : `<div style="color:var(--gray);font-size:0.85em;text-align:center;padding:10px;">No practice data yet — start drilling!</div>`}
+            </div>
+        `;
+    });
+
+    // Recent sessions table
+    if (data.sessions.length > 0) {
+        const recent = data.sessions.slice(-20).reverse();
+        html += `
+            <div class="section-title">Recent Sessions</div>
+            <div class="subject-card" style="overflow-x:auto;">
+                <table class="session-table">
+                    <thead>
+                        <tr><th>Date</th><th>Subject</th><th>Tool</th><th>Score</th><th>Topics</th></tr>
+                    </thead>
+                    <tbody>
+                        ${recent.map(s => {
+                            const pct = s.total > 0 ? Math.round((s.correct / s.total) * 100) : 0;
+                            const cls = pct >= 80 ? 'num-green' : pct >= 50 ? 'num-gold' : 'num-red';
+                            return `
+                                <tr>
+                                    <td>${s.date}</td>
+                                    <td><span class="subject-tag tag-${s.subject}">${s.subject}</span></td>
+                                    <td>${s.tool || '—'}</td>
+                                    <td class="${cls}" style="font-weight:700;">${s.correct}/${s.total} (${pct}%)</td>
+                                    <td style="color:var(--light-gray);font-size:0.85em;">${(s.topics || []).join(', ') || '—'}</td>
+                                </tr>
+                            `;
+                        }).join('')}
+                    </tbody>
+                </table>
+            </div>
+        `;
+    }
+
+    // Empty state if no data at all
+    if (totalAttempted === 0 && data.sessions.length === 0) {
+        html = `
+            <div class="empty-state">
+                <h2>No Data Yet</h2>
+                <p>Start using your study tools and your mastery data will appear here automatically.</p>
+                <p style="margin-top:10px;">Your Crim Law, Contracts, and future Property tools all feed into this tracker.</p>
+                <br>
+                <a href="index.html" class="btn btn-gold" style="text-decoration:none;display:inline-block;">Go to Study Hub</a>
+            </div>
+        ` + html;
+    }
+
+    app.innerHTML = html;
+}
+
+function exportData() {
+    const data = getTrackerData();
+    const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'mastery_data_' + new Date().toISOString().split('T')[0] + '.json';
+    a.click();
+    URL.revokeObjectURL(url);
+}
+
+function confirmReset() {
+    if (confirm('Are you sure you want to reset ALL mastery data? This cannot be undone.')) {
+        if (confirm('Really? This wipes everything — all scores, sessions, and progress.')) {
+            localStorage.removeItem('masteryTracker');
+            buildDashboard();
+        }
+    }
+}
+
+// ============================================================
+// SHARED TRACKER API (other apps can call these via script include or copy)
+// ============================================================
+// window.MasteryTracker is available for other apps to import
+window.MasteryTracker = {
+    // Log a study session
+    logSession: function(subject, tool, correct, total, topics) {
+        const data = getTrackerData();
+        data.sessions.push({
+            date: new Date().toISOString().split('T')[0],
+            time: new Date().toISOString(),
+            subject: subject,
+            tool: tool,
+            correct: correct,
+            total: total,
+            topics: topics || []
+        });
+        saveTrackerData(data);
+    },
+
+    // Update topic scores (cumulative)
+    updateTopic: function(subject, topic, correct, total) {
+        const data = getTrackerData();
+        if (!data.topicScores[subject]) data.topicScores[subject] = {};
+        if (!data.topicScores[subject][topic]) {
+            data.topicScores[subject][topic] = { correct: 0, total: 0 };
+        }
+        data.topicScores[subject][topic].correct += correct;
+        data.topicScores[subject][topic].total += total;
+        saveTrackerData(data);
+    },
+
+    // Get data
+    getData: getTrackerData
+};
+
+buildDashboard();
+</script>
+</body>
+</html>

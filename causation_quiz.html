@@ -1,0 +1,669 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes"/>
+<meta name="apple-mobile-web-app-capable" content="yes"/>
+<title>Causation Quiz — Crim Law</title>
+<style>
+  :root {
+    --text: #1E1E2E;
+    --text-muted: #555566;
+    --bg: #FAFAF8;
+    --card: #FFFFFF;
+    --divider: #E0DDD6;
+    --teal: #1A8A7D;
+    --teal-bg: #E8FAF7;
+    --teal-border: #14756A;
+    --gold: #E6B800;
+    --gold-bg: #FFF8DC;
+    --pink: #E8567F;
+    --pink-bg: #FFF0F3;
+    --green: #00B894;
+    --red: #D63031;
+  }
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    -webkit-text-size-adjust: 100%;
+    line-height: 1.6;
+  }
+  .header {
+    background: linear-gradient(135deg, #1E1E2E 0%, #2D2B3D 100%);
+    padding: 24px 20px 16px;
+    color: #fff;
+  }
+  .header-sub { font-size: 11px; text-transform: uppercase; letter-spacing: 1.5px; opacity: 0.6; margin-bottom: 4px; }
+  .header-title { font-family: Georgia, serif; font-size: 22px; font-weight: 700; line-height: 1.25; }
+  .header-info { font-size: 12px; opacity: 0.5; margin-top: 6px; }
+
+  .progress-bar-bg {
+    height: 6px;
+    background: rgba(255,255,255,0.15);
+    border-radius: 3px;
+    margin-top: 12px;
+    overflow: hidden;
+  }
+  .progress-bar-fill {
+    height: 100%;
+    background: var(--teal);
+    border-radius: 3px;
+    transition: width 0.4s ease;
+  }
+
+  .score-bar {
+    display: flex;
+    justify-content: space-between;
+    background: var(--card);
+    padding: 10px 16px;
+    border-bottom: 1px solid var(--divider);
+    font-size: 13px;
+    font-weight: 600;
+    position: sticky;
+    top: 0;
+    z-index: 10;
+  }
+  .score-correct { color: var(--green); }
+  .score-wrong { color: var(--red); }
+  .score-remaining { color: var(--text-muted); }
+
+  .content { padding: 16px 14px 40px; }
+
+  .question-card {
+    background: var(--card);
+    border-radius: 10px;
+    padding: 18px 16px;
+    margin-bottom: 16px;
+    box-shadow: 0 1px 6px rgba(0,0,0,0.05);
+    border-left: 4px solid var(--teal-border);
+  }
+  .question-card.answered-correct { border-left-color: var(--green); }
+  .question-card.answered-wrong { border-left-color: var(--red); }
+
+  .q-number {
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: var(--teal);
+    margin-bottom: 6px;
+  }
+  .q-tag {
+    display: inline-block;
+    font-size: 10px;
+    font-weight: 700;
+    padding: 2px 7px;
+    border-radius: 8px;
+    margin-left: 6px;
+    vertical-align: middle;
+    color: #fff;
+  }
+  .q-tag.rule { background: var(--gold); }
+  .q-tag.case-tag { background: var(--pink); }
+  .q-tag.herbert { background: #6C5CE7; }
+  .q-tag.mpc { background: var(--teal); }
+
+  .q-text {
+    font-size: 15px;
+    font-weight: 600;
+    margin-bottom: 14px;
+    line-height: 1.55;
+  }
+
+  .option-btn {
+    display: block;
+    width: 100%;
+    text-align: left;
+    padding: 12px 14px;
+    margin-bottom: 8px;
+    background: #f7f7f5;
+    border: 1.5px solid var(--divider);
+    border-radius: 8px;
+    font-family: inherit;
+    font-size: 14px;
+    color: var(--text);
+    cursor: pointer;
+    transition: all 0.15s;
+    line-height: 1.5;
+  }
+  .option-btn:active { transform: scale(0.98); }
+  .option-btn.selected { border-color: var(--teal); background: var(--teal-bg); font-weight: 600; }
+  .option-btn.correct { border-color: var(--green); background: #e6fff5; }
+  .option-btn.wrong { border-color: var(--red); background: #fff0f0; }
+  .option-btn.show-correct { border-color: var(--green); background: #e6fff5; }
+  .option-btn.disabled { cursor: default; opacity: 0.85; }
+
+  .explanation {
+    display: none;
+    margin-top: 12px;
+    padding: 12px 14px;
+    background: var(--gold-bg);
+    border: 1.5px solid var(--gold);
+    border-radius: 8px;
+    font-size: 13.5px;
+    line-height: 1.65;
+  }
+  .explanation.visible { display: block; }
+  .explanation-label { font-weight: 700; font-size: 12px; text-transform: uppercase; letter-spacing: 0.5px; color: var(--gold); margin-bottom: 4px; }
+
+  .results-card {
+    display: none;
+    background: var(--card);
+    border-radius: 12px;
+    padding: 24px 20px;
+    text-align: center;
+    box-shadow: 0 2px 12px rgba(0,0,0,0.08);
+    margin-bottom: 20px;
+  }
+  .results-card.visible { display: block; }
+  .results-score { font-size: 48px; font-weight: 800; color: var(--teal); }
+  .results-label { font-size: 14px; color: var(--text-muted); margin-top: 4px; }
+  .results-grade { font-size: 20px; font-weight: 700; margin-top: 12px; }
+  .results-breakdown { font-size: 14px; color: var(--text-muted); margin-top: 8px; }
+
+  .reset-btn {
+    display: none;
+    margin: 0 auto 20px;
+    padding: 14px 28px;
+    background: var(--teal);
+    color: #fff;
+    border: none;
+    border-radius: 8px;
+    font-family: inherit;
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .reset-btn.visible { display: block; }
+</style>
+
+    <style>
+    .hub-nav {
+        position: fixed;
+        top: 0; left: 0; right: 0;
+        z-index: 9999;
+        background: rgba(10,10,46,0.96);
+        backdrop-filter: blur(10px);
+        border-bottom: 1px solid rgba(255,255,255,0.08);
+        padding: 0.55rem 1.2rem;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1rem;
+        font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    }
+    .hub-nav a.hub-home {
+        color: #c4b5fd;
+        text-decoration: none;
+        font-weight: 700;
+        font-size: 0.85rem;
+        letter-spacing: 0.02em;
+        white-space: nowrap;
+    }
+    .hub-nav a.hub-home:hover { color: #fff; }
+    .hub-nav-links {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.4rem 0.8rem;
+        justify-content: flex-end;
+    }
+    .hub-nav-links a {
+        color: #a0a0c0;
+        text-decoration: none;
+        font-size: 0.75rem;
+        white-space: nowrap;
+        padding: 0.2rem 0.5rem;
+        border-radius: 6px;
+        transition: background 0.15s, color 0.15s;
+    }
+    .hub-nav-links a:hover { background: rgba(255,255,255,0.08); color: #fff; }
+    .hub-nav-links a.active { color: #fbbf24; font-weight: 600; }
+    body { padding-top: 42px !important; }
+    @media(max-width:600px){
+        .hub-nav-links { display: none; }
+    }
+    </style>
+
+</head>
+<body>
+<div class="hub-nav">
+        <a class="hub-home" href="index.html">i'yanna's no mountains ✦</a>
+        <div class="hub-nav-links">
+            <a href="index.html">🏠 Hub</a>
+            <a href="crim_law_quiz.html">Crim Quiz</a>
+            <a href="causation_quiz.html" class="active">Causation</a>
+            <a href="Rule-Flashcards.html">Crim Cards</a>
+            <a href="Exam-Writer-Simulator.html">Exam Writer</a>
+            <a href="herbert_language_guide.html">Herbert Guide</a>
+            <a href="crim_intoxication_causation_notes.html">Intox Notes</a>
+            <a href="contracts_study_tool.html">Contracts</a>
+            <a href="Contracts-Rule-Order.html">Rule Order</a>
+            <a href="contracts_reverse_quiz.html">Reverse Quiz</a>
+            <a href="property_quiz.html">Property Quiz</a>
+            <a href="property_mc.html">PROPERTY MC</a>
+            <a href="conlaw_quiz.html">Con Law Quiz</a>
+            <a href="conlaw_flashcards.html">Con Law Cards</a>
+            <a href="conlaw_rules.html">Con Law Rules</a>
+            <a href="exam_prep_checklists.html">Checklists</a>
+            <a href="exam_study_plan.html">Study Plan</a>
+            <a href="Mastery-Analytics.html">Mastery</a>
+        </div>
+    </div>
+<div style="max-width:960px;margin:0 auto;padding:10px 20px 0;"><a href="index.html" style="color:#fbbf24;text-decoration:none;font-size:0.9em;font-family:Segoe UI,sans-serif;">← Back to Study Hub</a></div>
+
+<div class="header">
+  <div class="header-sub">Criminal Law — Prof. Herbert</div>
+  <div class="header-title">Causation Quiz</div>
+  <div class="header-info">25 Questions — Rules, Cases, MPC &amp; Herbert's Language</div>
+  <div class="progress-bar-bg"><div class="progress-bar-fill" id="progressBar" style="width:0%"></div></div>
+</div>
+
+<div class="score-bar">
+  <span class="score-correct" id="scoreCorrect">0 correct</span>
+  <span class="score-remaining" id="scoreRemaining">25 remaining</span>
+  <span class="score-wrong" id="scoreWrong">0 wrong</span>
+</div>
+
+<div class="content">
+  <div class="results-card" id="resultsCard">
+    <div class="results-score" id="resultsScore"></div>
+    <div class="results-label">out of 25</div>
+    <div class="results-grade" id="resultsGrade"></div>
+    <div class="results-breakdown" id="resultsBreakdown"></div>
+  </div>
+  <button class="reset-btn" id="resetBtn">Retake Quiz</button>
+  <div id="quizContainer"></div>
+</div>
+
+<script>
+const questions = [
+  {
+    q: "According to Prof. Herbert, the but-for test is best described as:",
+    tag: "herbert", tagLabel: "HERBERT",
+    options: [
+      "A definitive determination of criminal liability",
+      "A narrowing tool — filtering the universe of possible defendants to those whose actions were necessary to the harm",
+      "A fairness analysis balancing the defendant's conduct against the victim's",
+      "A substitute for proximate cause when the facts are straightforward"
+    ],
+    correct: 1,
+    explanation: "Herbert frames the but-for test as a funnel: \"Of all the folks who could possibly be held criminally culpable, who might be implicated, who might have a little something to do with it, who should we start to focus on?\" It narrows, it doesn't determine."
+  },
+  {
+    q: "What are the two required elements of causation in criminal law?",
+    tag: "rule", tagLabel: "RULE",
+    options: [
+      "Mens rea and actus reus",
+      "Cause-in-fact (actual cause) and proximate cause (legal cause)",
+      "Substantial factor and foreseeability",
+      "But-for cause and superseding cause"
+    ],
+    correct: 1,
+    explanation: "Every causation analysis requires two steps: (1) actual cause (but-for or substantial factor), and (2) proximate cause (legal cause). Herbert stacks the terminology: \"proximate cause, i.e., legal cause.\""
+  },
+  {
+    q: "When does the substantial factor test replace the but-for test?",
+    tag: "rule", tagLabel: "RULE",
+    options: [
+      "Whenever there are multiple defendants",
+      "When co-defendants act together to cause harm",
+      "When separate actors, acting independently and simultaneously, each produce conduct sufficient to cause the harm",
+      "When the but-for test produces an unjust result"
+    ],
+    correct: 2,
+    explanation: "Herbert is emphatic: the substantial factor test applies only in \"that particular configuration\" — separate entities acting independently, not in collusion, and their conduct occurs simultaneously. Not for co-defendants. Not for mere multiple actors."
+  },
+  {
+    q: "In Herbert's language, what does \"prohibited social harm\" refer to?",
+    tag: "herbert", tagLabel: "HERBERT",
+    options: [
+      "The actus reus element",
+      "The criminal result / the harm the statute targets",
+      "The mens rea element",
+      "The victim's injury specifically"
+    ],
+    correct: 1,
+    explanation: "\"Prohibited social harm\" is Herbert's core term for what causation connects the defendant to. Use it on the exam instead of \"the crime\" or \"the result.\""
+  },
+  {
+    q: "In Kibbe v. Henderson, what was the constitutional error?",
+    tag: "case-tag", tagLabel: "KIBBE",
+    options: [
+      "The jury was improperly instructed on the definition of \"recklessly\"",
+      "The trial judge completely omitted any jury instruction on causation",
+      "The judge directed a verdict on the causation element",
+      "The prosecution failed to present evidence of but-for causation"
+    ],
+    correct: 1,
+    explanation: "The trial judge defined \"recklessly,\" \"depraved,\" \"grave,\" and \"indifferent\" — but completely omitted any instruction on causation or intervening/supervening cause. The jury was never told causation was something they needed to find."
+  },
+  {
+    q: "In the Coincidence vs. Response framework from Kibbe's Footnote 6, Blake's truck striking Stafford is classified as:",
+    tag: "case-tag", tagLabel: "KIBBE",
+    options: [
+      "A response — Blake reacted to conditions the defendants created",
+      "A coincidence — Blake's driving was independent of the defendants' conduct",
+      "A superseding cause as a matter of law",
+      "Neither — the framework doesn't apply to vehicle collisions"
+    ],
+    correct: 1,
+    explanation: "Blake wasn't reacting to what the defendants did — he was simply driving down the road and happened to encounter Stafford. That's a coincidence, not a response. For coincidences, the test is foreseeability."
+  },
+  {
+    q: "For a \"coincidence\" type intervening cause, what is the test for whether it breaks the chain of causation?",
+    tag: "rule", tagLabel: "RULE",
+    options: [
+      "Whether the intervening act was abnormal",
+      "Whether the intervening actor was negligent",
+      "Whether the result was foreseeable to the original actor",
+      "Whether the victim contributed to their own harm"
+    ],
+    correct: 2,
+    explanation: "For coincidences, the test is foreseeability. For responses, the test is whether the response was abnormal (and if abnormal, also unforeseeable). Different types, different tests."
+  },
+  {
+    q: "Under MPC § 2.03, the ultimate proximate cause question is:",
+    tag: "mpc", tagLabel: "MPC",
+    options: [
+      "Whether the defendant intended the specific result",
+      "Whether the result was \"too remote or accidental in its occurrence to have a just bearing on the actor's liability\"",
+      "Whether any intervening cause existed between the act and the harm",
+      "Whether the defendant was the last actor in the causal chain"
+    ],
+    correct: 1,
+    explanation: "The MPC doesn't catalog intervening causes. Instead, it asks the jury to make a justice determination: was the result too remote or accidental to fairly bear on the defendant's liability?"
+  },
+  {
+    q: "In State v. Pelham, what did the court hold about removing a victim from life support?",
+    tag: "case-tag", tagLabel: "PELHAM",
+    options: [
+      "It is always a superseding cause that breaks the chain",
+      "It is a question for the jury to decide on a case-by-case basis",
+      "It is foreseeable and therefore cannot be an independent intervening cause as a matter of law",
+      "It breaks the chain only if the victim requested removal"
+    ],
+    correct: 2,
+    explanation: "The majority held that exercising the right to terminate life support is foreseeable — if the defendant's actions set in motion the need for life support, the victim's legal right to refuse treatment does not break the causal chain."
+  },
+  {
+    q: "In United States v. Pritchard, the defendant argued that the firefighter's pre-existing heart condition broke the chain of causation. The court held:",
+    tag: "case-tag", tagLabel: "PRITCHARD",
+    options: [
+      "Pre-existing conditions always break the chain when the death mechanism differs from the expected harm",
+      "Pre-existing conditions do not sever the chain — the eggshell plaintiff principle applies in criminal law",
+      "The chain was broken because a heart attack is not a foreseeable result of arson",
+      "Causation failed because the firefighter was not taking his medications"
+    ],
+    correct: 1,
+    explanation: "The court held that firefighting stresses the heart enough to trigger heart attacks — foreseeable. The victim's pre-existing vulnerabilities do not sever the chain. This is the eggshell plaintiff principle applied in criminal law."
+  },
+  {
+    q: "Prof. Herbert defines proximate cause as finding someone who is:",
+    tag: "herbert", tagLabel: "HERBERT",
+    options: [
+      "The last person to act before the harm occurred",
+      "The most morally blameworthy actor in the chain",
+      "Sufficiently, legally, substantively close to the prohibited social harm — close with respect to timing and chronology",
+      "The person whose conduct was the most direct physical cause"
+    ],
+    correct: 2,
+    explanation: "Herbert's exact framing: \"We've got someone who is sufficiently, legally, substantively close to the prohibited resultant harm such that they should become responsible for it. Close with respect to timing and chronology.\""
+  },
+  {
+    q: "What is the difference between an intervening cause and a superseding cause?",
+    tag: "rule", tagLabel: "RULE",
+    options: [
+      "They are the same thing — different courts use different terms",
+      "Intervening causes happen before the actus reus; superseding causes happen after",
+      "An intervening cause happens along the way but may not break the chain; a superseding cause is so significant it cuts off the original defendant's causal connection",
+      "Intervening causes involve human actors; superseding causes involve natural events"
+    ],
+    correct: 2,
+    explanation: "Herbert: \"The intervention may be more than just intervening. It may supersede.\" A superseding cause \"cuts off, separates, the causation analysis of the original.\" The original defendant drops out entirely."
+  },
+  {
+    q: "In Lucas v. United States, the court held that the causation standard for bias-related penalty enhancements is:",
+    tag: "case-tag", tagLabel: "LUCAS",
+    options: [
+      "Contributing cause — any factor that contributed",
+      "Sole cause — bias must be the only motivation",
+      "But-for cause — bias must be a necessary cause, though not the sole or primary one",
+      "Proximate cause — bias must be the foreseeable motivation"
+    ],
+    correct: 2,
+    explanation: "Following Burrage v. United States (2014), \"but for\" is the minimum causation standard for criminal liability. Bias need not be the sole cause — just a necessary one. The \"straw that broke the camel's back\" is sufficient."
+  },
+  {
+    q: "Herbert's three categories of intervening factors are:",
+    tag: "herbert", tagLabel: "HERBERT",
+    options: [
+      "Foreseeable, unforeseeable, and superseding",
+      "Third-party human action, the victim's own conduct, and natural phenomena",
+      "Independent, dependent, and concurrent",
+      "Coincidence, response, and omission"
+    ],
+    correct: 1,
+    explanation: "Herbert identifies three types: \"Someone else does something\" (third party), \"Someone who might be a victim does something\" (victim conduct), and \"Some natural phenomenon — disaster, lightning strike, a flood\" (acts of nature)."
+  },
+  {
+    q: "In State v. Lane, the defense argued alternative causes for the victim's death. The court held:",
+    tag: "case-tag", tagLabel: "LANE",
+    options: [
+      "Alternative theories created reasonable doubt as to causation",
+      "The defense's alternative theories were speculative with no evidence in the record",
+      "Multiple possible causes required application of the substantial factor test",
+      "The prosecution failed to prove but-for causation beyond a reasonable doubt"
+    ],
+    correct: 1,
+    explanation: "The eyewitness saw the defendant swing at Linton's head. The medical examiner found injuries consistent with a blow. The defense's theories (falling in jail, falling before the encounter) were speculative — no evidence supported them."
+  },
+  {
+    q: "The key holding of Kibbe v. Henderson can be summarized as:",
+    tag: "case-tag", tagLabel: "KIBBE",
+    options: [
+      "Abandoning a person on a highway is murder per se",
+      "Sufficiency of evidence of causation is not the same as sufficiency of jury instructions on causation",
+      "Blake's reckless driving was a superseding cause as a matter of law",
+      "Federal courts cannot review state court jury instructions on habeas"
+    ],
+    correct: 1,
+    explanation: "The 2d Circuit held that even though the NY Court of Appeals unanimously found causation was established by the evidence, the jury was never given the legal framework to evaluate it. Sufficiency of evidence ≠ sufficiency of instructions."
+  },
+  {
+    q: "Under the Coincidence vs. Response framework, a \"response\" breaks the chain of causation only if it is:",
+    tag: "rule", tagLabel: "RULE",
+    options: [
+      "Unforeseeable",
+      "Abnormal (and if abnormal, also unforeseeable)",
+      "Committed by a third party rather than the victim",
+      "More culpable than the defendant's original act"
+    ],
+    correct: 1,
+    explanation: "Responses are reactions to conditions the defendant created. They break the chain only if abnormal — for example, a doctor who intentionally kills a patient brought in for treatment, rather than merely providing negligent care."
+  },
+  {
+    q: "MPC § 2.03(2) addresses divergence when the required mens rea is purpose or knowledge. It says the element is still established if:",
+    tag: "mpc", tagLabel: "MPC",
+    options: [
+      "The actual result was intended by the defendant",
+      "The only difference is a different person/property, or the harm is the same kind and not too remote or accidental",
+      "Any contributing cause by the defendant is found",
+      "The defendant could have foreseen the exact result"
+    ],
+    correct: 1,
+    explanation: "The MPC provides two exceptions: (a) the only difference is a different person or property or less serious harm (transferred intent), OR (b) the same kind of harm occurred and it was not too remote or accidental to have a just bearing on liability."
+  },
+  {
+    q: "Herbert says causation analysis is:",
+    tag: "herbert", tagLabel: "HERBERT",
+    options: [
+      "The most straightforward part of criminal law",
+      "Identical to tort causation",
+      "A little vague — it depends on the jurisdiction and the advocacy of the parties",
+      "Purely a question of scientific fact"
+    ],
+    correct: 2,
+    explanation: "Herbert acknowledges ambiguity: \"Causation analysis, frankly, is an analysis that is, as the book tells us, a little vague… depends on the jurisdiction, the advocacy of the parties.\" She wants you to acknowledge this flexibility on the exam."
+  },
+  {
+    q: "In Kibbe, why did the defendants keep Stafford's eyeglasses but leave his boots and jacket on the roadside?",
+    tag: "case-tag", tagLabel: "KIBBE",
+    options: [
+      "The eyeglasses had monetary value; the boots and jacket did not",
+      "It's unclear from the record — but keeping the glasses deprived Stafford of his ability to see traffic or navigate to safety",
+      "They intended to return the glasses later",
+      "The glasses were evidence of the robbery they wanted to conceal"
+    ],
+    correct: 1,
+    explanation: "The record doesn't explain the motive, but the effect is critical: without glasses, Stafford couldn't see oncoming traffic or find the gas station ¼ mile away. Each item taken or displaced worsened his vulnerability and supports the \"depraved indifference\" element."
+  },
+  {
+    q: "What is the independent intervening cause vs. dependent intervening cause distinction?",
+    tag: "rule", tagLabel: "RULE",
+    options: [
+      "Independent = caused by a person; dependent = caused by nature",
+      "Independent = act of an independent entity that destroys the causal connection (breaks the chain); dependent = normal/foreseeable result of the defendant's act (does NOT break the chain)",
+      "Independent = happened first; dependent = happened second",
+      "They are the same thing with different labels in different jurisdictions"
+    ],
+    correct: 1,
+    explanation: "An independent intervening cause is an unforeseeable act by an independent party that severs the chain. A dependent intervening cause is a normal, foreseeable consequence of the defendant's act — like medical treatment following an assault — and does not break the chain."
+  },
+  {
+    q: "In Kibbe, Judge Mansfield's dissent argued that the missing causation instruction was:",
+    tag: "case-tag", tagLabel: "KIBBE",
+    options: [
+      "A structural constitutional error requiring automatic reversal",
+      "A \"helpful\" instruction that was omitted, not a constitutionally \"essential\" one",
+      "Harmless because the defense didn't object at trial",
+      "Irrelevant because causation is not an element of depraved indifference murder"
+    ],
+    correct: 1,
+    explanation: "Mansfield argued the jury heard causation arguments from both sides in summation, the evidence was overwhelming, and the statutory language (\"thereby causes the death\") was read to the jury. He viewed the omission as the loss of a helpful clarification, not a due process violation."
+  },
+  {
+    q: "Herbert frames proximate cause as a second filter. In her words, the sequence is:",
+    tag: "herbert", tagLabel: "HERBERT",
+    options: [
+      "Identify the harm → find the nearest actor → charge them",
+      "Establish actual cause (narrowing the pool) → from that pool, determine who is sufficiently close to the prohibited social harm to be held firmly accountable",
+      "Find proximate cause first → confirm with but-for test",
+      "Apply the substantial factor test → then the but-for test → then proximate cause"
+    ],
+    correct: 1,
+    explanation: "Herbert: \"Proximate causation is basically deciding from the actual cause pool. We've already narrowed the population to actual causes. From the total of actual cause actors, who in this pool is most appropriate to be held firmly accountable?\""
+  },
+  {
+    q: "In the Burrage framework (applied in Lucas), a factor can be a but-for cause even when:",
+    tag: "rule", tagLabel: "RULE",
+    options: [
+      "It was not foreseeable",
+      "It is one of multiple contributing factors — as long as it was necessary to the result",
+      "The defendant didn't intend the result",
+      "The factor occurred after the prohibited harm"
+    ],
+    correct: 1,
+    explanation: "Burrage holds that \"results from\" requires but-for causation, but a factor can be but-for cause even as one of multiple contributing factors — it just has to be necessary. Like a home run in a 1–0 game vs. a 5–2 game: still necessary either way."
+  },
+  {
+    q: "When Herbert says the defendant should be \"held firmly culpable\" for the prohibited social harm, she is describing:",
+    tag: "herbert", tagLabel: "HERBERT",
+    options: [
+      "A finding of actual cause only",
+      "A finding of mens rea",
+      "Criminal liability attaching through proximate cause — the defendant is close enough to bear responsibility",
+      "A guilty verdict at trial"
+    ],
+    correct: 2,
+    explanation: "\"Held firmly culpable\" / \"held firmly accountable\" is Herbert's phrase for criminal liability attaching. It's the conclusion of the full causation analysis — the defendant is both an actual cause and a proximate cause of the prohibited social harm."
+  }
+];
+
+let correct = 0;
+let wrong = 0;
+let answered = 0;
+
+function render() {
+  const container = document.getElementById('quizContainer');
+  container.innerHTML = '';
+  questions.forEach((q, i) => {
+    const card = document.createElement('div');
+    card.className = 'question-card';
+    card.id = 'q' + i;
+    card.innerHTML = `
+      <div class="q-number">Question ${i + 1} <span class="q-tag ${q.tag}">${q.tagLabel}</span></div>
+      <div class="q-text">${q.q}</div>
+      <div class="options" id="opts${i}">
+        ${q.options.map((o, j) => `<button class="option-btn" data-q="${i}" data-o="${j}" onclick="answer(${i},${j})">${String.fromCharCode(65 + j)}. ${o}</button>`).join('')}
+      </div>
+      <div class="explanation" id="exp${i}">
+        <div class="explanation-label">Explanation</div>
+        ${q.explanation}
+      </div>
+    `;
+    container.appendChild(card);
+  });
+}
+
+function answer(qi, oi) {
+  const card = document.getElementById('q' + qi);
+  if (card.classList.contains('answered-correct') || card.classList.contains('answered-wrong')) return;
+
+  const btns = document.querySelectorAll(`#opts${qi} .option-btn`);
+  btns.forEach(b => { b.classList.add('disabled'); b.onclick = null; });
+
+  const isCorrect = oi === questions[qi].correct;
+  btns[oi].classList.add(isCorrect ? 'correct' : 'wrong');
+  if (!isCorrect) btns[questions[qi].correct].classList.add('show-correct');
+
+  card.classList.add(isCorrect ? 'answered-correct' : 'answered-wrong');
+  document.getElementById('exp' + qi).classList.add('visible');
+
+  if (isCorrect) correct++; else wrong++;
+  answered++;
+
+  document.getElementById('scoreCorrect').textContent = correct + ' correct';
+  document.getElementById('scoreWrong').textContent = wrong + ' wrong';
+  document.getElementById('scoreRemaining').textContent = (25 - answered) + ' remaining';
+  document.getElementById('progressBar').style.width = (answered / 25 * 100) + '%';
+
+  if (answered === 25) showResults();
+}
+
+function showResults() {
+  const pct = Math.round(correct / 25 * 100);
+  let grade, color;
+  if (pct >= 90) { grade = "Excellent — you know this cold."; color = "var(--green)"; }
+  else if (pct >= 80) { grade = "Strong — a few gaps to patch."; color = "var(--teal)"; }
+  else if (pct >= 70) { grade = "Decent — review the cases you missed."; color = "var(--gold)"; }
+  else if (pct >= 60) { grade = "Needs work — reread the notes."; color = "var(--pink)"; }
+  else { grade = "Heavy review needed — hit the outlines."; color = "var(--red)"; }
+
+  document.getElementById('resultsScore').textContent = correct;
+  document.getElementById('resultsScore').style.color = color;
+  document.getElementById('resultsGrade').textContent = grade;
+  document.getElementById('resultsGrade').style.color = color;
+  document.getElementById('resultsBreakdown').textContent = `${correct} correct, ${wrong} wrong (${pct}%)`;
+  document.getElementById('resultsCard').classList.add('visible');
+  document.getElementById('resetBtn').classList.add('visible');
+}
+
+document.getElementById('resetBtn').addEventListener('click', () => {
+  correct = 0; wrong = 0; answered = 0;
+  document.getElementById('scoreCorrect').textContent = '0 correct';
+  document.getElementById('scoreWrong').textContent = '0 wrong';
+  document.getElementById('scoreRemaining').textContent = '25 remaining';
+  document.getElementById('progressBar').style.width = '0%';
+  document.getElementById('resultsCard').classList.remove('visible');
+  document.getElementById('resetBtn').classList.remove('visible');
+  render();
+  window.scrollTo(0, 0);
+});
+
+render();
+</script>
+</body>
+</html>

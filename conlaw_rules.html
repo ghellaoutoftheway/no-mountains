@@ -1,0 +1,2425 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Con Law Rules Synthesizer - Motala § 3 Spring 2026</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #0d0d1e;
+            color: #e0e0e0;
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        header {
+            background: linear-gradient(135deg, #8e24aa 0%, #6a1b9a 100%);
+            padding: 30px;
+            border-radius: 8px;
+            margin-bottom: 30px;
+            box-shadow: 0 4px 15px rgba(142, 36, 170, 0.3);
+        }
+
+        header h1 {
+            font-size: 28px;
+            margin-bottom: 8px;
+            color: #ffffff;
+        }
+
+        header p {
+            font-size: 14px;
+            color: #e8d5f2;
+        }
+
+        .controls {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 25px;
+            flex-wrap: wrap;
+        }
+
+        .search-box {
+            flex: 1;
+            min-width: 250px;
+            background: #1a1a2e;
+            border: 2px solid #8e24aa;
+            border-radius: 6px;
+            padding: 12px 15px;
+            color: #e0e0e0;
+            font-size: 14px;
+        }
+
+        .search-box:focus {
+            outline: none;
+            border-color: #ce93d8;
+            background: #252540;
+        }
+
+        .view-toggle {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+        }
+
+        .toggle-btn {
+            padding: 10px 16px;
+            border: 2px solid #8e24aa;
+            background: transparent;
+            color: #ce93d8;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 13px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+        .toggle-btn.active {
+            background: #8e24aa;
+            color: #ffffff;
+            border-color: #ce93d8;
+        }
+
+        .toggle-btn:hover:not(.active) {
+            border-color: #ce93d8;
+            color: #ffffff;
+        }
+
+        .quick-reference {
+            background: #1a1a2e;
+            border-left: 4px solid #8e24aa;
+            padding: 20px;
+            border-radius: 6px;
+            margin-bottom: 25px;
+        }
+
+        .quick-reference h3 {
+            color: #ce93d8;
+            margin-bottom: 15px;
+            font-size: 16px;
+        }
+
+        .reference-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 15px;
+        }
+
+        .reference-card {
+            background: #252540;
+            padding: 15px;
+            border-radius: 6px;
+            border: 1px solid #3a3a5a;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .reference-card:hover {
+            background: #2d2d50;
+            border-color: #8e24aa;
+        }
+
+        .reference-card h4 {
+            color: #ce93d8;
+            font-size: 13px;
+            font-weight: 700;
+            margin-bottom: 8px;
+            text-transform: uppercase;
+        }
+
+        .reference-card p {
+            font-size: 13px;
+            color: #b0b0d0;
+        }
+
+        .chapters-container {
+            display: grid;
+            gap: 20px;
+        }
+
+        .chapter {
+            background: #1a1a2e;
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+        }
+
+        .chapter-header {
+            background: linear-gradient(90deg, #8e24aa 0%, #6a1b9a 100%);
+            padding: 16px 20px;
+            cursor: pointer;
+            user-select: none;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: all 0.3s ease;
+        }
+
+        .chapter-header:hover {
+            background: linear-gradient(90deg, #a530cc 0%, #7d28b1 100%);
+        }
+
+        .chapter-header h2 {
+            font-size: 16px;
+            color: #ffffff;
+            margin: 0;
+        }
+
+        .expand-icon {
+            font-size: 20px;
+            transition: transform 0.3s ease;
+            color: #ce93d8;
+        }
+
+        .chapter.collapsed .expand-icon {
+            transform: rotate(-90deg);
+        }
+
+        .chapter-content {
+            padding: 20px;
+            overflow: visible;
+        }
+
+        .chapter.collapsed .chapter-content {
+            display: none;
+        }
+
+        .doctrine-block {
+            margin-bottom: 25px;
+        }
+
+        .doctrine-block:last-child {
+            margin-bottom: 0;
+        }
+
+        .doctrine-title {
+            color: #ce93d8;
+            font-size: 14px;
+            font-weight: 700;
+            margin-bottom: 8px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .doctrine-rule {
+            background: #252540;
+            padding: 12px;
+            border-left: 3px solid #ce93d8;
+            border-radius: 4px;
+            margin-bottom: 12px;
+            font-size: 13px;
+            color: #d0d0e8;
+            line-height: 1.5;
+        }
+
+        .const-authority {
+            background: linear-gradient(135deg, #2a1f3d 0%, #1f1a2e 100%);
+            border: 1px solid #ffc107;
+            border-left: 4px solid #ffc107;
+            padding: 14px 16px;
+            border-radius: 6px;
+            margin-bottom: 10px;
+            font-size: 13px;
+            color: #ffe082;
+            line-height: 1.6;
+        }
+
+        .const-authority .auth-label {
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: #ffc107;
+            margin-bottom: 6px;
+            display: block;
+        }
+
+        .const-authority .auth-text {
+            color: #fff3e0;
+            font-style: italic;
+        }
+
+        .case-interp {
+            background: #252540;
+            padding: 12px;
+            border-left: 3px solid #ce93d8;
+            border-radius: 4px;
+            margin-bottom: 12px;
+            font-size: 13px;
+            color: #d0d0e8;
+            line-height: 1.5;
+        }
+
+        .case-interp .interp-label {
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            color: #ce93d8;
+            margin-bottom: 6px;
+            display: block;
+        }
+
+        .rule-source {
+            font-size: 12px;
+            color: #9090b0;
+            margin-top: 6px;
+            font-style: italic;
+        }
+
+        .cases-section {
+            margin-top: 12px;
+        }
+
+        .cases-subsection {
+            margin-top: 10px;
+        }
+
+        .cases-label {
+            font-size: 12px;
+            color: #8090b8;
+            font-weight: 600;
+            text-transform: uppercase;
+            margin-bottom: 8px;
+            padding-left: 12px;
+        }
+
+        .case-entry {
+            background: #1f1f35;
+            padding: 10px 12px;
+            margin-bottom: 8px;
+            border-radius: 4px;
+            border-left: 3px solid #3a3a5a;
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+            font-size: 12px;
+        }
+
+        .case-badge {
+            padding: 3px 8px;
+            border-radius: 3px;
+            font-size: 10px;
+            font-weight: 700;
+            white-space: nowrap;
+            flex-shrink: 0;
+            margin-top: 1px;
+        }
+
+        .badge-good {
+            background: #4caf50;
+            color: #ffffff;
+        }
+
+        .badge-bad {
+            background: #f44336;
+            color: #ffffff;
+        }
+
+        .badge-landmark {
+            background: #ffc107;
+            color: #000000;
+        }
+
+        .case-info {
+            flex: 1;
+        }
+
+        .case-name {
+            color: #ce93d8;
+            font-weight: 600;
+        }
+
+        .case-holding {
+            color: #b0b0d0;
+            margin-top: 2px;
+        }
+
+        /* Case-to-Doctrine View */
+        .case-to-doctrine-container {
+            display: none;
+        }
+
+        .case-to-doctrine-container.active {
+            display: block;
+        }
+
+        .case-card {
+            background: #1a1a2e;
+            border-left: 4px solid #8e24aa;
+            padding: 15px;
+            margin-bottom: 12px;
+            border-radius: 6px;
+            transition: all 0.3s ease;
+        }
+
+        .case-card:hover {
+            background: #252540;
+            border-left-color: #ce93d8;
+        }
+
+        .case-card-name {
+            color: #ce93d8;
+            font-weight: 700;
+            font-size: 14px;
+            margin-bottom: 8px;
+        }
+
+        .case-card-year {
+            color: #8090b8;
+            font-size: 11px;
+            margin-bottom: 8px;
+        }
+
+        .case-doctrines {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .doctrine-tag {
+            background: #3a3a5a;
+            padding: 4px 10px;
+            border-radius: 12px;
+            font-size: 11px;
+            color: #ce93d8;
+            border: 1px solid #5a5a8a;
+        }
+
+        .rule-synthesis {
+            background: linear-gradient(135deg, #1a0a2e 0%, #0d0d1e 100%);
+            border: 2px solid #8e24aa;
+            border-radius: 8px;
+            padding: 16px 18px;
+            margin-bottom: 14px;
+            position: relative;
+        }
+
+        .rule-synthesis::before {
+            content: "EXAM RULE";
+            position: absolute;
+            top: -10px;
+            left: 14px;
+            background: #8e24aa;
+            color: #fff;
+            font-size: 10px;
+            font-weight: 700;
+            letter-spacing: 1.5px;
+            padding: 2px 10px;
+            border-radius: 3px;
+        }
+
+        .rule-synthesis p {
+            color: #e8d5f2;
+            font-size: 13.5px;
+            line-height: 1.75;
+            margin: 0;
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        .no-results {
+            text-align: center;
+            padding: 40px 20px;
+            color: #8090b8;
+            font-size: 14px;
+        }
+
+        footer {
+            text-align: center;
+            padding: 20px;
+            color: #6a7a9a;
+            font-size: 12px;
+            margin-top: 30px;
+            border-top: 1px solid #3a3a5a;
+        }
+
+        @media (max-width: 768px) {
+            header h1 {
+                font-size: 22px;
+            }
+
+            .controls {
+                flex-direction: column;
+            }
+
+            .search-box {
+                width: 100%;
+            }
+
+            .reference-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .chapter-header h2 {
+                font-size: 14px;
+            }
+        }
+    </style>
+
+    <style>
+    .hub-nav {
+        position: fixed;
+        top: 0; left: 0; right: 0;
+        z-index: 9999;
+        background: rgba(10,10,46,0.96);
+        backdrop-filter: blur(10px);
+        border-bottom: 1px solid rgba(255,255,255,0.08);
+        padding: 0.55rem 1.2rem;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1rem;
+        font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    }
+    .hub-nav a.hub-home {
+        color: #c4b5fd;
+        text-decoration: none;
+        font-weight: 700;
+        font-size: 0.85rem;
+        letter-spacing: 0.02em;
+        white-space: nowrap;
+    }
+    .hub-nav a.hub-home:hover { color: #fff; }
+    .hub-nav-links {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.4rem 0.8rem;
+        justify-content: flex-end;
+    }
+    .hub-nav-links a {
+        color: #a0a0c0;
+        text-decoration: none;
+        font-size: 0.75rem;
+        white-space: nowrap;
+        padding: 0.2rem 0.5rem;
+        border-radius: 6px;
+        transition: background 0.15s, color 0.15s;
+    }
+    .hub-nav-links a:hover { background: rgba(255,255,255,0.08); color: #fff; }
+    .hub-nav-links a.active { color: #fbbf24; font-weight: 600; }
+    body { padding-top: 42px !important; }
+    @media(max-width:600px){
+        .hub-nav-links { display: none; }
+    }
+    </style>
+
+</head>
+<body>
+<div class="hub-nav">
+        <a class="hub-home" href="index.html">i'yanna's no mountains ✦</a>
+        <div class="hub-nav-links">
+            <a href="index.html">🏠 Hub</a>
+            <a href="crim_law_quiz.html">Crim Quiz</a>
+            <a href="causation_quiz.html">Causation</a>
+            <a href="Rule-Flashcards.html">Crim Cards</a>
+            <a href="Exam-Writer-Simulator.html">Exam Writer</a>
+            <a href="herbert_language_guide.html">Herbert Guide</a>
+            <a href="crim_intoxication_causation_notes.html">Intox Notes</a>
+            <a href="contracts_study_tool.html">Contracts</a>
+            <a href="Contracts-Rule-Order.html">Rule Order</a>
+            <a href="contracts_reverse_quiz.html">Reverse Quiz</a>
+            <a href="property_quiz.html">Property Quiz</a>
+            <a href="property_mc.html">PROPERTY MC</a>
+            <a href="conlaw_quiz.html">Con Law Quiz</a>
+            <a href="conlaw_flashcards.html">Con Law Cards</a>
+            <a href="conlaw_rules.html" class="active">Con Law Rules</a>
+            <a href="exam_prep_checklists.html">Checklists</a>
+            <a href="exam_study_plan.html">Study Plan</a>
+            <a href="Mastery-Analytics.html">Mastery</a>
+        </div>
+    </div>
+<div style="max-width:960px;margin:0 auto;padding:10px 20px 0;"><a href="index.html" style="color:#fbbf24;text-decoration:none;font-size:0.9em;font-family:Segoe UI,sans-serif;">← Back to Study Hub</a></div>
+    <div class="container">
+        <header>
+            <h1>⚖️ Con Law Rules Synthesizer</h1>
+            <p>Constitutional Law Motala § 3 | Spring 2026 | Howard University School of Law</p>
+        </header>
+
+        <div class="controls">
+            <input
+                type="text"
+                id="searchInput"
+                class="search-box"
+                placeholder="Search rules, cases, doctrines... (e.g., 'Commerce Clause', 'Marbury', 'standing')"
+            >
+            <div class="view-toggle">
+                <button class="toggle-btn active" onclick="switchView('rules')">Doctrine → Cases</button>
+                <button class="toggle-btn" onclick="switchView('cases')">Case → Doctrine</button>
+            </div>
+        </div>
+
+        <!-- Quick Reference Section -->
+        <div class="quick-reference" id="quickRef">
+            <h3>⚡ Quick Reference: Key Frameworks</h3>
+            <div class="reference-grid">
+                <div class="reference-card" onclick="jumpToDoctr('justiciability')">
+                    <h4>Standing (3 Elements)</h4>
+                    <p>Injury in fact • Causation • Redressability</p>
+                </div>
+                <div class="reference-card" onclick="jumpToDoctr('justiciability')">
+                    <h4>Political Question (4 Factors)</h4>
+                    <p>Textual commitment • Judicial standards • Respect for branches • Foreign policy</p>
+                </div>
+                <div class="reference-card" onclick="jumpToDoctr('commerce')">
+                    <h4>Commerce Clause (3 Categories)</h4>
+                    <p>Channels • Instrumentalities • Substantial effect</p>
+                </div>
+                <div class="reference-card" onclick="jumpToDoctr('spending')">
+                    <h4>Spending Power (4 Limits)</h4>
+                    <p>General welfare • Unambiguous • Related to federal interest • No constitutional bar</p>
+                </div>
+                <div class="reference-card" onclick="jumpToDoctr('executive')">
+                    <h4>Youngstown Framework</h4>
+                    <p>Max authority → Twilight zone → Lowest ebb</p>
+                </div>
+                <div class="reference-card" onclick="jumpToDoctr('dcc')">
+                    <h4>DCC Analysis (3 Categories)</h4>
+                    <p>Facial discrimination • Effect discrimination • Undue burden</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Rules → Cases View (Default) -->
+        <div class="chapters-container" id="rulesView">
+            <!-- CHAPTER 1: JUDICIAL REVIEW -->
+            <div class="chapter" data-chapter="1">
+                <div class="chapter-header" onclick="toggleChapter(this)">
+                    <h2>Chapter 1: The Role of the Supreme Court & Judicial Review</h2>
+                    <span class="expand-icon">▶</span>
+                </div>
+                <div class="chapter-content">
+                    <!-- Judicial Review -->
+                    <div class="doctrine-block">
+                        <div class="doctrine-title">Judicial Review Doctrine</div>
+                        <div class="rule-synthesis">
+                            <p>Under Article III, § 2, the judicial power extends to all cases arising under the Constitution. In <em>Marbury v. Madison</em> (1803), the Supreme Court established that "it is emphatically the province and duty of the judicial department to say what the law is," thereby establishing the power of judicial review — the authority to declare acts of Congress unconstitutional and void.</p>
+                        </div>
+                        <div class="const-authority">
+                            <span class="auth-label">Constitutional Authority</span>
+                            <span class="auth-text">Article III, § 2: "The judicial Power shall extend to all Cases, in Law and Equity, arising under this Constitution, the Laws of the United States, and Treaties made, or which shall be made, under their Authority..."</span>
+                        </div>
+                        <div class="case-interp">
+                            <span class="interp-label">Case Law Interpretation</span>
+                            "It is emphatically the province and duty of the judicial department to say what the law is." — <em>Marbury v. Madison</em> (1803)
+                            <div style="margin-top: 10px;"><strong>Marshall's Three Questions:</strong>
+                            <br>1) Does petitioner have a right to the commission? YES
+                            <br>2) Does law provide a remedy? YES
+                            <br>3) Is the remedy a mandamus from this Court? NO — Article III does not authorize original jurisdiction mandamus</div>
+                        </div>
+                        <div class="cases-section">
+                            <div class="cases-label">Key Cases</div>
+                            <div class="cases-subsection">
+                                <div class="case-entry">
+                                    <span class="case-badge badge-landmark">LANDMARK</span>
+                                    <div class="case-info">
+                                        <div class="case-name">Marbury v. Madison (1803)</div>
+                                        <div class="case-holding">Supreme Court has power of judicial review; can strike down unconstitutional legislation</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Activism v. Restraint -->
+                    <div class="doctrine-block">
+                        <div class="doctrine-title">Judicial Activism vs. Self-Restraint</div>
+                        <div class="rule-synthesis">
+                            <p>Courts employ two competing judicial philosophies: activism, which goes beyond the text and relies on evolving standards to protect unenumerated rights, and self-restraint, which gives greater deference to elected branches and limits the judiciary to the text as written. The choice of approach determines how broadly or narrowly the Court interprets constitutional provisions.</p>
+                        </div>
+                        <div class="doctrine-rule">
+                            <strong>Activism:</strong> Going beyond text, relying on evolving standards | <strong>Self-Restraint:</strong> Greater deference to elected branches
+                        </div>
+                        <div class="cases-section">
+                            <div class="cases-label">Examples</div>
+                            <div class="cases-subsection">
+                                <div class="case-entry">
+                                    <span class="case-badge badge-bad">BAD LAW</span>
+                                    <div class="case-info">
+                                        <div class="case-name">Roe v. Wade (1973)</div>
+                                        <div class="case-holding">Inferred right to privacy under 14th Amendment liberty clause; overruled by Dobbs (2022)</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Methods of Constitutional Interpretation -->
+                    <div class="doctrine-block">
+                        <div class="doctrine-title">Methods of Constitutional Interpretation</div>
+                        <div class="rule-synthesis">
+                            <p>Courts employ multiple interpretive methodologies to determine constitutional meaning, including originalism (fixed meaning at ratification), textualism (plain language), living constitutionalism (evolving meaning), structuralism (relationships between branches), and stare decisis (adherence to precedent). The methodology chosen often determines the outcome of the case.</p>
+                        </div>
+                        <div class="doctrine-rule">
+                            Courts employ multiple interpretive methodologies:
+                            <br><strong>Originalism:</strong> Fix meaning at ratification; reject evolving standards
+                            <br><strong>Textualism:</strong> Focus on plain language of the text itself
+                            <br><strong>Living Constitution:</strong> Constitution's meaning evolves with society; adapt to modern conditions
+                            <br><strong>Structuralism:</strong> Analyze constitutional structure and relationships between branches
+                            <br><strong>Stare Decisis:</strong> Respect precedent and prior interpretations; stability in doctrine
+                            <br><strong>Pragmatism:</strong> Focus on practical consequences of interpretation
+                            <br><strong>Moral Reasoning:</strong> Consult underlying constitutional values and principles
+                        </div>
+                    </div>
+
+                    <!-- Living Constitution -->
+                    <div class="doctrine-block">
+                        <div class="doctrine-title">Implied Powers & Necessary and Proper Clause</div>
+                        <div class="rule-synthesis">
+                            <p>Under Article I, § 8, cl. 18, Congress has the power to make all laws "necessary and proper" for executing its enumerated powers. In <em>McCulloch v. Maryland</em> (1819), the Court broadly interpreted this clause, holding that "let the end be legitimate, let it be within the scope of the constitution, and all means which are appropriate, which are plainly adapted to that end, which are not prohibited, but consist with the letter and spirit of the constitution, are constitutional."</p>
+                        </div>
+                        <div class="const-authority">
+                            <span class="auth-label">Constitutional Authority</span>
+                            <span class="auth-text">Article I, § 8, cl. 18: Congress shall have Power "To make all Laws which shall be necessary and proper for carrying into Execution the foregoing Powers..."</span>
+                        </div>
+                        <div class="case-interp">
+                            <span class="interp-label">Case Law Interpretation</span>
+                            "Let the end be legitimate, let it be within the scope of the constitution, and all means which are appropriate, which are plainly adapted to that end, which are not prohibited, but consist with the letter and spirit of the constitution, are constitutional." — <em>McCulloch v. Maryland</em> (1819)
+                            <br><br>"We must never forget that it is a Constitution we are expounding." — Marshall, C.J.
+                        </div>
+                        <div class="cases-section">
+                            <div class="cases-label">Leading Cases</div>
+                            <div class="cases-subsection">
+                                <div class="case-entry">
+                                    <span class="case-badge badge-landmark">LANDMARK</span>
+                                    <div class="case-info">
+                                        <div class="case-name">McCulloch v. Maryland (1819)</div>
+                                        <div class="case-holding">Maryland cannot tax federal bank; expansive reading of federal power under Necessary and Proper Clause</div>
+                                    </div>
+                                </div>
+                                <div class="case-entry">
+                                    <span class="case-badge badge-good">GOOD LAW</span>
+                                    <div class="case-info">
+                                        <div class="case-name">Dobbs v. Jackson (2022)</div>
+                                        <div class="case-holding">Overruled Roe; abortion not constitutionally protected; returned to states</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Appellate Review -->
+                    <div class="doctrine-block">
+                        <div class="doctrine-title">Appellate Review of State Court Decisions</div>
+                        <div class="rule-synthesis">
+                            <p>Under Article III, § 2 and the Supremacy Clause of Article VI, the Supreme Court has appellate jurisdiction over state court decisions involving federal or constitutional questions. In <em>Martin v. Hunter's Lessee</em> (1816), the Court established that federal appellate review of state courts is necessary to ensure uniform interpretation of the Constitution across all states.</p>
+                        </div>
+                        <div class="const-authority">
+                            <span class="auth-label">Constitutional Authority</span>
+                            <span class="auth-text">Article III, § 2 + Article VI (Supremacy Clause): Federal judicial power extends to cases arising under the Constitution; the Constitution and federal laws are "the supreme Law of the Land."</span>
+                        </div>
+                        <div class="case-interp">
+                            <span class="interp-label">Case Law Interpretation</span>
+                            Supreme Court has ultimate appellate jurisdiction over state court decisions on federal/constitutional questions to ensure uniform interpretation. — <em>Martin v. Hunter's Lessee</em> (1816)
+                        </div>
+                        <div class="cases-section">
+                            <div class="cases-label">Landmark Case</div>
+                            <div class="cases-subsection">
+                                <div class="case-entry">
+                                    <span class="case-badge badge-landmark">LANDMARK</span>
+                                    <div class="case-info">
+                                        <div class="case-name">Martin v. Hunter's Lessee (1816)</div>
+                                        <div class="case-holding">Supreme Court can review state court decisions; establishes supremacy of federal courts on constitutional matters</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Political Controls -->
+                    <div class="doctrine-block">
+                        <div class="doctrine-title">Political Controls Over Courts</div>
+                        <div class="rule-synthesis">
+                            <p>Under Article III, § 2, cl. 2, Congress may make "Exceptions" and "Regulations" to the Supreme Court's appellate jurisdiction. In <em>Ex parte McCardle</em> (1869), the Court held that Congress may strip the Supreme Court of appellate jurisdiction, and there is no judicial check on Congress's exceptions power. This represents the primary political control over the federal judiciary.</p>
+                        </div>
+                        <div class="const-authority">
+                            <span class="auth-label">Constitutional Authority</span>
+                            <span class="auth-text">Article III, § 2, cl. 2: "[T]he supreme Court shall have appellate Jurisdiction... with such Exceptions, and under such Regulations as the Congress shall make."</span>
+                        </div>
+                        <div class="case-interp">
+                            <span class="interp-label">Case Law Interpretation</span>
+                            Congress can strip Supreme Court appellate jurisdiction; no judicial check on Congress's exceptions power. — <em>Ex parte McCardle</em> (1869)
+                        </div>
+                        <div class="cases-section">
+                            <div class="cases-label">Key Case</div>
+                            <div class="cases-subsection">
+                                <div class="case-entry">
+                                    <span class="case-badge badge-landmark">LANDMARK</span>
+                                    <div class="case-info">
+                                        <div class="case-name">Ex parte McCardle (1869)</div>
+                                        <div class="case-holding">Congress can strip Supreme Court appellate jurisdiction; no judicial check on Congress's exceptions power</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- JUSTICIABILITY STANDARDS -->
+                    <div class="doctrine-block">
+                        <div class="doctrine-title">JUSTICIABILITY STANDARDS</div>
+                        <div class="rule-synthesis">
+                            <p>Under Article III, § 2, federal courts may only hear "Cases" and "Controversies," which imposes five justiciability requirements: standing, ripeness, mootness, the prohibition on advisory opinions, and the political question doctrine. These requirements are constitutional mandates — not mere prudential limitations — and must be satisfied at every stage of litigation.</p>
+                        </div>
+                        <div class="const-authority">
+                            <span class="auth-label">Constitutional Authority</span>
+                            <span class="auth-text">Article III, § 2: "The judicial Power shall extend to all Cases... [and] Controversies..." Five requirements: Standing, Ripeness, Mootness, No Political Questions, Case or Controversy.</span>
+                        </div>
+                    </div>
+
+                    <!-- Advisory Opinions -->
+                    <div class="doctrine-block">
+                        <div class="doctrine-title">Advisory Opinions Prohibition</div>
+                        <div class="rule-synthesis">
+                            <p>Under Article III, § 2, the "Cases" and "Controversies" requirement bars federal courts from issuing advisory opinions on abstract or hypothetical questions. This is a constitutional bar, not a prudential limitation, meaning federal courts may only decide disputes between parties with a real stake in the outcome.</p>
+                        </div>
+                        <div class="const-authority">
+                            <span class="auth-label">Constitutional Authority</span>
+                            <span class="auth-text">Article III, § 2 "Cases" and "Controversies" requirement bars federal courts from issuing advisory opinions on abstract or hypothetical questions. This is a constitutional bar, not mere prudential limitation.</span>
+                        </div>
+                    </div>
+
+                    <!-- Standing -->
+                    <div class="doctrine-block">
+                        <div class="doctrine-title">Standing Doctrine (Lujan's 3-Part Test)</div>
+                        <div class="rule-synthesis">
+                            <p>Under Article III, § 2, a plaintiff must demonstrate standing by satisfying three constitutional requirements established in <em>Lujan v. Defenders of Wildlife</em> (1992): (1) injury in fact that is concrete, particularized, and actual or imminent; (2) causation — the injury must be "fairly traceable" to the defendant's challenged action; and (3) redressability — a favorable judgment must be "likely" to redress the injury. Congress cannot confer standing by statute if these constitutional requirements are not met.</p>
+                        </div>
+                        <div class="const-authority">
+                            <span class="auth-label">Constitutional Authority</span>
+                            <span class="auth-text">Article III, § 2: "Cases" and "Controversies" — requires concrete, particularized dispute between actual parties with real stake in outcome.</span>
+                        </div>
+                        <div class="case-interp">
+                            <span class="interp-label">Case Law Interpretation — Lujan v. Defenders of Wildlife (1992)</span>
+                            <strong>THREE-PART TEST:</strong>
+                            <br><strong>1) Injury in fact:</strong> (a) Concrete and particularized; (b) Actual or imminent
+                            <br><strong>2) Causation:</strong> Injury "fairly traceable" to defendant's challenged action
+                            <br><strong>3) Redressability:</strong> Favorable judgment "likely" to redress injury
+                            <br><br><strong>Prudential Standing:</strong> Congress cannot grant standing via statute if constitutional requirements not met. — <em>Allen v. Wright</em> (1984); Prohibits asserting generalized grievances based on third-party rights. — <em>Elk Grove v. Newdow</em> (2004)
+                        </div>
+                        <div class="cases-section">
+                            <div class="cases-label">No Standing</div>
+                            <div class="cases-subsection">
+                                <div class="case-entry">
+                                    <span class="case-badge badge-good">GOOD LAW</span>
+                                    <div class="case-info">
+                                        <div class="case-name">Allen v. Wright (1984)</div>
+                                        <div class="case-holding">Parents' harm from IRS tax exemptions to discriminatory schools too speculative; fails injury in fact & causation</div>
+                                    </div>
+                                </div>
+                                <div class="case-entry">
+                                    <span class="case-badge badge-good">GOOD LAW</span>
+                                    <div class="case-info">
+                                        <div class="case-name">Lujan v. Defenders of Wildlife (1992)</div>
+                                        <div class="case-holding">Harm from inability to see endangered animals abroad not concrete/particularized; Congress cannot grant standing via statute</div>
+                                    </div>
+                                </div>
+                                <div class="case-entry">
+                                    <span class="case-badge badge-good">GOOD LAW</span>
+                                    <div class="case-info">
+                                        <div class="case-name">Raines v. Byrd (1997)</div>
+                                        <div class="case-holding">Congressional members lack standing; institutional harm not cognizable; requires direct personal injury</div>
+                                    </div>
+                                </div>
+                                <div class="case-entry">
+                                    <span class="case-badge badge-good">GOOD LAW</span>
+                                    <div class="case-info">
+                                        <div class="case-name">Elk Grove v. Newdow (2004)</div>
+                                        <div class="case-holding">Noncustodial parent cannot litigate child's rights; prudential standing bars assertion of third-party rights</div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="cases-label">Yes Standing</div>
+                            <div class="cases-subsection">
+                                <div class="case-entry">
+                                    <span class="case-badge badge-good">GOOD LAW</span>
+                                    <div class="case-info">
+                                        <div class="case-name">Massachusetts v. EPA (2007)</div>
+                                        <div class="case-holding">State has procedural right under Clean Air Act; more lenient standing criteria for sovereign entities</div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="cases-label">Recent Cases (2023-2024)</div>
+                            <div class="cases-subsection">
+                                <div class="case-entry">
+                                    <span class="case-badge badge-good">GOOD LAW</span>
+                                    <div class="case-info">
+                                        <div class="case-name">Murthy v. Missouri (2024)</div>
+                                        <div class="case-holding">Social media users lack concrete redressability; cannot show but-for causation between alleged government pressure and platform moderation decisions</div>
+                                    </div>
+                                </div>
+                                <div class="case-entry">
+                                    <span class="case-badge badge-good">GOOD LAW</span>
+                                    <div class="case-info">
+                                        <div class="case-name">FDA v. Alliance for Hippocratic Medicine (2023)</div>
+                                        <div class="case-holding">Doctors lacked concrete injury from mifepristone approvals; speculative harm insufficient for standing</div>
+                                    </div>
+                                </div>
+                                <div class="case-entry">
+                                    <span class="case-badge badge-good">GOOD LAW</span>
+                                    <div class="case-info">
+                                        <div class="case-name">United States v. Texas (2023)</div>
+                                        <div class="case-holding">Standing for immigration enforcement disputes; sovereign states can challenge federal action</div>
+                                    </div>
+                                </div>
+                                <div class="case-entry">
+                                    <span class="case-badge badge-good">GOOD LAW</span>
+                                    <div class="case-info">
+                                        <div class="case-name">Biden v. Nebraska (2023)</div>
+                                        <div class="case-holding">Standing for federal funding/enforcement challenges; direct injury to sovereign interests</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Ripeness & Mootness -->
+                    <div class="doctrine-block">
+                        <div class="doctrine-title">Ripeness & Mootness</div>
+                        <div class="rule-synthesis">
+                            <p>Under Article III's "Cases" and "Controversies" requirement, a live dispute must exist at every stage of litigation. Ripeness requires that the harm be immediate and not speculative, considering the probability of harm, hardship if review is denied, and fitness of the record. Mootness means that if the elements of standing no longer exist, the case must be dismissed — unless the controversy is "capable of repetition yet evading review."</p>
+                        </div>
+                        <div class="const-authority">
+                            <span class="auth-label">Constitutional Authority</span>
+                            <span class="auth-text">Article III, § 2 "Cases" and "Controversies" — requires live dispute at every stage of litigation.</span>
+                        </div>
+                        <div class="case-interp">
+                            <span class="interp-label">Case Law Interpretation</span>
+                            <strong>Ripeness:</strong> Harm must be immediate, not speculative. Court considers: (1) probability of predicted harm, (2) hardship if review denied, (3) fitness of record. — <em>Dellums v. Bush</em>
+                            <br><strong>Mootness:</strong> If elements of standing no longer exist, case dismissed. Exception: capable of repetition yet evading review. — <em>Roe v. Wade</em>
+                        </div>
+                    </div>
+
+                    <!-- Political Question Doctrine -->
+                    <div class="doctrine-block">
+                        <div class="doctrine-title">Political Question Doctrine (4 Factors - Baker v. Carr)</div>
+                        <div class="rule-synthesis">
+                            <p>Under Article III, certain constitutional questions are nonjusticiable because they are textually committed to coordinate political branches. In <em>Baker v. Carr</em> (1962), the Court identified four factors: (1) whether the Constitution textually commits the issue to another branch; (2) whether there are judicially discoverable and manageable standards; (3) whether a judicial decision would show lack of respect for other branches; and (4) whether the decision would cause embarrassment in foreign affairs.</p>
+                        </div>
+                        <div class="const-authority">
+                            <span class="auth-label">Constitutional Authority</span>
+                            <span class="auth-text">Article III, § 2 (implicit limitation) — certain constitutional questions are textually committed to coordinate political branches, not the judiciary.</span>
+                        </div>
+                        <div class="case-interp">
+                            <span class="interp-label">Case Law Interpretation — Baker v. Carr (1962)</span>
+                            <strong>FOUR-FACTOR TEST:</strong>
+                            <br><strong>(1) Textual commitment:</strong> Constitution textually delegates to other branch?
+                            <br><strong>(2) Judicial standards:</strong> Are there judicially discoverable standards?
+                            <br><strong>(3) Respect for branches:</strong> Would court decision show lack of respect for other branches?
+                            <br><strong>(4) Foreign policy:</strong> Would decision cause embarrassment in foreign affairs?
+                        </div>
+                        <div class="cases-section">
+                            <div class="cases-label">Not Political Questions (Justiciable)</div>
+                            <div class="cases-subsection">
+                                <div class="case-entry">
+                                    <span class="case-badge badge-landmark">LANDMARK</span>
+                                    <div class="case-info">
+                                        <div class="case-name">Baker v. Carr (1962)</div>
+                                        <div class="case-holding">Legislative apportionment justiciable; Equal Protection Clause provides judicially discoverable standards</div>
+                                    </div>
+                                </div>
+                                <div class="case-entry">
+                                    <span class="case-badge badge-good">GOOD LAW</span>
+                                    <div class="case-info">
+                                        <div class="case-name">Powell v. McCormack (1969)</div>
+                                        <div class="case-holding">House exclusion of member justiciable; no textual commitment permitting House to add qualifications</div>
+                                    </div>
+                                </div>
+                                <div class="case-entry">
+                                    <span class="case-badge badge-good">GOOD LAW</span>
+                                    <div class="case-info">
+                                        <div class="case-name">Zivotofsky v. Clinton (2015)</div>
+                                        <div class="case-holding">Birth certificate dispute justiciable; court interprets statute without deciding foreign affairs</div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="cases-label">Political Questions (Not Justiciable)</div>
+                            <div class="cases-subsection">
+                                <div class="case-entry">
+                                    <span class="case-badge badge-good">GOOD LAW</span>
+                                    <div class="case-info">
+                                        <div class="case-name">Nixon v. United States (1993)</div>
+                                        <div class="case-holding">Senate impeachment trial not justiciable; Article I gives Senate sole impeachment power (textual commitment)</div>
+                                    </div>
+                                </div>
+                                <div class="case-entry">
+                                    <span class="case-badge badge-good">GOOD LAW</span>
+                                    <div class="case-info">
+                                        <div class="case-name">Goldwater v. Carter (1979)</div>
+                                        <div class="case-holding">Presidential treaty termination not justiciable; foreign policy concern; need for unified national voice</div>
+                                    </div>
+                                </div>
+                                <div class="case-entry">
+                                    <span class="case-badge badge-good">GOOD LAW</span>
+                                    <div class="case-info">
+                                        <div class="case-name">Veith v. Jubelirer (2004)</div>
+                                        <div class="case-holding">Political gerrymandering not justiciable; no judicial standard to determine when partisan intent goes too far</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- CHAPTER 2: CONGRESSIONAL POWER -->
+            <div class="chapter" data-chapter="2">
+                <div class="chapter-header" onclick="toggleChapter(this)">
+                    <h2>Chapter 2: Congressional Power</h2>
+                    <span class="expand-icon">▶</span>
+                </div>
+                <div class="chapter-content">
+                    <!-- EARLY APPROACH TO FEDERALISM -->
+                    <div class="doctrine-block">
+                        <div class="doctrine-title">Early Approach to Federalism: McCulloch + Gibbons Foundational Pair</div>
+                        <div class="rule-synthesis">
+                            <p>The foundational federalism cases established an expansive reading of federal power. In <em>McCulloch v. Maryland</em> (1819), the Court broadly interpreted Congress's implied powers under the Necessary and Proper Clause, and in <em>Gibbons v. Ogden</em> (1824), the Court broadly defined "commerce among the states" to include all commercial intercourse. Together, these cases establish that federal power is presumptively expansive and state sovereignty is limited by federal supremacy in enumerated areas.</p>
+                        </div>
+                        <div class="doctrine-rule">
+                            <strong>McCulloch v. Maryland (1819):</strong> Broad reading of federal Implied Powers via Necessary and Proper Clause; "Let the end be legitimate, let it be within the scope of the constitution, and all means which are appropriate, which are plainly adapted to that end, which are not prohibited, but consist with the letter and spirit of the constitution, are constitutional"
+                            <br><strong>Gibbons v. Ogden (1824):</strong> Broad reading of Commerce Clause; "commerce among the states" includes all commercial intercourse; federal authority extends to intrastate commerce affecting interstate commerce
+                            <br><strong>Core principle:</strong> Federal power presumptively expansive; state sovereignty limited by federal supremacy in enumerated areas
+                        </div>
+                    </div>
+
+                    <!-- COMMERCE CLAUSE - CONTRACTION ERA -->
+                    <div class="doctrine-block">
+                        <div class="doctrine-title">Commerce Clause: "Contraction" Era (1895-1937)</div>
+                        <div class="rule-synthesis">
+                            <p>During the Contraction Era (1895–1937), the Court drew a distinction between manufacturing and commerce, holding that production was not "commerce" subject to federal regulation. In <em>E.C. Knight</em> (1895), the Court held sugar manufacturing was not commerce, and in <em>Hammer v. Dagenhart</em> (1918), struck down child labor legislation as regulating production. These cases are bad law, effectively overruled by the New Deal transformation beginning with <em>NLRB v. Jones & Laughlin</em> (1937).</p>
+                        </div>
+                        <div class="doctrine-rule">
+                            <strong>Manufacture/Commerce Distinction (E.C. Knight):</strong> Manufacturing/production held NOT to be "commerce" — commerce begins when goods enter stream of commerce
+                            <br><strong>Houston E&W Texas Standard:</strong> "Close and substantial relation" to interstate commerce required (early formulation)
+                            <br><strong>Production/Commerce Problem (Hammer v. Dagenhart):</strong> Congressional power does not extend to production conditions; child labor legislation struck down as regulating non-commerce activity
+                            <br><strong>Why This Era Matters:</strong> These distinctions were WRONG and later overruled; understanding them shows doctrinal evolution
+                        </div>
+                    </div>
+
+                    <!-- COMMERCE CLAUSE - THREE CATEGORIES -->
+                    <div class="doctrine-block">
+                        <div class="doctrine-title">Commerce Clause (Art. I, § 8, Cl. 3) - Lopez's 3 Categories</div>
+                        <div class="rule-synthesis">
+                            <p>Under Article I, § 8, cl. 3, Congress has the power to regulate commerce "among the several States." In <em>United States v. Lopez</em> (1995), the Court held that Congress may regulate three categories of activity: (1) the channels of interstate commerce, (2) the instrumentalities of interstate commerce, and (3) activities that have a substantial effect on interstate commerce. For economic activity, the Court applies rational basis review; for non-economic activity, heightened evidentiary scrutiny applies, and Congress cannot regulate inactivity. <em>NFIB v. Sebelius</em> (2012).</p>
+                        </div>
+                        <div class="const-authority">
+                            <span class="auth-label">Constitutional Authority</span>
+                            <span class="auth-text">Article I, § 8, cl. 3: Congress shall have Power "[t]o regulate Commerce with foreign Nations, and among the several States, and with the Indian Tribes."
+                            <br>Article I, § 8, cl. 18 (Necessary & Proper): "To make all Laws which shall be necessary and proper for carrying into Execution the foregoing Powers."</span>
+                        </div>
+                        <div class="case-interp">
+                            <span class="interp-label">Case Law Interpretation — United States v. Lopez (1995)</span>
+                            <strong>THREE CATEGORIES Congress may regulate:</strong>
+                            <br><strong>(1) Channels</strong> of interstate commerce (highways, waterways, airways)
+                            <br><strong>(2) Instrumentalities</strong> of interstate commerce (trains, planes, trucks)
+                            <br><strong>(3) Activities with substantial effect</strong> on interstate commerce
+                            <br><br><strong>Review Standard:</strong> Economic activity = rational basis | Non-economic activity = heightened evidentiary scrutiny
+                        </div>
+                        <div class="cases-section">
+                            <div class="cases-label">Landmark/Foundational Cases</div>
+                            <div class="cases-subsection">
+                                <div class="case-entry">
+                                    <span class="case-badge badge-landmark">LANDMARK</span>
+                                    <div class="case-info">
+                                        <div class="case-name">Gibbons v. Ogden (1824)</div>
+                                        <div class="case-holding">Federal license controls steamboat monopoly; Hudson River is channel of interstate commerce under federal authority</div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="cases-label">New Deal Arc: Transformation (1937-1942)</div>
+                            <div class="cases-subsection">
+                                <div class="case-entry">
+                                    <span class="case-badge badge-good">GOOD LAW</span>
+                                    <div class="case-info">
+                                        <div class="case-name">NLRB v. Jones & Laughlin Steel Corp (1937)</div>
+                                        <div class="case-holding">Labor standards upheld; turning point replacing "direct/indirect" test with "close and substantial relation" standard; concerted activity has substantial effect on interstate commerce</div>
+                                    </div>
+                                </div>
+                                <div class="case-entry">
+                                    <span class="case-badge badge-good">GOOD LAW</span>
+                                    <div class="case-info">
+                                        <div class="case-name">US v. Darby (1941)</div>
+                                        <div class="case-holding">Fair Labor Standards Act upheld; explicitly overruled Hammer v. Dagenhart; 10th Amendment is "truism" not limitation on commerce power</div>
+                                    </div>
+                                </div>
+                                <div class="case-entry">
+                                    <span class="case-badge badge-good">GOOD LAW</span>
+                                    <div class="case-info">
+                                        <div class="case-name">Wickard v. Filburn (1942)</div>
+                                        <div class="case-holding">Agricultural Adjustment Act upheld for local farm production; aggregate effects doctrine — even non-interstate activity has substantial effect when taken in the aggregate</div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="cases-label">Post-New Deal (Discrimination Cases - Upheld)</div>
+                            <div class="cases-subsection">
+                                <div class="case-entry">
+                                    <span class="case-badge badge-good">GOOD LAW</span>
+                                    <div class="case-info">
+                                        <div class="case-name">Heart of Atlanta Motel v. US (1964)</div>
+                                        <div class="case-holding">Civil Rights Act discrimination prohibition upheld; local discrimination aggregates to affect interstate travel</div>
+                                    </div>
+                                </div>
+                                <div class="case-entry">
+                                    <span class="case-badge badge-good">GOOD LAW</span>
+                                    <div class="case-info">
+                                        <div class="case-name">Katzenbach v. McClung (1964)</div>
+                                        <div class="case-holding">BBQ restaurant discrimination ban upheld; rational basis deference; discrimination affects interstate commerce</div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="cases-label">Non-Economic Activity (Mixed Results)</div>
+                            <div class="cases-subsection">
+                                <div class="case-entry">
+                                    <span class="case-badge badge-good">GOOD LAW</span>
+                                    <div class="case-info">
+                                        <div class="case-name">Perez v. United States (1971)</div>
+                                        <div class="case-holding">Organized crime loan shark statute upheld; extortionate credit transactions in aggregate affect interstate commerce</div>
+                                    </div>
+                                </div>
+                                <div class="case-entry">
+                                    <span class="case-badge badge-good">GOOD LAW</span>
+                                    <div class="case-info">
+                                        <div class="case-name">US v. Lopez (1995) - CRITICAL</div>
+                                        <div class="case-holding">Gun Free School Zones Act STRUCK DOWN; first time since 1937 Commerce Clause power limited; statute involves non-economic activity without findings of substantial effect on interstate commerce; revived scrutiny for non-economic regulation</div>
+                                    </div>
+                                </div>
+                                <div class="case-entry">
+                                    <span class="case-badge badge-good">GOOD LAW</span>
+                                    <div class="case-info">
+                                        <div class="case-name">US v. Morrison (2000)</div>
+                                        <div class="case-holding">Violence Against Women Act civil remedy STRUCK DOWN; gender-motivated violence is non-economic; congressional findings alone cannot justify regulation of non-economic activity; must show substantial effect</div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="cases-label">Bad Law / Effectively Overruled</div>
+                            <div class="cases-subsection">
+                                <div class="case-entry">
+                                    <span class="case-badge badge-bad">BAD LAW</span>
+                                    <div class="case-info">
+                                        <div class="case-name">US v. E.C. Knight (1895)</div>
+                                        <div class="case-holding">Sugar monopoly not commerce; manufacturing reserved to states (pre-New Deal, effectively overruled)</div>
+                                    </div>
+                                </div>
+                                <div class="case-entry">
+                                    <span class="case-badge badge-bad">BAD LAW</span>
+                                    <div class="case-info">
+                                        <div class="case-name">Hammer v. Dagenhart (1918)</div>
+                                        <div class="case-holding">Child labor ban STRUCK DOWN; production not commerce (effectively overruled)</div>
+                                    </div>
+                                </div>
+                                <div class="case-entry">
+                                    <span class="case-badge badge-bad">BAD LAW</span>
+                                    <div class="case-info">
+                                        <div class="case-name">Schechter Poultry Corp (1935)</div>
+                                        <div class="case-holding">"Sick Chicken" case; labor code unconstitutional; chicken at home not in commerce (effectively overruled)</div>
+                                    </div>
+                                </div>
+                                <div class="case-entry">
+                                    <span class="case-badge badge-bad">BAD LAW</span>
+                                    <div class="case-info">
+                                        <div class="case-name">Carter v. Carter Coal Corp (1936)</div>
+                                        <div class="case-holding">Coal labor standards unconstitutional; mining not commerce, conditions are local (effectively overruled)</div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="cases-label">Individual Mandate / Affordable Care Act</div>
+                            <div class="cases-subsection">
+                                <div class="case-entry">
+                                    <span class="case-badge badge-good">GOOD LAW</span>
+                                    <div class="case-info">
+                                        <div class="case-name">NFIB v. Sebelius (2012) - CRITICAL</div>
+                                        <div class="case-holding">Individual mandate unconstitutional under Commerce Clause; activity/inactivity distinction: Congress cannot compel individuals into commerce to regulate them; Necessary and Proper Clause cannot create "great substantive and independent power" (UPHELD as tax under Taxing Power instead)</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- STATE SOVEREIGNTY / TENTH AMENDMENT -->
+                    <div class="doctrine-block">
+                        <div class="doctrine-title">State Sovereignty & Tenth Amendment - Anti-Commandeering</div>
+                        <div class="rule-synthesis">
+                            <p>Under the Tenth Amendment, powers not delegated to the federal government are reserved to the states. The anti-commandeering doctrine prohibits Congress from commandeering state legislative processes — <em>New York v. United States</em> (1992) — or state executive officers — <em>Printz v. United States</em> (1997) — to enforce federal regulatory programs. However, under <em>Garcia v. San Antonio MTA</em> (1985), generally applicable federal laws like the Fair Labor Standards Act still apply to state governments through the Commerce Clause.</p>
+                        </div>
+                        <div class="const-authority">
+                            <span class="auth-label">Constitutional Authority</span>
+                            <span class="auth-text">10th Amendment: "The powers not delegated to the United States by the Constitution, nor prohibited by it to the States, are reserved to the States respectively, or to the people."</span>
+                        </div>
+                        <div class="case-interp">
+                            <span class="interp-label">Case Law Interpretation</span>
+                            Congress cannot commandeer state <strong>legislative</strong> processes — <em>New York v. United States</em> (1992)
+                            <br>Congress cannot commandeer state <strong>executive</strong> officers — <em>Printz v. United States</em> (1997)
+                            <br>Core principle: federal government cannot turn states into administrative arms of federal regulatory programs.
+                        </div>
+                        <div class="cases-section">
+                            <div class="cases-label">Legislative Commandeering (Struck Down)</div>
+                            <div class="cases-subsection">
+                                <div class="case-entry">
+                                    <span class="case-badge badge-good">GOOD LAW</span>
+                                    <div class="case-info">
+                                        <div class="case-name">New York v. United States (1992)</div>
+                                        <div class="case-holding">"Take title" provision STRUCK DOWN; Congress cannot require states to enact regulatory program for waste disposal; violates state legislative sovereignty</div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="cases-label">Executive Commandeering (Struck Down)</div>
+                            <div class="cases-subsection">
+                                <div class="case-entry">
+                                    <span class="case-badge badge-good">GOOD LAW</span>
+                                    <div class="case-info">
+                                        <div class="case-name">Printz v. United States (1997)</div>
+                                        <div class="case-holding">Brady Act background checks STRUCK DOWN; Congress cannot commandeer state/local executive officers to enforce federal law; violates state executive sovereignty</div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="cases-label">Commerce Clause Still Applies to States</div>
+                            <div class="cases-subsection">
+                                <div class="case-entry">
+                                    <span class="case-badge badge-good">GOOD LAW</span>
+                                    <div class="case-info">
+                                        <div class="case-name">Garcia v. San Antonio MTA (1985)</div>
+                                        <div class="case-holding">Fair Labor Standards Act applies to state government; Commerce Clause limits state immunity</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- TAXING POWER -->
+                    <div class="doctrine-block">
+                        <div class="doctrine-title">Taxing Power (Art. I, § 8) - Must Raise Revenue</div>
+                        <div class="rule-synthesis">
+                            <p>Under Article I, § 8, cl. 1, Congress has the power to lay and collect taxes for the general welfare. A valid tax must have a genuine revenue-raising purpose and cannot be a disguised regulatory penalty. The Court looks at the scheme's substance, not its label — if it functions as a tax (collected by the IRS and based on income), it is a valid tax. A tax is invalid if it is unduly punitive or coercive, as in <em>Bailey v. Drexel Furniture</em> (1922), but valid when its primary purpose is revenue, as upheld in <em>NFIB v. Sebelius</em> (2012).</p>
+                        </div>
+                        <div class="const-authority">
+                            <span class="auth-label">Constitutional Authority</span>
+                            <span class="auth-text">Article I, § 8, cl. 1: "The Congress shall have Power To lay and collect Taxes, Duties, Imposts and Excises, to pay the Debts and provide for the common Defence and general Welfare of the United States."</span>
+                        </div>
+                        <div class="case-interp">
+                            <span class="interp-label">Case Law Interpretation</span>
+                            Congress can tax to raise revenue, but NOT for regulatory coercion. — <em>Bailey v. Drexel Furniture</em> (1922)
+                            <br>Court looks at the <strong>scheme</strong>, not the characterization — if it functions as a tax (collected by IRS, based on income), it IS a tax. — <em>NFIB v. Sebelius</em> (2012)
+                            <br>Tax must have: (1) revenue-raising purpose, (2) reasonable relationship to revenue, (3) not unduly punitive/coercive. — <em>Doremus</em>
+                        </div>
+                        <div class="cases-section">
+                            <div class="cases-label">Valid Taxes</div>
+                            <div class="cases-subsection">
+                                <div class="case-entry">
+                                    <span class="case-badge badge-good">GOOD LAW</span>
+                                    <div class="case-info">
+                                        <div class="case-name">US v. Doremus (1919)</div>
+                                        <div class="case-holding">Narcotic Drug Act tax valid; primary purpose is revenue, not product ban</div>
+                                    </div>
+                                </div>
+                                <div class="case-entry">
+                                    <span class="case-badge badge-good">GOOD LAW</span>
+                                    <div class="case-info">
+                                        <div class="case-name">NFIB v. Sebelius Taxing Power (2012)</div>
+                                        <div class="case-holding">Individual mandate penalty constitutes valid tax; collected via IRS, based on income, not coercive</div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="cases-label">Invalid Taxes (Regulatory Disguise)</div>
+                            <div class="cases-subsection">
+                                <div class="case-entry">
+                                    <span class="case-badge badge-good">GOOD LAW</span>
+                                    <div class="case-info">
+                                        <div class="case-name">Bailey v. Drexel Furniture (1922)</div>
+                                        <div class="case-holding">Child labor tax STRUCK DOWN; disguised regulatory penalty, intent is to coerce, not raise revenue</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- SPENDING POWER -->
+                    <div class="doctrine-block">
+                        <div class="doctrine-title">Spending Power (Art. I, § 8) - South Dakota v. Dole Four-Part Test</div>
+                        <div class="rule-synthesis">
+                            <p>Under Article I, § 8, cl. 1, Congress has broad spending power to advance the general welfare. In <em>South Dakota v. Dole</em> (1987), the Court established a four-part test for conditional spending: (1) spending must be for the general welfare; (2) conditions must be unambiguous; (3) conditions must relate to the federal interest in the spending program; and (4) conditions cannot compel unconstitutional activity. Additionally, conditions are unconstitutionally coercive if they present a "gun to the head" by threatening loss of all existing federal funds, as in <em>NFIB v. Sebelius</em> (2012).</p>
+                        </div>
+                        <div class="const-authority">
+                            <span class="auth-label">Constitutional Authority</span>
+                            <span class="auth-text">Article I, § 8, cl. 1: Congress may "provide for the common Defence and general Welfare of the United States." Congress has broad power to spend funds to advance the general welfare. — U.S. v. Butler.</span>
+                        </div>
+                        <div class="case-interp">
+                            <span class="interp-label">Case Law Interpretation — South Dakota v. Dole (1987)</span>
+                            <strong>FOUR-PART TEST for conditional spending:</strong>
+                            <br><strong>(1) General welfare:</strong> Spending must be for general welfare
+                            <br><strong>(2) Unambiguous conditions:</strong> States must know what they're accepting
+                            <br><strong>(3) Related to federal interest:</strong> Conditions must relate to spending purpose
+                            <br><strong>(4) No constitutional bar:</strong> Cannot compel unconstitutional activity
+                            <br><br><strong>Coercion Limit:</strong> Condition is unconstitutionally coercive if "gun to the head" — threatens loss of ALL existing funds. — <em>NFIB v. Sebelius</em> (2012)
+                        </div>
+                        <div class="cases-section">
+                            <div class="cases-label">Valid Conditions (Upheld)</div>
+                            <div class="cases-subsection">
+                                <div class="case-entry">
+                                    <span class="case-badge badge-good">GOOD LAW</span>
+                                    <div class="case-info">
+                                        <div class="case-name">Steward Machine Co v. Davis (1937)</div>
+                                        <div class="case-holding">Social Security unemployment tax/credit valid; states can choose to participate (inducement, not coercion)</div>
+                                    </div>
+                                </div>
+                                <div class="case-entry">
+                                    <span class="case-badge badge-good">GOOD LAW</span>
+                                    <div class="case-info">
+                                        <div class="case-name">South Dakota v. Dole (1987)</div>
+                                        <div class="case-holding">Highway funding condition for drinking age 21 valid; 5% loss not coercive; unambiguous condition</div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="cases-label">Unconstitutionally Coercive Conditions</div>
+                            <div class="cases-subsection">
+                                <div class="case-entry">
+                                    <span class="case-badge badge-good">GOOD LAW</span>
+                                    <div class="case-info">
+                                        <div class="case-name">NFIB v. Sebelius Spending Power (2012)</div>
+                                        <div class="case-holding">Medicaid expansion condition STRUCK DOWN; threatened loss of all Medicaid funds is unconstitutionally coercive</div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="cases-label">Bad Law</div>
+                            <div class="cases-subsection">
+                                <div class="case-entry">
+                                    <span class="case-badge badge-bad">BAD LAW</span>
+                                    <div class="case-info">
+                                        <div class="case-name">United States v. Butler (1936)</div>
+                                        <div class="case-holding">Agricultural Adjustment Act spending struck down (effectively overruled)</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- FOURTEENTH AMENDMENT § 5 POWER -->
+                    <div class="doctrine-block">
+                        <div class="doctrine-title">14th Amendment § 5 Enforcement Power</div>
+                        <div class="rule-synthesis">
+                            <p>Under the 14th Amendment, § 5, Congress has the power to enforce the Amendment through appropriate legislation, but it can only enforce — not redefine — 14th Amendment rights. In <em>Katzenbach v. Morgan</em> (1966), the Court accorded broad deference to congressional remedies, but in <em>City of Boerne v. Flores</em> (1997), the Court adopted the congruence and proportionality test, requiring that remedial legislation must be tailored to documented patterns of constitutional violation. Legislation that exceeds this scope or lacks evidentiary support exceeds Congress's § 5 power.</p>
+                        </div>
+                        <div class="const-authority">
+                            <span class="auth-label">Constitutional Authority</span>
+                            <span class="auth-text">14th Amendment, § 5: "The Congress shall have the power to enforce, by appropriate legislation, the provisions of this article."</span>
+                        </div>
+                        <div class="case-interp">
+                            <span class="interp-label">Case Law Interpretation</span>
+                            Congress can <strong>enforce</strong> but cannot <strong>redefine</strong> 14th Amendment rights (remedial, not substantive expansion). — <em>City of Boerne v. Flores</em> (1997)
+                            <br>Legislation valid under § 5 if: (1) enacted to enforce the 14th Amendment, AND (2) prevents unconstitutional behavior. — <em>Katzenbach v. Morgan</em> (1966)
+                            <br><strong>Congruence & Proportionality Test:</strong> Remedy must be congruent and proportional to documented pattern of discrimination. — <em>City of Boerne</em>
+                        </div>
+                        <div class="cases-section">
+                            <div class="cases-label">Broad Reading (Katzenbach Era)</div>
+                            <div class="cases-subsection">
+                                <div class="case-entry">
+                                    <span class="case-badge badge-good">GOOD LAW</span>
+                                    <div class="case-info">
+                                        <div class="case-name">Katzenbach v. Morgan (1966)</div>
+                                        <div class="case-holding">Voting Rights Act § 4(e) valid § 5 enforcement; broad deference to congressional remedy; even regulation beyond court's own 14th Amendment interpretation permitted</div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="cases-label">Congruence and Proportionality Test (City of Boerne Standard)</div>
+                            <div class="cases-subsection">
+                                <div class="case-entry">
+                                    <span class="case-badge badge-good">GOOD LAW</span>
+                                    <div class="case-info">
+                                        <div class="case-name">City of Boerne v. Flores (1997)</div>
+                                        <div class="case-holding">RFRA exceeds § 5 power; no documented pattern of discrimination; remedy not congruent and proportional; shifts burden from government to identify discrimination</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- ELEVENTH AMENDMENT / SOVEREIGN IMMUNITY -->
+                    <div class="doctrine-block">
+                        <div class="doctrine-title">Eleventh Amendment - State Sovereign Immunity Evolution</div>
+                        <div class="rule-synthesis">
+                            <p>Under the 11th Amendment, states are immune from federal suit by private parties absent consent. This immunity is interpreted broadly as a structural principle of state sovereignty — states are even immune in their own courts from private federal claims. Congress may abrogate this immunity only under 14th Amendment § 5 if it: (1) demonstrates clear intent to abrogate, (2) enacts the abrogation under § 5 authority, (3) documents a pattern of state constitutional violations, and (4) tailors its remedy to be congruent and proportional to that documented pattern.</p>
+                        </div>
+                        <div class="const-authority">
+                            <span class="auth-label">Constitutional Authority</span>
+                            <span class="auth-text">11th Amendment: "The Judicial power of the United States shall not be construed to extend to any suit in law or equity, commenced or prosecuted against one of the United States by Citizens of another State, or by Citizens or Subjects of any Foreign State."</span>
+                        </div>
+                        <div class="case-interp">
+                            <span class="interp-label">Case Law Interpretation</span>
+                            States immune from federal suit without consent. — <em>Hans v. Louisiana</em> (1890)
+                            <br>States immune even in STATE court from private federal claims. — <em>Alden v. Maine</em> (1999)
+                            <br><strong>Abrogation under 14th Amend § 5:</strong> Congress CAN abrogate if: (1) clear intent, (2) enacted under § 5, (3) documented pattern of discrimination, AND (4) remedy congruent & proportional. — <em>Kimel; Garrett; Hibbs; Lane</em>
+                        </div>
+                        <div class="cases-section">
+                            <div class="cases-label">Foundational Sovereignty Cases</div>
+                            <div class="cases-subsection">
+                                <div class="case-entry">
+                                    <span class="case-badge badge-good">GOOD LAW</span>
+                                    <div class="case-info">
+                                        <div class="case-name">Hans v. Louisiana (1890)</div>
+                                        <div class="case-holding">States immune from federal suit absent consent; 11th Amendment reflects broader sovereign immunity principle</div>
+                                    </div>
+                                </div>
+                                <div class="case-entry">
+                                    <span class="case-badge badge-good">GOOD LAW</span>
+                                    <div class="case-info">
+                                        <div class="case-name">Alden v. Maine (1999)</div>
+                                        <div class="case-holding">States immune even in state court from private federal claims; sovereign immunity is structural constitutional principle</div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="cases-label">Abrogation Valid (Pattern + Congruent Remedy)</div>
+                            <div class="cases-subsection">
+                                <div class="case-entry">
+                                    <span class="case-badge badge-good">GOOD LAW</span>
+                                    <div class="case-info">
+                                        <div class="case-name">Nevada v. Hibbs (2003)</div>
+                                        <div class="case-holding">FMLA gender discrimination provision valid abrogation; pattern of gender discrimination in employment</div>
+                                    </div>
+                                </div>
+                                <div class="case-entry">
+                                    <span class="case-badge badge-good">GOOD LAW</span>
+                                    <div class="case-info">
+                                        <div class="case-name">Tennessee v. Lane (2004)</div>
+                                        <div class="case-holding">ADA courthouse access provision valid abrogation; documented discrimination against disabled in court access</div>
+                                    </div>
+                                </div>
+                                <div class="case-entry">
+                                    <span class="case-badge badge-good">GOOD LAW</span>
+                                    <div class="case-info">
+                                        <div class="case-name">US v. Georgia (2006)</div>
+                                        <div class="case-holding">ADA prison access provision valid abrogation; constitutional right to court access</div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="cases-label">Abrogation Invalid (No Pattern or Not Congruent)</div>
+                            <div class="cases-subsection">
+                                <div class="case-entry">
+                                    <span class="case-badge badge-good">GOOD LAW</span>
+                                    <div class="case-info">
+                                        <div class="case-name">Kimel v. Florida Board (2000)</div>
+                                        <div class="case-holding">Age Discrimination in Employment Act abrogation STRUCK DOWN; no evidence of age discrimination pattern</div>
+                                    </div>
+                                </div>
+                                <div class="case-entry">
+                                    <span class="case-badge badge-good">GOOD LAW</span>
+                                    <div class="case-info">
+                                        <div class="case-name">Board of Trustees v. Garrett (2001)</div>
+                                        <div class="case-holding">ADA disability employment abrogation STRUCK DOWN; no evidence pattern; remedy not proportional</div>
+                                    </div>
+                                </div>
+                                <div class="case-entry">
+                                    <span class="case-badge badge-good">GOOD LAW</span>
+                                    <div class="case-info">
+                                        <div class="case-name">Coleman v. Court of Appeals (2012)</div>
+                                        <div class="case-holding">FMLA self-care leave abrogation STRUCK DOWN; attenuated connection to discrimination</div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="cases-label">Foundational Cases</div>
+                            <div class="cases-subsection">
+                                <div class="case-entry">
+                                    <span class="case-badge badge-good">GOOD LAW</span>
+                                    <div class="case-info">
+                                        <div class="case-name">Hans v. Louisiana (1890)</div>
+                                        <div class="case-holding">States immune from federal suit absent consent</div>
+                                    </div>
+                                </div>
+                                <div class="case-entry">
+                                    <span class="case-badge badge-good">GOOD LAW</span>
+                                    <div class="case-info">
+                                        <div class="case-name">Alden v. Maine (1999)</div>
+                                        <div class="case-holding">States immune even in state court from private federal claims</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- TREATY POWER -->
+                    <div class="doctrine-block">
+                        <div class="doctrine-title">Treaty Power: Scope & Implementation</div>
+                        <div class="rule-synthesis">
+                            <p>Under Article II, § 2 and the Supremacy Clause of Article VI, the President possesses broad treaty-making power with Senate consent, and treaties can expand federal authority beyond enumerated powers. <em>Missouri v. Holland</em> held that the treaty power is not limited by the Tenth Amendment or federal enumerated powers. However, <em>Medellin v. Texas</em> established that non-self-executing treaties require Congressional implementing legislation to create enforceable domestic law.</p>
+                        </div>
+                        <div class="const-authority">
+                            <span class="auth-label">Constitutional Authority</span>
+                            <span class="auth-text">Article II, § 2, cl. 2: "[The President] shall have Power, by and with the Advice and Consent of the Senate, to make Treaties, provided two thirds of the Senators present concur."
+                            <br>Article VI, cl. 2: "all Treaties made... shall be the supreme Law of the Land."</span>
+                        </div>
+                        <div class="case-interp">
+                            <span class="interp-label">Case Law Interpretation</span>
+                            Treaty power broadly interpreted; can expand federal authority beyond enumerated powers. — <em>Missouri v. Holland</em> (1920)
+                            <br><strong>Self-executing treaty:</strong> Automatically supreme law; no implementing legislation needed.
+                            <br><strong>Non-self-executing treaty:</strong> Requires Congressional implementing legislation. — <em>Medellin v. Texas</em> (2008)
+                        </div>
+                        <div class="cases-section">
+                            <div class="cases-label">Key Cases</div>
+                            <div class="cases-subsection">
+                                <div class="case-entry">
+                                    <span class="case-badge badge-good">GOOD LAW</span>
+                                    <div class="case-info">
+                                        <div class="case-name">Missouri v. Holland (1920)</div>
+                                        <div class="case-holding">Treaty power broadly interpreted; migratory bird treaty expands federal authority to regulate matters otherwise reserved to states</div>
+                                    </div>
+                                </div>
+                                <div class="case-entry">
+                                    <span class="case-badge badge-good">GOOD LAW</span>
+                                    <div class="case-info">
+                                        <div class="case-name">Medellin v. Texas (2008)</div>
+                                        <div class="case-holding">Non-self-executing treaty (Vienna Convention on consular access); cannot be enforced by courts without implementing legislation; Senate ratification does not make treaty self-executing</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- CHAPTER 3: DORMANT COMMERCE CLAUSE -->
+            <div class="chapter" data-chapter="3">
+                <div class="chapter-header" onclick="toggleChapter(this)">
+                    <h2>Chapter 3: Dormant Commerce Clause</h2>
+                    <span class="expand-icon">▶</span>
+                </div>
+                <div class="chapter-content">
+                    <div class="doctrine-block">
+                        <div class="doctrine-title">Dormant Commerce Clause - Motala's Three-Test Framework</div>
+                        <div class="rule-synthesis">
+                            <p>The dormant Commerce Clause, derived from Article I, § 8, cl. 3, prohibits state laws that discriminate against or unduly burden interstate commerce absent Congressional authorization. State laws are analyzed under three frameworks: (1) facial discrimination triggers strict scrutiny per se unless justified by legitimate local purpose and no less restrictive means; (2) discriminatory effects or protectionist intent require intermediate scrutiny; and (3) nondiscriminatory laws with incidental burden on interstate commerce are assessed under the Pike balancing test, requiring local benefits to outweigh burden on commerce.</p>
+                        </div>
+                        <div class="const-authority">
+                            <span class="auth-label">Constitutional Authority (Negative Implication)</span>
+                            <span class="auth-text">Article I, § 8, cl. 3 (Commerce Clause — negative implication): The grant of commerce power to Congress implicitly prohibits states from discriminating against or unduly burdening interstate commerce, even when Congress has not acted.</span>
+                        </div>
+                        <div class="case-interp">
+                            <span class="interp-label">Case Law Interpretation — Motala's Three-Test Framework</span>
+                            <strong>TEST 1 — Facial Discrimination → Strict Scrutiny:</strong> Per se invalid unless legitimate local purpose AND no less restrictive means. — <em>City of Philadelphia v. NJ</em>
+                            <br><strong>TEST 2 — Discriminatory Effects → Intermediate Scrutiny:</strong> Fails unless purpose is not to protect in-state interests. — <em>Hunt v. Wash. Apple; C&A Carbone</em>
+                            <br><strong>TEST 3 — Incidental Burden → Pike Balancing:</strong> Burden on interstate commerce must not clearly exceed putative local benefits. — <em>Bibb v. Navajo Freight; Kassel</em>
+                        </div>
+                    </div>
+
+                    <!-- Category 1: Facial Discrimination -->
+                    <div class="doctrine-block">
+                        <div class="doctrine-title">Category 1: Facial Discrimination (Per Se Rule)</div>
+                        <div class="rule-synthesis">
+                            <p>State laws that facially discriminate against interstate commerce are per se invalid under the dormant Commerce Clause unless the state demonstrates both a legitimate local purpose and that no less restrictive means can achieve that purpose. <em>City of Philadelphia v. New Jersey</em> established that the burden of justification falls on the state to prove both prongs. However, in rare cases like <em>Maine v. Taylor</em>, facial discrimination may survive if a genuine environmental or health emergency exists with no viable alternatives.</p>
+                        </div>
+                        <div class="doctrine-rule">
+                            State law that facially discriminates against out-of-state commerce is per se unconstitutional UNLESS state can show (1) legitimate local purpose AND (2) no less restrictive means available. Burden on state to justify.
+                        </div>
+                        <div class="cases-section">
+                            <div class="cases-label">Facially Discriminatory - Struck Down</div>
+                            <div class="cases-subsection">
+                                <div class="case-entry">
+                                    <span class="case-badge badge-good">GOOD LAW</span>
+                                    <div class="case-info">
+                                        <div class="case-name">City of Philadelphia v. NJ (1978)</div>
+                                        <div class="case-holding">NJ waste ban facially discriminates; health concern not legitimate basis (waste available locally)</div>
+                                    </div>
+                                </div>
+                                <div class="case-entry">
+                                    <span class="case-badge badge-good">GOOD LAW</span>
+                                    <div class="case-info">
+                                        <div class="case-name">C&A Carbone v. Clarkstown (1992)</div>
+                                        <div class="case-holding">Local waste facility requirement facially discriminates; discriminatory purpose/effect clear</div>
+                                    </div>
+                                </div>
+                                <div class="case-entry">
+                                    <span class="case-badge badge-good">GOOD LAW</span>
+                                    <div class="case-info">
+                                        <div class="case-name">Dean Milk v. Madison (1977)</div>
+                                        <div class="case-holding">Pasteurization location requirement discriminates; less restrictive alternatives available</div>
+                                    </div>
+                                </div>
+                                <div class="case-entry">
+                                    <span class="case-badge badge-good">GOOD LAW</span>
+                                    <div class="case-info">
+                                        <div class="case-name">West Lynn Creamery v. Healy (1994)</div>
+                                        <div class="case-holding">Milk pricing scheme facially discriminates; tax credits not legitimate local purpose</div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="cases-label">Facially Discriminatory - Upheld (Legitimate Local Purpose)</div>
+                            <div class="cases-subsection">
+                                <div class="case-entry">
+                                    <span class="case-badge badge-good">GOOD LAW</span>
+                                    <div class="case-info">
+                                        <div class="case-name">Maine v. Taylor (1986)</div>
+                                        <div class="case-holding">Fish species ban survives facial discrimination; legitimate environmental purpose; no less restrictive means</div>
+                                    </div>
+                                </div>
+                                <div class="case-entry">
+                                    <span class="case-badge badge-good">GOOD LAW</span>
+                                    <div class="case-info">
+                                        <div class="case-name">United Haulers v. Oneida-Herkimer (2007)</div>
+                                        <div class="case-holding">Local waste processing requirement upheld; state actor exemption; legitimate environmental interest</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Category 2: Effect Discrimination -->
+                    <div class="doctrine-block">
+                        <div class="doctrine-title">Category 2: Effect Discrimination / Protectionist Intent</div>
+                        <div class="rule-synthesis">
+                            <p>State laws that are facially neutral but have discriminatory effects on interstate commerce are analyzed under intermediate scrutiny and fail unless the state shows the protectionist effect was not the purpose. <em>Hunt v. Washington Apple</em> held that a grade marking law with disparate impact on out-of-state producers violated the dormant Commerce Clause despite facial neutrality. However, laws like the plastic milk jug ban in <em>Minnesota v. Clover Leaf</em> survive because they serve legitimate environmental purposes with only incidental discriminatory effects.</p>
+                        </div>
+                        <div class="doctrine-rule">
+                            State law that has discriminatory effect (even if facially neutral) fails unless state shows the protectionist effect is not the purpose. Balancing test: legitimate local interest vs. burden on interstate commerce.
+                        </div>
+                        <div class="cases-section">
+                            <div class="cases-label">Effect Discrimination - Struck Down</div>
+                            <div class="cases-subsection">
+                                <div class="case-entry">
+                                    <span class="case-badge badge-good">GOOD LAW</span>
+                                    <div class="case-info">
+                                        <div class="case-name">Hunt v. Washington Apple Advertising (1977)</div>
+                                        <div class="case-holding">Grade marking law has discriminatory effect; burdens out-of-state producers; local benefit minimal</div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="cases-label">Effect Discrimination - Upheld</div>
+                            <div class="cases-subsection">
+                                <div class="case-entry">
+                                    <span class="case-badge badge-good">GOOD LAW</span>
+                                    <div class="case-info">
+                                        <div class="case-name">Minnesota v. Clover Leaf Creamery (1981)</div>
+                                        <div class="case-holding">Plastic milk jug ban upheld; environmental concern legitimate; discriminatory effect incidental</div>
+                                    </div>
+                                </div>
+                                <div class="case-entry">
+                                    <span class="case-badge badge-good">GOOD LAW</span>
+                                    <div class="case-info">
+                                        <div class="case-name">Exxon Corp v. Governor of Maryland (1978)</div>
+                                        <div class="case-holding">Energy conservation requirement upheld; legitimate purpose; burden not clearly excessive</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Category 3: Undue Burden -->
+                    <div class="doctrine-block">
+                        <div class="doctrine-title">Category 3: Undue Burden on Interstate Commerce</div>
+                        <div class="rule-synthesis">
+                            <p>Under the Pike balancing test, even nondiscriminatory state laws violate the dormant Commerce Clause if the burden on interstate commerce clearly outweighs the putative local benefits. The state law must be rationally related to a legitimate local purpose, and the burden imposed must be proportional to local benefits. <em>Kassel v. Consolidated Freightways</em> struck down a double-truck prohibition because the marginal safety benefit was minimal compared to the substantial disruption to interstate trucking.</p>
+                        </div>
+                        <div class="doctrine-rule">
+                            Even nondiscriminatory state law may violate DCC if burden on interstate commerce clearly outweighs putative local benefits. Pike test: must be rationally related to legitimate local purpose and benefits must outweigh burden.
+                        </div>
+                        <div class="cases-section">
+                            <div class="cases-label">Undue Burden - Struck Down</div>
+                            <div class="cases-subsection">
+                                <div class="case-entry">
+                                    <span class="case-badge badge-good">GOOD LAW</span>
+                                    <div class="case-info">
+                                        <div class="case-name">Bibb v. Navajo Freight Lines (1959)</div>
+                                        <div class="case-holding">Mudguard requirement unduly burdens interstate commerce; burden on truckers exceeds safety benefit</div>
+                                    </div>
+                                </div>
+                                <div class="case-entry">
+                                    <span class="case-badge badge-good">GOOD LAW</span>
+                                    <div class="case-info">
+                                        <div class="case-name">Kassel v. Consolidated Freightways (1981)</div>
+                                        <div class="case-holding">Double truck prohibition struck down; burden on commerce exceeds safety benefit; exemptions undermine safety purpose</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Cooley Doctrine -->
+                    <div class="doctrine-block">
+                        <div class="doctrine-title">Cooley Doctrine - Uniform vs. Local Regulation</div>
+                        <div class="rule-synthesis">
+                            <p>The Cooley Doctrine recognizes that certain subjects of commerce require uniform national regulation and are exclusively within Congress's power under the Commerce Clause, while other local matters may be regulated by individual states. A state law is invalid under the dormant Commerce Clause if it regulates an area requiring federal uniformity, but states retain authority to regulate purely local matters. This test is now largely superseded by the discriminatory intent and Pike balancing frameworks but remains relevant in identifying subject matter requiring federal preemption.</p>
+                        </div>
+                        <div class="doctrine-rule">
+                            Subject matter determines whether Congress has exclusive power or states can regulate. Commerce requiring uniform national regulation cannot be regulated by states. Local matters can be regulated by states.
+                        </div>
+                    </div>
+
+                    <!-- Market Participant Exception -->
+                    <div class="doctrine-block">
+                        <div class="doctrine-title">Market Participant Exception</div>
+                        <div class="rule-synthesis">
+                            <p>When a state acts as a market participant in buying or selling goods for its own account, rather than as a regulator of commerce, the dormant Commerce Clause does not apply. <em>United Haulers v. Oneida-Herkimer</em> upheld a local waste processing requirement as permissible state participation in the waste management market, allowing the state to prefer local bidders. The exception only applies to the state's own proprietary commercial transactions, not to regulations of private commercial activity.</p>
+                        </div>
+                        <div class="doctrine-rule">
+                            When state acts as market participant (buying/selling goods, rather than regulating commerce), DCC does not apply. State can prefer in-state participants in its own commercial dealings without violating dormant commerce clause.
+                        </div>
+                        <div class="cases-section">
+                            <div class="cases-label">Market Participant Upheld</div>
+                            <div class="cases-subsection">
+                                <div class="case-entry">
+                                    <span class="case-badge badge-good">GOOD LAW</span>
+                                    <div class="case-info">
+                                        <div class="case-name">United Haulers Ass'n v. Oneida-Herkimer (2007)</div>
+                                        <div class="case-holding">Local waste processing requirement upheld as state actor exception; state can prefer locally-owned waste processor as market participant</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- CHAPTER 4: EXECUTIVE POWER -->
+            <div class="chapter" data-chapter="4">
+                <div class="chapter-header" onclick="toggleChapter(this)">
+                    <h2>Chapter 4: Executive Power</h2>
+                    <span class="expand-icon">▶</span>
+                </div>
+                <div class="chapter-content">
+                    <!-- Youngstown Framework - CRITICAL FOR EXAM -->
+                    <div class="doctrine-block">
+                        <div class="doctrine-title">Youngstown Steel Framework (Jackson's Concurrence) - CRITICAL</div>
+                        <div class="rule-synthesis">
+                            <p>In <em>Youngstown Sheet & Tube v. Sawyer</em>, Justice Jackson's concurrence established a three-zone framework for analyzing presidential power: Zone 1 (maximum authority) applies when the President acts with explicit Congressional authorization and enjoys a presumption of constitutionality; Zone 2 (twilight zone) applies when Congress is silent, leaving presidential authority uncertain and dependent on circumstances; Zone 3 (lowest ebb) applies when the President acts against Congressional will, requiring the President to derive power from the Constitution itself, with minimal presumption of validity. The President's seizure of steel mills was unconstitutional as a Zone 3 action lacking constitutional authority.</p>
+                        </div>
+                        <div class="const-authority">
+                            <span class="auth-label">Constitutional Authority</span>
+                            <span class="auth-text">Article II, § 1: "The executive Power shall be vested in a President of the United States of America."
+                            <br>Article II, § 3: "[H]e shall take Care that the Laws be faithfully executed."
+                            <br>Article II, § 2: "The President shall be Commander in Chief of the Army and Navy."</span>
+                        </div>
+                        <div class="case-interp">
+                            <span class="interp-label">Case Law Interpretation — Youngstown Sheet & Tube v. Sawyer (1952), Jackson Concurrence</span>
+                            <strong>ZONE 1 (MAXIMUM AUTHORITY):</strong> President acts with congressional authorization → Presumption of constitutionality
+                            <br><strong>ZONE 2 (TWILIGHT ZONE):</strong> Congress silent → Uncertain presidential authority; depends on circumstances
+                            <br><strong>ZONE 3 (LOWEST EBB):</strong> President acts against congressional will → Power at minimum; must derive from Constitution itself
+                            <br><br><strong>CRITICAL FOR EXAM:</strong> Always identify which zone. It determines scrutiny level.
+                        </div>
+                        <div class="cases-section">
+                            <div class="cases-label">Key Case</div>
+                            <div class="cases-subsection">
+                                <div class="case-entry">
+                                    <span class="case-badge badge-good">GOOD LAW</span>
+                                    <div class="case-info">
+                                        <div class="case-name">Youngstown Sheet & Tube v. Sawyer (1952) - LANDMARK</div>
+                                        <div class="case-holding">Steel seizure unconstitutional; president acted against Congress (Congress explicitly rejected seizure in labor bill); Zone 3 (lowest authority); no constitutional source for seizure during wartime</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Law Enforcement / Implied Power -->
+                    <div class="doctrine-block">
+                        <div class="doctrine-title">Executive Implied Powers - Law Enforcement</div>
+                        <div class="rule-synthesis">
+                            <p>The President possesses implied powers derived from Article II's vesting of executive power and the Take Care Clause to take actions necessary to execute laws faithfully and protect the nation and its officers. <em>In re Neagle</em> upheld the President's authority to assign federal marshals to protect a Supreme Court Justice from threats, recognizing that law enforcement and officer protection fall within implied executive power. These implied powers are broader than enumerated powers but must still be exercised within constitutional bounds and cannot conflict with statutory restrictions.</p>
+                        </div>
+                        
+                        <div class="doctrine-rule">
+                            President has implied power to take actions necessary to execute laws and protect nation.
+                        </div>
+                        <div class="cases-section">
+                            <div class="cases-label">Case</div>
+                            <div class="cases-subsection">
+                                <div class="case-entry">
+                                    <span class="case-badge badge-good">GOOD LAW</span>
+                                    <div class="case-info">
+                                        <div class="case-name">In re Neagle (1890)</div>
+                                        <div class="case-holding">US Marshal's protection of Justice upheld; implied power to protect federal officers</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Foreign Affairs & Executive Agreements -->
+                    <div class="doctrine-block">
+                        <div class="doctrine-title">Foreign Affairs & Executive Agreements</div>
+                        <div class="rule-synthesis">
+                            <p>Under Article II's vesting of executive power and recognition authority, the President is the "sole organ" of the federal government in foreign relations and possesses broad power to make executive agreements. <em>United States v. Curtiss-Wright</em> recognized that presidential foreign affairs powers are more expansive than domestic powers and warrant greater judicial deference. <em>Dames & Moore v. Regan</em> held that executive agreements are binding law that preempt state law, though they remain subordinate to federal statutes and the Constitution.</p>
+                        </div>
+                        
+                        <div class="const-authority">
+                            <span class="auth-label">Constitutional Authority</span>
+                            <span class="auth-text">Article II, § 2: Treaty power, Commander in Chief, receive ambassadors.
+                            <br>Article II, § 3: "he shall receive Ambassadors and other public Ministers" — implies recognition power.</span>
+                        </div>
+                        <div class="case-interp">
+                            <span class="interp-label">Case Law Interpretation</span>
+                            President is "sole organ of the federal government in the field of international relations." — <em>United States v. Curtiss-Wright</em> (1936)
+                            <br>Executive agreements are binding law and preempt state law (but not federal statutes or Constitution). — <em>Dames & Moore v. Regan</em> (1981)
+                        </div>
+                        <div class="cases-section">
+                            <div class="cases-label">Cases</div>
+                            <div class="cases-subsection">
+                                <div class="case-entry">
+                                    <span class="case-badge badge-good">GOOD LAW</span>
+                                    <div class="case-info">
+                                        <div class="case-name">United States v. Curtiss-Wright Export Corp (1936)</div>
+                                        <div class="case-holding">President is "sole organ" of nation in foreign relations; broad deference to executive judgment; foreign affairs power differs from domestic power</div>
+                                    </div>
+                                </div>
+                                <div class="case-entry">
+                                    <span class="case-badge badge-good">GOOD LAW</span>
+                                    <div class="case-info">
+                                        <div class="case-name">Dames & Moore v. Regan (1981)</div>
+                                        <div class="case-holding">Hostage settlement executive agreement upheld; suspends private claims; binding law</div>
+                                    </div>
+                                </div>
+                                <div class="case-entry">
+                                    <span class="case-badge badge-good">GOOD LAW</span>
+                                    <div class="case-info">
+                                        <div class="case-name">American Insurance Ass'n v. Garamendi (2003)</div>
+                                        <div class="case-holding">Executive agreement preempts state law; president can regulate foreign investment via agreement</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- War Powers -->
+                    <div class="doctrine-block">
+                        <div class="doctrine-title">War Powers & Military Authority</div>
+                        <div class="rule-synthesis">
+                            <p>While Congress holds the power to declare war under Article I, § 8, the President as Commander in Chief possesses independent authority to respond to invasion and imminent attacks without prior declaration. <em>Prize Cases</em> upheld the President's defensive war actions without formal congressional authorization, and <em>Hamdi v. Rumsfeld</em> held that citizen combatants receive due process protections even in wartime. However, <em>Hamdan v. Rumsfeld</em> established that military commissions must comply with the Uniform Code of Military Justice and Geneva Conventions, requiring at minimum congressional authorization.</p>
+                        </div>
+                        
+                        <div class="const-authority">
+                            <span class="auth-label">Constitutional Authority</span>
+                            <span class="auth-text">Article I, § 8, cl. 11: Congress has power "To declare War."
+                            <br>Article II, § 2: "The President shall be Commander in Chief of the Army and Navy."
+                            <br>War Powers Resolution (1973): Limits President's ability to deploy military without Congressional authorization.</span>
+                        </div>
+                        <div class="case-interp">
+                            <span class="interp-label">Case Law Interpretation</span>
+                            President can respond to invasion/attack without declaration of war. — <em>Prize Cases</em> (1863)
+                            <br>Due process required for citizen combatants. — <em>Hamdi v. Rumsfeld</em> (2004)
+                            <br>Military commissions must comply with UCMJ and Geneva Conventions. — <em>Hamdan v. Rumsfeld</em> (2006)
+                        </div>
+                        <div class="cases-section">
+                            <div class="cases-label">Cases</div>
+                            <div class="cases-subsection">
+                                <div class="case-entry">
+                                    <span class="case-badge badge-good">GOOD LAW</span>
+                                    <div class="case-info">
+                                        <div class="case-name">Prize Cases (1863)</div>
+                                        <div class="case-holding">President can respond to invasion/attack without declaration of war; defensive war seizures valid without prior congressional authorization</div>
+                                    </div>
+                                </div>
+                                <div class="case-entry">
+                                    <span class="case-badge badge-good">GOOD LAW</span>
+                                    <div class="case-info">
+                                        <div class="case-name">Hamdi v. Rumsfeld (2004)</div>
+                                        <div class="case-holding">Due process required for citizen combatants; notice and hearing required; executive detention power limited by Due Process Clause</div>
+                                    </div>
+                                </div>
+                                <div class="case-entry">
+                                    <span class="case-badge badge-good">GOOD LAW</span>
+                                    <div class="case-info">
+                                        <div class="case-name">Hamdan v. Rumsfeld (2006)</div>
+                                        <div class="case-holding">Military commissions must comply with UCMJ and Geneva Conventions; cannot be established by executive order alone; congressional authorization required</div>
+                                    </div>
+                                </div>
+                                <div class="case-entry">
+                                    <span class="case-badge badge-good">GOOD LAW</span>
+                                    <div class="case-info">
+                                        <div class="case-name">Dellums v. Bush (1990)</div>
+                                        <div class="case-holding">War declaration issue dismissed as political question (at that procedural stage)</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Executive Privilege & Presidential Immunity -->
+                    <div class="doctrine-block">
+                        <div class="doctrine-title">Executive Privilege & Presidential Immunity</div>
+                        <div class="rule-synthesis">
+                            <p>Presidential executive privilege is a qualified constitutional privilege protecting confidential communications necessary for executive decision-making, derived from separation of powers, but it yields to criminal process. <em>United States v. Nixon</em> held that executive privilege is not absolute and must give way in criminal prosecutions. The President enjoys absolute immunity for official acts within the scope of employment, <em>Nixon v. Fitzgerald</em>, but has no immunity for pre-presidential conduct in civil cases, <em>Clinton v. Jones</em>, and congressional subpoenas for presidential records are subject to a balancing test, <em>Trump v. Mazars</em>.</p>
+                        </div>
+                        
+                        <div class="const-authority">
+                            <span class="auth-label">Constitutional Authority</span>
+                            <span class="auth-text">Article II, § 1 (vesting clause) — implied from separation of powers and need for candid executive branch communications. No express textual provision, but recognized as constitutionally grounded.</span>
+                        </div>
+                        <div class="case-interp">
+                            <span class="interp-label">Case Law Interpretation</span>
+                            <strong>Executive Privilege:</strong> Qualified privilege; yields to criminal process, not absolute. — <em>United States v. Nixon</em> (1974)
+                            <br><strong>Absolute Immunity:</strong> President has absolute immunity for official acts. — <em>Nixon v. Fitzgerald</em> (1982)
+                            <br>No immunity for pre-presidential acts in civil cases. — <em>Clinton v. Jones</em> (1997)
+                            <br>Congressional subpoenas subject to 4-factor balancing test. — <em>Trump v. Mazars</em> (2020)
+                        </div>
+                        <div class="cases-section">
+                            <div class="cases-label">Executive Privilege / Immunity Cases</div>
+                            <div class="cases-subsection">
+                                <div class="case-entry">
+                                    <span class="case-badge badge-good">GOOD LAW</span>
+                                    <div class="case-info">
+                                        <div class="case-name">United States v. Nixon (1974)</div>
+                                        <div class="case-holding">Executive privilege yields to criminal process; president must produce evidence for trial</div>
+                                    </div>
+                                </div>
+                                <div class="case-entry">
+                                    <span class="case-badge badge-good">GOOD LAW</span>
+                                    <div class="case-info">
+                                        <div class="case-name">Nixon v. Fitzgerald (1982)</div>
+                                        <div class="case-holding">President has absolute immunity for official acts within job scope</div>
+                                    </div>
+                                </div>
+                                <div class="case-entry">
+                                    <span class="case-badge badge-good">GOOD LAW</span>
+                                    <div class="case-info">
+                                        <div class="case-name">Clinton v. Jones (1997)</div>
+                                        <div class="case-holding">No presidential immunity for pre-presidential acts in civil cases; can sue sitting president</div>
+                                    </div>
+                                </div>
+                                <div class="case-entry">
+                                    <span class="case-badge badge-good">GOOD LAW</span>
+                                    <div class="case-info">
+                                        <div class="case-name">Cheney v. US Dist Court (2004)</div>
+                                        <div class="case-holding">Nixon privilege standard doesn't apply in civil cases; different balance</div>
+                                    </div>
+                                </div>
+                                <div class="case-entry">
+                                    <span class="case-badge badge-good">GOOD LAW</span>
+                                    <div class="case-info">
+                                        <div class="case-name">Trump v. Mazars (2020)</div>
+                                        <div class="case-holding">Congressional subpoenas for president's records subject to 4-factor test; balances branches</div>
+                                    </div>
+                                </div>
+                                <div class="case-entry">
+                                    <span class="case-badge badge-good">GOOD LAW</span>
+                                    <div class="case-info">
+                                        <div class="case-name">Trump v. Vance (2020)</div>
+                                        <div class="case-holding">State grand jury subpoena for president's records allowed; no absolute immunity</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Separation of Powers -->
+                    <div class="doctrine-block">
+                        <div class="doctrine-title">Separation of Powers - Two Approaches</div>
+                        <div class="rule-synthesis">
+                            <p>The Constitution allocates powers among the three branches through a system of checks and balances, and courts apply two different interpretive approaches to separation of powers questions. The formalist approach enforces strict categorical divisions of power based on the constitutional text, as seen in <em>Bowsher v. Synar</em> (rejecting legislative control over executive removal), while the functionalist approach focuses on actual effects and purpose to determine whether a law inappropriately aggrandizes one branch or undermines another's core functions, as in <em>Mistretta v. United States</em> (upholding administrative agency rulemaking). Courts increasingly employ functionalism to balance practical necessity against branch integrity.</p>
+                        </div>
+                        
+                        <div class="doctrine-rule">
+                            <strong>Formalist:</strong> Strict categorical division of powers between branches
+                            <br><strong>Functionalist:</strong> Focuses on actual effects and purpose; more flexible approach to crossing lines
+                        </div>
+                    </div>
+
+                    <!-- Legislative Veto -->
+                    <div class="doctrine-block">
+                        <div class="doctrine-title">Legislative Veto (Per Se Unconstitutional)</div>
+                        <div class="rule-synthesis">
+                            <p>A legislative veto—allowing one or both houses of Congress to unilaterally reject executive or agency action—is per se unconstitutional because it violates the Presentment Clause and bicameralism requirements of Article I, § 7. <em>INS v. Chadha</em> held that every legislative act must pass both houses and be presented to the President for approval, and no shortcut around this process is permissible. The decision applies to all forms of legislative vetoes, regardless of their efficiency or purpose.</p>
+                        </div>
+                        
+                        <div class="const-authority">
+                            <span class="auth-label">Constitutional Authority</span>
+                            <span class="auth-text">Article I, § 7: Bicameralism and Presentment — every bill must pass both houses and be presented to the President. No shortcut around this process.</span>
+                        </div>
+                        <div class="case-interp">
+                            <span class="interp-label">Case Law Interpretation</span>
+                            Legislative veto is per se unconstitutional — violates Presentment Clause and bicameralism requirement. — <em>INS v. Chadha</em> (1983)
+                        </div>
+                        <div class="cases-section">
+                            <div class="cases-label">Cases</div>
+                            <div class="cases-subsection">
+                                <div class="case-entry">
+                                    <span class="case-badge badge-good">GOOD LAW</span>
+                                    <div class="case-info">
+                                        <div class="case-name">INS v. Chadha (1983)</div>
+                                        <div class="case-holding">Legislative veto unconstitutional; violates Presentment Clause; Congress cannot veto executive action unilaterally</div>
+                                    </div>
+                                </div>
+                                <div class="case-entry">
+                                    <span class="case-badge badge-good">GOOD LAW</span>
+                                    <div class="case-info">
+                                        <div class="case-name">Metropolitan Washington Airports Authority (1991)</div>
+                                        <div class="case-holding">Congressional veto of airport decisions unconstitutional (applying Chadha)</div>
+                                    </div>
+                                </div>
+                                <div class="case-entry">
+                                    <span class="case-badge badge-good">GOOD LAW</span>
+                                    <div class="case-info">
+                                        <div class="case-name">Consumers Union v. FTC (1989)</div>
+                                        <div class="case-holding">Legislative veto of FTC rules unconstitutional</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Appointment Power -->
+                    <div class="doctrine-block">
+                        <div class="doctrine-title">Appointment Power</div>
+                        <div class="rule-synthesis">
+                            <p>Under Article II, § 2, the President nominates and appoints principal officers of the United States with Senate consent, while Congress may vest appointment of inferior officers in the President alone, the courts, or department heads. <em>Buckley v. Valeo</em> established that Congress cannot itself appoint officers exercising significant executive power, violating the Appointments Clause. <em>Morrison v. Olson</em> upheld good-cause removal restrictions on inferior officers like the independent counsel, establishing that the principal/inferior officer distinction and degree of independence determine constitutional permissibility.</p>
+                        </div>
+                        
+                        <div class="const-authority">
+                            <span class="auth-label">Constitutional Authority</span>
+                            <span class="auth-text">Article II, § 2, cl. 2: "[The President] shall nominate, and by and with the Advice and Consent of the Senate, shall appoint... Officers of the United States." Congress may vest appointment of inferior officers in the President alone, Courts, or Heads of Departments.</span>
+                        </div>
+                        <div class="case-interp">
+                            <span class="interp-label">Case Law Interpretation</span>
+                            Congress cannot appoint officers who exercise executive power. — <em>Buckley v. Valeo</em> (1976)
+                            <br>Principal vs. inferior officer factors: (1) nature of duties, (2) independence from President, (3) tenure scope. — <em>Morrison v. Olson</em> (1988)
+                        </div>
+                        <div class="cases-section">
+                            <div class="cases-label">Cases</div>
+                            <div class="cases-subsection">
+                                <div class="case-entry">
+                                    <span class="case-badge badge-good">GOOD LAW</span>
+                                    <div class="case-info">
+                                        <div class="case-name">Buckley v. Valeo (1976)</div>
+                                        <div class="case-holding">FEC officers appointed by Congress unconstitutional; violates Appointments Clause</div>
+                                    </div>
+                                </div>
+                                <div class="case-entry">
+                                    <span class="case-badge badge-good">GOOD LAW</span>
+                                    <div class="case-info">
+                                        <div class="case-name">Morrison v. Olson (1988)</div>
+                                        <div class="case-holding">Independent counsel (inferior officer) appointment constitutional; Congress can regulate appointment</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Removal Power -->
+                    <div class="doctrine-block">
+                        <div class="doctrine-title">Removal Power</div>
+                        <div class="rule-synthesis">
+                            <p>The President possesses broad implied power to remove executive officers as an incident to Article II's vesting of executive power, as established in <em>Myers v. United States</em>. However, <em>Humphrey's Executor</em> carved out an exception allowing Congress to restrict removal of quasi-legislative or quasi-judicial agency heads to "good cause," a limitation reaffirmed in <em>Morrison v. Olson</em>. Conversely, <em>Seila Law v. CFPB</em> held that single-director agencies cannot have for-cause removal restrictions, requiring presidential removal power over principal officers to be essentially unfettered.</p>
+                        </div>
+                        
+                        <div class="const-authority">
+                            <span class="auth-label">Constitutional Authority</span>
+                            <span class="auth-text">Article II, § 1 (executive vesting clause) — implied presidential power to remove executive officers as incident to executive power. No express removal provision in Constitution.</span>
+                        </div>
+                        <div class="case-interp">
+                            <span class="interp-label">Case Law Interpretation</span>
+                            President has unrestricted removal power for executive officers. — <em>Myers v. United States</em> (1926)
+                            <br>Exception: Congress can limit removal of quasi-legislative/quasi-judicial officers to "good cause." — <em>Humphrey's Executor</em> (1935)
+                            <br>Single-director agencies cannot have removal restrictions. — <em>Seila Law v. CFPB</em> (2020)
+                        </div>
+                        <div class="cases-section">
+                            <div class="cases-label">Cases</div>
+                            <div class="cases-subsection">
+                                <div class="case-entry">
+                                    <span class="case-badge badge-good">GOOD LAW</span>
+                                    <div class="case-info">
+                                        <div class="case-name">Myers v. United States (1926)</div>
+                                        <div class="case-holding">President can remove executive officers freely; Congress cannot restrict removal</div>
+                                    </div>
+                                </div>
+                                <div class="case-entry">
+                                    <span class="case-badge badge-good">GOOD LAW</span>
+                                    <div class="case-info">
+                                        <div class="case-name">Humphrey's Executor v. United States (1935)</div>
+                                        <div class="case-holding">Congress can limit removal of independent agency heads to "good cause" (good law - still valid)</div>
+                                    </div>
+                                </div>
+                                <div class="case-entry">
+                                    <span class="case-badge badge-good">GOOD LAW</span>
+                                    <div class="case-info">
+                                        <div class="case-name">Morrison v. Olson (1988)</div>
+                                        <div class="case-holding">Good cause removal restriction on inferior officer (independent counsel) constitutional</div>
+                                    </div>
+                                </div>
+                                <div class="case-entry">
+                                    <span class="case-badge badge-good">GOOD LAW</span>
+                                    <div class="case-info">
+                                        <div class="case-name">Seila Law LLC v. CFPB (2020)</div>
+                                        <div class="case-holding">Single-director agency removal restrictions unconstitutional; for-cause removal impermissible for principal officers</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Other Separation of Powers Issues -->
+                    <div class="doctrine-block">
+                        <div class="doctrine-title">Other Separation of Powers Issues</div>
+                        <div class="rule-synthesis">
+                            <p>Beyond the core appointment and removal powers, separation of powers principles limit delegation of governmental power and prevent impermissible aggrandizement by one branch. <em>Clinton v. City of New York</em> struck down the line-item veto as an unconstitutional delegation of unilateral legislative power to the President, and <em>Mistretta v. United States</em> upheld administrative agency rulemaking under a functionalist approach that permits some blending of powers where necessary for effective governance. Delegation doctrine generally permits Congress to delegate rulemaking authority to agencies so long as Congress provides an intelligible principle or meaningful limiting standard.</p>
+                        </div>
+                        
+                        <div class="cases-section">
+                            <div class="cases-label">Cases</div>
+                            <div class="cases-subsection">
+                                <div class="case-entry">
+                                    <span class="case-badge badge-good">GOOD LAW</span>
+                                    <div class="case-info">
+                                        <div class="case-name">Mistretta v. United States (1989)</div>
+                                        <div class="case-holding">Sentencing Commission constitutional; functionalist approach; delegation of rulemaking authority OK</div>
+                                    </div>
+                                </div>
+                                <div class="case-entry">
+                                    <span class="case-badge badge-good">GOOD LAW</span>
+                                    <div class="case-info">
+                                        <div class="case-name">Clinton v. City of New York (1998)</div>
+                                        <div class="case-holding">Line-item veto unconstitutional; violates Presentment Clause</div>
+                                    </div>
+                                </div>
+                                <div class="case-entry">
+                                    <span class="case-badge badge-good">GOOD LAW</span>
+                                    <div class="case-info">
+                                        <div class="case-name">Bowsher v. Synar (1986)</div>
+                                        <div class="case-holding">Comptroller General exercising executive power unconstitutional; formalist approach</div>
+                                    </div>
+                                </div>
+                                <div class="case-entry">
+                                    <span class="case-badge badge-good">GOOD LAW</span>
+                                    <div class="case-info">
+                                        <div class="case-name">Kendall v. US ex rel Stokes (1838)</div>
+                                        <div class="case-holding">President cannot impound (refuse to spend) congressional appropriations</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- CHAPTER 5: CONTRACTS CLAUSE -->
+            <div class="chapter" data-chapter="5">
+                <div class="chapter-header" onclick="toggleChapter(this)">
+                    <h2>Chapter 5: Contracts Clause (Art. I, § 10)</h2>
+                    <span class="expand-icon">▶</span>
+                </div>
+                <div class="chapter-content">
+                    <div class="doctrine-block">
+                        <div class="doctrine-title">Contracts Clause - Core Rule</div>
+                        <div class="rule-synthesis">
+                            <p>Article I, § 10, cl. 1 prohibits states from impairing the obligation of contracts, but the clause is not absolute and permits impairment in exercise of legitimate police powers. <em>Home Building & Loan v. Blaisdell</em> established a four-part test: impairment is permissible if (1) emergency circumstances exist, (2) there is a legitimate public purpose, (3) the relief is reasonable and appropriate, and (4) the legislation is temporary. States face stricter scrutiny, however, when they are parties to the contract themselves, as in <em>United States Trust Co. v. New Jersey</em>, which struck down state efforts to repudiate state bonds without compelling justification.</p>
+                        </div>
+                        
+                        <div class="const-authority">
+                            <span class="auth-label">Constitutional Authority</span>
+                            <span class="auth-text">Article I, § 10, cl. 1: "No State shall... pass any... Law impairing the Obligation of Contracts."</span>
+                        </div>
+                        <div class="case-interp">
+                            <span class="interp-label">Case Law Interpretation</span>
+                            States CAN impair contracts in exercise of police power IF (1) emergency exists, (2) legitimate public purpose, (3) relief reasonable and appropriate, (4) legislation temporary. — <em>Home Building & Loan v. Blaisdell</em> (1934)
+                            <br>Stricter scrutiny when STATE is party to contract — gov't interference with gov't contracts gets greater scrutiny. — <em>United States Trust Co v. NJ</em> (1977)
+                        </div>
+                        <div class="cases-section">
+                            <div class="cases-label">Police Power Exception - Upheld</div>
+                            <div class="cases-subsection">
+                                <div class="case-entry">
+                                    <span class="case-badge badge-good">GOOD LAW</span>
+                                    <div class="case-info">
+                                        <div class="case-name">Manigault v. Springs (1905)</div>
+                                        <div class="case-holding">State can impair dam contract for public safety; police power exception applies</div>
+                                    </div>
+                                </div>
+                                <div class="case-entry">
+                                    <span class="case-badge badge-good">GOOD LAW</span>
+                                    <div class="case-info">
+                                        <div class="case-name">Home Building & Loan Ass'n v. Blaisdell (1934)</div>
+                                        <div class="case-holding">Mortgage moratorium during Depression upheld; reasonable & appropriate to public emergency</div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="cases-label">State as Party - Stricter Limits</div>
+                            <div class="cases-subsection">
+                                <div class="case-entry">
+                                    <span class="case-badge badge-good">GOOD LAW</span>
+                                    <div class="case-info">
+                                        <div class="case-name">United States Trust Co v. New Jersey (1977)</div>
+                                        <div class="case-holding">State cannot unilaterally abrogate its own bonds; stricter scrutiny when state is party; no legitimate purpose</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- CHAPTER 6: PRIVILEGES & IMMUNITIES -->
+            <div class="chapter" data-chapter="6">
+                <div class="chapter-header" onclick="toggleChapter(this)">
+                    <h2>Chapter 6: Privileges & Immunities (Art. IV, § 2)</h2>
+                    <span class="expand-icon">▶</span>
+                </div>
+                <div class="chapter-content">
+                    <div class="doctrine-block">
+                        <div class="doctrine-title">Privileges & Immunities of Citizenship</div>
+                        <div class="rule-synthesis">
+                            <p>Under Article IV, § 2, states cannot discriminate against citizens of other states regarding fundamental rights or important economic interests. <em>United Building v. City of Camden</em> established a two-part test: (1) the right or interest must be fundamental or important to economic livelihood, and (2) the state must show a substantial reason for discrimination. The clause applies only to natural persons, not corporations, and permits states to regulate both fundamental and non-fundamental interests if they can justify the distinction with substantial reasons unrelated to state residency.</p>
+                        </div>
+                        
+                        <div class="const-authority">
+                            <span class="auth-label">Constitutional Authority</span>
+                            <span class="auth-text">Article IV, § 2: "The Citizens of each State shall be entitled to all Privileges and Immunities of Citizens in the several States."</span>
+                        </div>
+                        <div class="case-interp">
+                            <span class="interp-label">Case Law Interpretation</span>
+                            States cannot discriminate against citizens of other states on fundamental rights. Test: (1) fundamental right or important economic interest AND (2) substantial reason for discrimination. — <em>United Building v. City of Camden</em> (1984)
+                            <br><strong>KEY LIMIT:</strong> Applies ONLY to natural persons, NOT corporations.
+                        </div>
+                        <div class="cases-section">
+                            <div class="cases-label">Cases</div>
+                            <div class="cases-subsection">
+                                <div class="case-entry">
+                                    <span class="case-badge badge-good">GOOD LAW</span>
+                                    <div class="case-info">
+                                        <div class="case-name">United Building & Construction Trades v. City of Camden (1984)</div>
+                                        <div class="case-holding">40% resident contractor requirement upheld; employment not fundamental, substantial reason shown (local spending)</div>
+                                    </div>
+                                </div>
+                                <div class="case-entry">
+                                    <span class="case-badge badge-good">GOOD LAW</span>
+                                    <div class="case-info">
+                                        <div class="case-name">Baldwin v. Fish & Game Commission (1978)</div>
+                                        <div class="case-holding">Higher hunting fees for nonresidents upheld; hunting not fundamental right; conservation purpose legitimate</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Preemption -->
+                    <div class="doctrine-block">
+                        <div class="doctrine-title">Preemption Doctrine (Supremacy Clause)</div>
+                        <div class="rule-synthesis">
+                            <p>The Supremacy Clause of Article VI establishes that federal law is the supreme law and preempts conflicting state law through three mechanisms: express preemption when Congress explicitly preempts state law in a statute; field preemption when Congress occupies a regulatory field exclusively; and conflict preemption when state law frustrates federal purposes. <em>Pacific Gas & Electric v. State Energy Resources</em> held that not all nuclear safety regulations are preempted despite federal regulation, permitting state regulation of economic and safety concerns even in federally-regulated areas where there is no direct conflict with federal objectives.</p>
+                        </div>
+                        
+                        <div class="const-authority">
+                            <span class="auth-label">Constitutional Authority</span>
+                            <span class="auth-text">Article VI, cl. 2 (Supremacy Clause): "This Constitution, and the Laws of the United States which shall be made in Pursuance thereof... shall be the supreme Law of the Land; and the Judges in every State shall be bound thereby."</span>
+                        </div>
+                        <div class="case-interp">
+                            <span class="interp-label">Case Law Interpretation</span>
+                            Federal law preempts state law if: (1) EXPRESS preemption by Congress, (2) Congress OCCUPIES the field exclusively, or (3) state law FRUSTRATES federal purpose. — <em>Pacific Gas & Electric v. State Energy Resources</em> (1983)
+                        </div>
+                        <div class="cases-section">
+                            <div class="cases-label">Case</div>
+                            <div class="cases-subsection">
+                                <div class="case-entry">
+                                    <span class="case-badge badge-good">GOOD LAW</span>
+                                    <div class="case-info">
+                                        <div class="case-name">Pacific Gas & Electric v. State Energy Resources (1983)</div>
+                                        <div class="case-holding">State nuclear plant safety law not preempted; regulation of economic/safety aspects permissible</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Case → Doctrine View (Hidden by Default) -->
+        <div class="case-to-doctrine-container" id="casesView">
+            <div id="casesViewContent"></div>
+        </div>
+
+        <footer>
+            <p>Con Law Rules Synthesizer | Built for Constitutional Law Motala § 3 | Spring 2026</p>
+            <p>Quick reference tool - not a substitute for comprehensive study | Use with course materials and outlines</p>
+        </footer>
+    </div>
+
+    <script>
+        // Data structure: cases organized by name for Case → Doctrine view
+        const allCases = {
+            'Marbury v. Madison': { year: 1803, status: 'landmark', doctrines: ['Judicial Review', 'Supremacy of Federal Courts'] },
+            'Roe v. Wade': { year: 1973, status: 'bad', doctrines: ['Judicial Activism', 'Living Constitution', 'Privacy Rights'] },
+            'McCulloch v. Maryland': { year: 1819, status: 'landmark', doctrines: ['Implied Powers', 'Necessary and Proper Clause', 'Federal Supremacy'] },
+            'Dobbs v. Jackson': { year: 2022, status: 'good', doctrines: ['Judicial Restraint', 'Overruled Roe'] },
+            'Martin v. Hunter\'s Lessee': { year: 1816, status: 'landmark', doctrines: ['Appellate Review', 'Federal Supremacy'] },
+            'Ex parte McCardle': { year: 1869, status: 'landmark', doctrines: ['Political Controls', 'Congressional Power'] },
+            'Allen v. Wright': { year: 1984, status: 'good', doctrines: ['Standing', 'Injury in Fact'] },
+            'Lujan v. Defenders of Wildlife': { year: 1992, status: 'good', doctrines: ['Standing', 'Injury in Fact', 'Redressability'] },
+            'Raines v. Byrd': { year: 1997, status: 'good', doctrines: ['Standing', 'Institutional Harm'] },
+            'Elk Grove v. Newdow': { year: 2004, status: 'good', doctrines: ['Standing', 'Prudential Standing'] },
+            'Massachusetts v. EPA': { year: 2007, status: 'good', doctrines: ['Standing', 'Procedural Standing'] },
+            'Baker v. Carr': { year: 1962, status: 'landmark', doctrines: ['Political Question Doctrine', 'Justiciability'] },
+            'Powell v. McCormack': { year: 1969, status: 'good', doctrines: ['Political Question Doctrine'] },
+            'Zivotofsky v. Clinton': { year: 2015, status: 'good', doctrines: ['Political Question Doctrine', 'Foreign Affairs'] },
+            'Nixon v. United States': { year: 1993, status: 'good', doctrines: ['Political Question Doctrine', 'Impeachment'] },
+            'Goldwater v. Carter': { year: 1979, status: 'good', doctrines: ['Political Question Doctrine', 'Treaty Termination'] },
+            'Veith v. Jubelirer': { year: 2004, status: 'good', doctrines: ['Political Question Doctrine', 'Gerrymandering'] },
+            'Gibbons v. Ogden': { year: 1824, status: 'landmark', doctrines: ['Commerce Clause', 'Channels of Commerce'] },
+            'Houston E&W Tex Ry v. US': { year: 1914, status: 'good', doctrines: ['Commerce Clause', 'Substantial Effect'] },
+            'NLRB v. Jones Steel Corp': { year: 1937, status: 'good', doctrines: ['Commerce Clause', 'Economic Activity'] },
+            'Wickard v. Filburn': { year: 1942, status: 'good', doctrines: ['Commerce Clause', 'Substantial Effect'] },
+            'US v. Darby': { year: 1941, status: 'good', doctrines: ['Commerce Clause', 'Labor Standards'] },
+            'Heart of Atlanta Motel v. US': { year: 1964, status: 'good', doctrines: ['Commerce Clause', 'Civil Rights'] },
+            'Katzenbach v. McClung': { year: 1964, status: 'good', doctrines: ['Commerce Clause', 'Civil Rights'] },
+            'Perez v. United States': { year: 1971, status: 'good', doctrines: ['Commerce Clause', 'Organized Crime'] },
+            'US v. Lopez': { year: 1995, status: 'good', doctrines: ['Commerce Clause', 'Non-Economic Activity'] },
+            'US v. Morrison': { year: 2000, status: 'good', doctrines: ['Commerce Clause', 'Non-Economic Activity'] },
+            'US v. E.C. Knight': { year: 1895, status: 'bad', doctrines: ['Commerce Clause', 'Pre-New Deal'] },
+            'Hammer v. Dagenhart': { year: 1918, status: 'bad', doctrines: ['Commerce Clause', 'Pre-New Deal'] },
+            'Schechter Poultry Corp': { year: 1935, status: 'bad', doctrines: ['Commerce Clause', 'Pre-New Deal'] },
+            'Carter v. Carter Coal Corp': { year: 1936, status: 'bad', doctrines: ['Commerce Clause', 'Pre-New Deal'] },
+            'NFIB v. Sebelius': { year: 2012, status: 'good', doctrines: ['Commerce Clause', 'Individual Mandate', 'Spending Power', 'Taxing Power'] },
+            'New York v. United States': { year: 1992, status: 'good', doctrines: ['Anti-Commandeering', 'Tenth Amendment'] },
+            'Printz v. United States': { year: 1997, status: 'good', doctrines: ['Anti-Commandeering', 'Tenth Amendment'] },
+            'Garcia v. San Antonio MTA': { year: 1985, status: 'good', doctrines: ['Commerce Clause', 'State Sovereignty'] },
+            'US v. Doremus': { year: 1919, status: 'good', doctrines: ['Taxing Power', 'Revenue Purpose'] },
+            'Bailey v. Drexel Furniture': { year: 1922, status: 'good', doctrines: ['Taxing Power', 'Regulatory Disguise'] },
+            'Steward Machine Co v. Davis': { year: 1937, status: 'good', doctrines: ['Spending Power', 'Inducement'] },
+            'South Dakota v. Dole': { year: 1987, status: 'good', doctrines: ['Spending Power', 'Conditions on Funds'] },
+            'Katzenbach v. Morgan': { year: 1966, status: 'good', doctrines: ['14th Amendment § 5', 'Voting Rights'] },
+            'City of Boerne v. Flores': { year: 1997, status: 'good', doctrines: ['14th Amendment § 5', 'Congruence & Proportionality'] },
+            'Nevada v. Hibbs': { year: 2003, status: 'good', doctrines: ['Sovereign Immunity', 'Abrogation', 'Gender Discrimination'] },
+            'Tennessee v. Lane': { year: 2004, status: 'good', doctrines: ['Sovereign Immunity', 'Abrogation', 'Disability Rights'] },
+            'US v. Georgia': { year: 2006, status: 'good', doctrines: ['Sovereign Immunity', 'Abrogation', 'Court Access'] },
+            'Kimel v. Florida Board': { year: 2000, status: 'good', doctrines: ['Sovereign Immunity', 'Age Discrimination'] },
+            'Board of Trustees v. Garrett': { year: 2001, status: 'good', doctrines: ['Sovereign Immunity', 'Disability Employment'] },
+            'Coleman v. Court of Appeals': { year: 2012, status: 'good', doctrines: ['Sovereign Immunity', 'FMLA Self-Care'] },
+            'Hans v. Louisiana': { year: 1890, status: 'good', doctrines: ['Sovereign Immunity', 'No Suit Without Consent'] },
+            'Alden v. Maine': { year: 1999, status: 'good', doctrines: ['Sovereign Immunity', 'State Court Immunity'] },
+            'Missouri v. Holland': { year: 1920, status: 'good', doctrines: ['Treaty Power', 'Broad Authority'] },
+            'Medellin v. Texas': { year: 2008, status: 'good', doctrines: ['Treaty Power', 'Non-Self-Executing'] },
+            'City of Philadelphia v. NJ': { year: 1978, status: 'good', doctrines: ['Dormant Commerce Clause', 'Facial Discrimination'] },
+            'C&A Carbone v. Clarkstown': { year: 1992, status: 'good', doctrines: ['Dormant Commerce Clause', 'Facial Discrimination'] },
+            'Dean Milk v. Madison': { year: 1977, status: 'good', doctrines: ['Dormant Commerce Clause', 'Facial Discrimination'] },
+            'West Lynn Creamery v. Healy': { year: 1994, status: 'good', doctrines: ['Dormant Commerce Clause', 'Facial Discrimination'] },
+            'Maine v. Taylor': { year: 1986, status: 'good', doctrines: ['Dormant Commerce Clause', 'Environmental Exception'] },
+            'United Haulers v. Oneida-Herkimer': { year: 2007, status: 'good', doctrines: ['Dormant Commerce Clause', 'State Actor Exception'] },
+            'Hunt v. Washington Apple': { year: 1977, status: 'good', doctrines: ['Dormant Commerce Clause', 'Effect Discrimination'] },
+            'Minnesota v. Clover Leaf Creamery': { year: 1981, status: 'good', doctrines: ['Dormant Commerce Clause', 'Environmental Regulation'] },
+            'Exxon Corp v. Governor of Maryland': { year: 1978, status: 'good', doctrines: ['Dormant Commerce Clause', 'Energy Conservation'] },
+            'Bibb v. Navajo Freight Lines': { year: 1959, status: 'good', doctrines: ['Dormant Commerce Clause', 'Undue Burden'] },
+            'Kassel v. Consolidated Freightways': { year: 1981, status: 'good', doctrines: ['Dormant Commerce Clause', 'Undue Burden'] },
+            'Youngstown Sheet & Tube v. Sawyer': { year: 1952, status: 'good', doctrines: ['Executive Power', 'Youngstown Framework'] },
+            'In re Neagle': { year: 1890, status: 'good', doctrines: ['Executive Power', 'Implied Authority'] },
+            'United States v. Curtiss-Wright': { year: 1936, status: 'good', doctrines: ['Executive Power', 'Foreign Affairs'] },
+            'Dames & Moore v. Regan': { year: 1981, status: 'good', doctrines: ['Executive Power', 'Executive Agreements'] },
+            'American Insurance Ass\'n v. Garamendi': { year: 2003, status: 'good', doctrines: ['Executive Power', 'Preemption'] },
+            'Prize Cases': { year: 1863, status: 'good', doctrines: ['Executive Power', 'War Powers'] },
+            'Hamdan v. Rumsfeld': { year: 2006, status: 'good', doctrines: ['Executive Power', 'Military Authority'] },
+            'Hamdi v. Rumsfeld': { year: 2004, status: 'good', doctrines: ['Executive Power', 'War Powers', 'Due Process'] },
+            'Dellums v. Bush': { year: 1990, status: 'good', doctrines: ['Executive Power', 'War Powers'] },
+            'United States v. Nixon': { year: 1974, status: 'good', doctrines: ['Executive Privilege', 'Criminal Process'] },
+            'Nixon v. Fitzgerald': { year: 1982, status: 'good', doctrines: ['Presidential Immunity', 'Official Acts'] },
+            'Clinton v. Jones': { year: 1997, status: 'good', doctrines: ['Presidential Immunity', 'Civil Liability'] },
+            'Cheney v. US Dist Court': { year: 2004, status: 'good', doctrines: ['Executive Privilege', 'Civil Cases'] },
+            'Trump v. Mazars': { year: 2020, status: 'good', doctrines: ['Executive Privilege', 'Congressional Subpoenas'] },
+            'Trump v. Vance': { year: 2020, status: 'good', doctrines: ['Executive Privilege', 'State Subpoenas'] },
+            'INS v. Chadha': { year: 1983, status: 'good', doctrines: ['Separation of Powers', 'Legislative Veto'] },
+            'Metropolitan Washington Airports Authority': { year: 1991, status: 'good', doctrines: ['Separation of Powers', 'Legislative Veto'] },
+            'Consumers Union v. FTC': { year: 1989, status: 'good', doctrines: ['Separation of Powers', 'Legislative Veto'] },
+            'Buckley v. Valeo': { year: 1976, status: 'good', doctrines: ['Appointments Clause'] },
+            'Morrison v. Olson': { year: 1988, status: 'good', doctrines: ['Appointments Clause', 'Removal Power'] },
+            'Myers v. United States': { year: 1926, status: 'good', doctrines: ['Removal Power', 'Executive Control'] },
+            'Humphrey\'s Executor v. United States': { year: 1935, status: 'good', doctrines: ['Removal Power', 'Independent Agencies'] },
+            'Seila Law LLC v. CFPB': { year: 2020, status: 'good', doctrines: ['Removal Power', 'Principal Officers'] },
+            'Mistretta v. United States': { year: 1989, status: 'good', doctrines: ['Separation of Powers', 'Delegation'] },
+            'Clinton v. City of New York': { year: 1998, status: 'good', doctrines: ['Separation of Powers', 'Line-Item Veto'] },
+            'Bowsher v. Synar': { year: 1986, status: 'good', doctrines: ['Separation of Powers', 'Executive Power'] },
+            'Kendall v. US ex rel Stokes': { year: 1838, status: 'good', doctrines: ['Separation of Powers', 'Impoundment'] },
+            'Manigault v. Springs': { year: 1905, status: 'good', doctrines: ['Contracts Clause', 'Police Power'] },
+            'Home Building & Loan v. Blaisdell': { year: 1934, status: 'good', doctrines: ['Contracts Clause', 'Emergency'] },
+            'United States Trust Co v. New Jersey': { year: 1977, status: 'good', doctrines: ['Contracts Clause', 'State as Party'] },
+            'United Building v. City of Camden': { year: 1984, status: 'good', doctrines: ['Privileges & Immunities'] },
+            'Baldwin v. Fish & Game': { year: 1978, status: 'good', doctrines: ['Privileges & Immunities', 'Hunting'] },
+            'Pacific Gas & Electric v. State Energy Resources': { year: 1983, status: 'good', doctrines: ['Preemption', 'Nuclear Regulation'] }
+        };
+
+        function toggleChapter(header) {
+            const chapter = header.parentElement;
+            chapter.classList.toggle('collapsed');
+        }
+
+        function switchView(view) {
+            const rulesView = document.getElementById('rulesView');
+            const casesView = document.getElementById('casesView');
+            const toggleBtns = document.querySelectorAll('.toggle-btn');
+
+            if (view === 'rules') {
+                rulesView.style.display = 'grid';
+                casesView.classList.remove('active');
+                toggleBtns[0].classList.add('active');
+                toggleBtns[1].classList.remove('active');
+            } else {
+                rulesView.style.display = 'none';
+                casesView.classList.add('active');
+                toggleBtns[0].classList.remove('active');
+                toggleBtns[1].classList.add('active');
+                renderCaseView();
+            }
+        }
+
+        function renderCaseView() {
+            const container = document.getElementById('casesViewContent');
+            const sortedCases = Object.keys(allCases).sort();
+
+            let html = '<div class="chapters-container">';
+            sortedCases.forEach(caseName => {
+                const caseData = allCases[caseName];
+                const badge = caseData.status === 'good' ? 'badge-good'
+                            : caseData.status === 'bad' ? 'badge-bad'
+                            : 'badge-landmark';
+                const badgeText = caseData.status === 'good' ? 'GOOD LAW'
+                                : caseData.status === 'bad' ? 'BAD LAW'
+                                : 'LANDMARK';
+
+                html += `
+                    <div class="case-card">
+                        <div class="case-card-name">${caseName}</div>
+                        <div class="case-card-year">${caseData.year} <span class="case-badge ${badge}" style="margin-left: 10px;">${badgeText}</span></div>
+                        <div class="case-doctrines">
+                            ${caseData.doctrines.map(d => `<span class="doctrine-tag">${d}</span>`).join('')}
+                        </div>
+                    </div>
+                `;
+            });
+            html += '</div>';
+            container.innerHTML = html;
+        }
+
+        function jumpToDoctr(doctrines) {
+            switchView('rules');
+        }
+
+        // Search functionality
+        document.getElementById('searchInput').addEventListener('input', function(e) {
+            const query = e.target.value.toLowerCase();
+            const allElements = document.querySelectorAll(
+                '.doctrine-title, .doctrine-rule, .case-name, .case-holding, .chapter-header h2'
+            );
+            const chapters = document.querySelectorAll('.chapter');
+
+            if (!query) {
+                chapters.forEach(ch => ch.classList.remove('collapsed'));
+                return;
+            }
+
+            chapters.forEach(chapter => {
+                const chapterText = chapter.innerText.toLowerCase();
+                if (chapterText.includes(query)) {
+                    chapter.classList.remove('collapsed');
+                } else {
+                    chapter.classList.add('collapsed');
+                }
+            });
+        });
+
+        // Initialize - expand all chapters on load
+        document.querySelectorAll('.chapter').forEach(ch => {
+            ch.classList.remove('collapsed');
+        });
+    </script>
+</body>
+</html>

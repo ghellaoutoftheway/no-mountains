@@ -1,0 +1,482 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>no mountains</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #0a0a2e 0%, #1a1a4e 50%, #0d2137 100%);
+            color: #f0f0f0;
+            min-height: 100vh;
+            padding: 1rem;
+        }
+        .container { max-width: 800px; margin: 0 auto; }
+
+        header { text-align: center; margin-bottom: 1.5rem; padding-top: 1rem; }
+        h1 { font-size: 1.8rem; margin-bottom: 0.3rem; }
+        .howard { color: #c4b5fd; font-size: 0.9rem; margin-bottom: 0.8rem; }
+
+        /* Countdown */
+        .countdown-bar {
+            background: rgba(255,255,255,0.06);
+            border-radius: 10px;
+            padding: 1rem 1.5rem;
+            margin-bottom: 1.5rem;
+            text-align: center;
+        }
+        .countdown-bar h2 { font-size: 1rem; color: #fbbf24; margin-bottom: 0.6rem; }
+        .exam-countdowns {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 0.8rem;
+        }
+        .cd-item {
+            padding: 0.5rem 1rem;
+            border-radius: 8px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            min-width: 140px;
+        }
+        .cd-crim { background: rgba(230,74,78,0.2); border: 1px solid rgba(230,74,78,0.4); color: #ff8a8e; }
+        .cd-contracts { background: rgba(63,81,181,0.2); border: 1px solid rgba(63,81,181,0.4); color: #8c9eff; }
+        .cd-property { background: rgba(11,128,67,0.2); border: 1px solid rgba(11,128,67,0.4); color: #69f0ae; }
+        .cd-conlaw { background: rgba(142,36,170,0.2); border: 1px solid rgba(142,36,170,0.4); color: #ce93d8; }
+        .cd-days { font-size: 1.3rem; display: block; margin-top: 2px; }
+
+        /* Motivational quote */
+        .quote {
+            text-align: center;
+            font-style: italic;
+            color: #a0a0c0;
+            margin-bottom: 1.5rem;
+            font-size: 0.85rem;
+            padding: 0 1rem;
+        }
+
+        /* Tool grid */
+        .section-label {
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            color: #888;
+            margin-bottom: 0.6rem;
+            padding-left: 0.3rem;
+        }
+        .tool-grid {
+            display: flex;
+            flex-direction: column;
+            gap: 0.7rem;
+            margin-bottom: 1.5rem;
+        }
+        .tool-card {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            background: rgba(255,255,255,0.05);
+            border: 1px solid rgba(255,255,255,0.08);
+            border-radius: 12px;
+            padding: 1rem 1.2rem;
+            text-decoration: none;
+            color: #f0f0f0;
+            transition: all 0.2s;
+            cursor: pointer;
+        }
+        .tool-card:hover {
+            background: rgba(255,255,255,0.1);
+            transform: translateY(-1px);
+            border-color: rgba(255,255,255,0.2);
+        }
+        .tool-icon {
+            font-size: 1.8rem;
+            width: 50px;
+            height: 50px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 10px;
+            flex-shrink: 0;
+        }
+        .icon-crim { background: rgba(230,74,78,0.15); }
+        .icon-contracts { background: rgba(63,81,181,0.15); }
+        .icon-property { background: rgba(11,128,67,0.15); }
+        .icon-conlaw { background: rgba(142,36,170,0.15); }
+        .icon-all { background: rgba(255,255,255,0.08); }
+        .icon-property { background: rgba(11,128,67,0.15); }
+        .tool-info { flex: 1; }
+        .tool-name { font-weight: 700; font-size: 1rem; margin-bottom: 0.15rem; }
+        .tool-desc { font-size: 0.82rem; color: #a0a0c0; line-height: 1.4; }
+        .tool-badge {
+            padding: 0.2rem 0.6rem;
+            border-radius: 12px;
+            font-size: 0.7rem;
+            font-weight: 700;
+            flex-shrink: 0;
+        }
+        .badge-quiz { background: rgba(251,191,36,0.2); color: #fbbf24; }
+        .badge-study { background: rgba(52,211,153,0.2); color: #34d399; }
+        .badge-checklist { background: rgba(196,181,253,0.2); color: #c4b5fd; }
+        .badge-ref { background: rgba(255,255,255,0.1); color: #aaa; }
+
+        /* Subject headers */
+        .subject-header {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            margin-bottom: 0.6rem;
+            margin-top: 0.5rem;
+        }
+        .subject-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+        }
+        .dot-crim { background: #e64a4e; }
+        .dot-contracts { background: #3f51b5; }
+        .dot-property { background: #0b8043; }
+        .dot-conlaw { background: #8e24aa; }
+        .dot-all { background: #666; }
+
+        /* Quick tip */
+        .quick-tip {
+            background: rgba(251,191,36,0.08);
+            border: 1px solid rgba(251,191,36,0.2);
+            border-radius: 10px;
+            padding: 1rem 1.2rem;
+            margin-bottom: 1.5rem;
+            font-size: 0.85rem;
+            line-height: 1.5;
+        }
+        .quick-tip strong { color: #fbbf24; }
+
+        /* Footer */
+        footer {
+            text-align: center;
+            padding: 1.5rem 0;
+            font-size: 0.75rem;
+            color: #555;
+        }
+
+        @media (max-width: 500px) {
+            .cd-item { min-width: 120px; font-size: 0.8rem; }
+            .tool-card { padding: 0.8rem 1rem; }
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <header>
+        <h1>no mountains</h1>
+        <div class="howard">Howard University School of Law — Spring 1L Finals</div>
+    </header>
+
+    <div class="countdown-bar">
+        <h2>Exam Countdown</h2>
+        <div class="exam-countdowns">
+            <div class="cd-item cd-crim">
+                Crim Law — Apr 29
+                <span class="cd-days" id="cd-crim"></span>
+            </div>
+            <div class="cd-item cd-contracts">
+                Contracts — May 1
+                <span class="cd-days" id="cd-contracts"></span>
+            </div>
+            <div class="cd-item cd-property">
+                Property — May 5
+                <span class="cd-days" id="cd-property"></span>
+            </div>
+            <div class="cd-item cd-conlaw">
+                Con Law — May 7
+                <span class="cd-days" id="cd-conlaw"></span>
+            </div>
+        </div>
+    </div>
+
+    <div class="quote" id="quote"></div>
+
+    <!-- MASTERY DASHBOARD -->
+    <div id="masteryDash" style="
+        background: rgba(255,255,255,0.04);
+        border: 1px solid rgba(251,191,36,0.2);
+        border-radius: 12px;
+        padding: 1rem 1.2rem;
+        margin-bottom: 1.5rem;
+    ">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.8rem;">
+            <div style="font-size:0.8rem;text-transform:uppercase;letter-spacing:0.1em;color:#fbbf24;font-weight:700;">Mastery Overview</div>
+            <a href="Mastery-Analytics.html"  style="font-size:0.78rem;color:#fbbf24;text-decoration:none;">Deep Dive →</a>
+        </div>
+        <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:0.8rem;" id="masteryBars"></div>
+        <div id="masteryWeakSpot" style="font-size:0.82rem;color:#a0a0c0;"></div>
+    </div>
+
+    <!-- ADHD tip -->
+    <div class="quick-tip">
+        <strong>Today's strategy:</strong> Open ONE tool. Do ONE thing. That's enough to start. The hardest part is starting — after that, momentum takes over. Hit the ⚡ "Just Do 1" button on any quiz to jump right in.
+    </div>
+
+    <!-- CRIMINAL LAW -->
+    <div class="subject-header">
+        <div class="subject-dot dot-crim"></div>
+        <div class="section-label">Criminal Law — Prof. Herbert</div>
+    </div>
+    <div class="tool-grid">
+        <a class="tool-card" href="crim_law_quiz.html" >
+            <div class="tool-icon icon-crim">📝</div>
+            <div class="tool-info">
+                <div class="tool-name">Crim Law Quiz Bank</div>
+                <div class="tool-desc">58 questions: actus reus, mens rea, causation, prima facie case, homicide, defenses, inchoate crimes & theft</div>
+            </div>
+            <span class="tool-badge badge-quiz">QUIZ</span>
+        </a>
+        <a class="tool-card" href="causation_quiz.html" >
+            <div class="tool-icon icon-crim">⛓️</div>
+            <div class="tool-info">
+                <div class="tool-name">Causation Deep-Dive Quiz</div>
+                <div class="tool-desc">25 focused causation questions — but-for, proximate cause, intervening causes</div>
+            </div>
+            <span class="tool-badge badge-quiz">QUIZ</span>
+        </a>
+        <a class="tool-card" href="herbert_language_guide.html" >
+            <div class="tool-icon icon-crim">🗣️</div>
+            <div class="tool-info">
+                <div class="tool-name">Herbert Language Guide</div>
+                <div class="tool-desc">Prof. Herbert's exact terms, interchangeable phrases, and exam language</div>
+            </div>
+            <span class="tool-badge badge-ref">REFERENCE</span>
+        </a>
+        <a class="tool-card" href="crim_intoxication_causation_notes.html" >
+            <div class="tool-icon icon-crim">📓</div>
+            <div class="tool-info">
+                <div class="tool-name">Intoxication & Causation Notes</div>
+                <div class="tool-desc">Detailed notes on intoxication defense + causation analysis</div>
+            </div>
+            <span class="tool-badge badge-ref">NOTES</span>
+        </a>
+        <a class="tool-card" href="Exam-Writer-Simulator.html" >
+            <div class="tool-icon icon-crim">✍️</div>
+            <div class="tool-info">
+                <div class="tool-name">Exam Writer Simulator</div>
+                <div class="tool-desc">Guided CIRAC practice with Herbert's framework + timed 90-min exam simulation with Dr. Daring (CL) & Richard Cory (MPC) questions. Self-assessment rubric included.</div>
+            </div>
+            <span class="tool-badge badge-study">PRACTICE</span>
+        </a>
+        <a class="tool-card" href="Rule-Flashcards.html" >
+            <div class="tool-icon icon-crim">🃏</div>
+            <div class="tool-info">
+                <div class="tool-name">Crim Law Rule Flashcards</div>
+                <div class="tool-desc">78 flashcards across 10 categories (MPC + CL). Quiz mode with 15 questions, element checklists, and mastery tracking. Every rule from Herbert's materials.</div>
+            </div>
+            <span class="tool-badge badge-quiz">CARDS + QUIZ</span>
+        </a>
+    </div>
+
+    <!-- CONTRACTS -->
+    <div class="subject-header">
+        <div class="subject-dot dot-contracts"></div>
+        <div class="section-label">Contracts — Prof. Thomas</div>
+    </div>
+    <div class="tool-grid">
+        <a class="tool-card" href="contracts_study_tool.html" >
+            <div class="tool-icon icon-contracts">📘</div>
+            <div class="tool-info">
+                <div class="tool-name">Contracts Study Tool</div>
+                <div class="tool-desc">UCC Article 2 focused — Learn (9 steps), Quiz (40+ Qs), Speed Run flashcards. Uses Prof. Thomas's exact language.</div>
+            </div>
+            <span class="tool-badge badge-study">STUDY</span>
+        </a>
+        <a class="tool-card" href="Contracts-Rule-Order.html" >
+            <div class="tool-icon icon-contracts">🔀</div>
+            <div class="tool-info">
+                <div class="tool-name">Rule Ordering & Fill-in-the-Blank</div>
+                <div class="tool-desc">Drag rules into correct order or fill in blanks. Covers all 8 steps of Prof. Thomas's framework with full substantive language.</div>
+            </div>
+            <span class="tool-badge badge-study">DRILL</span>
+        </a>
+        <a class="tool-card" href="contracts_mc_practice.html" >
+            <div class="tool-icon icon-contracts">✅</div>
+            <div class="tool-info">
+                <div class="tool-name">Contracts MC Practice</div>
+                <div class="tool-desc">Full contracts multiple choice set from the upload you added yesterday. Chapter selection, quiz mode, timed practice, review mode, and answer explanations.</div>
+            </div>
+            <span class="tool-badge badge-quiz">MULTIPLE CHOICE</span>
+        </a>
+    </div>
+
+    <!-- PROPERTY -->
+    <div class="subject-header">
+        <div class="subject-dot dot-property"></div>
+        <div class="section-label">Property — Multiple Choice Exam</div>
+    </div>
+    <div class="tool-grid">
+        <a class="tool-card" href="property_quiz.html" >
+            <div class="tool-icon icon-property">🏠</div>
+            <div class="tool-info">
+                <div class="tool-name">Property Law Quiz Bank</div>
+                <div class="tool-desc">48 questions: estates in land, landlord-tenant, adverse possession, concurrent estates, servitudes, recording acts & land transactions</div>
+            </div>
+            <span class="tool-badge badge-quiz">QUIZ</span>
+        </a>
+        <a class="tool-card" href="property_mc.html" >
+            <div class="tool-icon icon-property">📝</div>
+            <div class="tool-info">
+                <div class="tool-name">PROPERTY MC</div>
+                <div class="tool-desc">Opens the updated IB Property multiple choice trainer with chapter tabs, quiz mode, timed exam simulation, review tools, and explanations.</div>
+            </div>
+            <span class="tool-badge badge-quiz">MC EXAM PREP</span>
+        </a>
+    </div>
+
+    <!-- CON LAW -->
+    <div class="subject-header">
+        <div class="subject-dot dot-conlaw"></div>
+        <div class="section-label">Constitutional Law — Tested on Everything</div>
+    </div>
+    <div class="tool-grid">
+        <a class="tool-card" href="conlaw_quiz.html" >
+            <div class="tool-icon icon-conlaw">⚖️</div>
+            <div class="tool-info">
+                <div class="tool-name">Con Law Quiz Bank</div>
+                <div class="tool-desc">59 questions: judicial review, Commerce Clause, federalism, separation of powers, due process, equal protection, First Amendment, state action</div>
+            </div>
+            <span class="tool-badge badge-quiz">QUIZ</span>
+        </a>
+        <a class="tool-card" href="conlaw_flashcards.html" >
+            <div class="tool-icon icon-conlaw">🃏</div>
+            <div class="tool-info">
+                <div class="tool-name">Con Law Case Flashcards</div>
+                <div class="tool-desc">125 cases from the Motala textbook. Issue on front, case illustration on back. Good law / bad law / landmark flagged. Filter by status. Organized by chapter with flip animations, mastery tracking, and shuffle mode.</div>
+            </div>
+            <span class="tool-badge badge-quiz">CARDS</span>
+        </a>
+        <a class="tool-card" href="conlaw_rules.html" >
+            <div class="tool-icon icon-conlaw">⚖️</div>
+            <div class="tool-info">
+                <div class="tool-name">Con Law Rules Synthesizer</div>
+                <div class="tool-desc">Every doctrine, rule, and framework with cases mapped underneath. Good law / bad law flagged. Search by rule or case. Quick-reference for Youngstown, Commerce Clause, Standing, and more.</div>
+            </div>
+            <span class="tool-badge badge-quiz">RULES</span>
+        </a>
+    </div>
+
+    <!-- ALL CLASSES -->
+    <div class="subject-header">
+        <div class="subject-dot dot-all"></div>
+        <div class="section-label">All Classes</div>
+    </div>
+    <div class="tool-grid">
+        <a class="tool-card" href="exam_prep_checklists.html" >
+            <div class="tool-icon icon-all">✅</div>
+            <div class="tool-info">
+                <div class="tool-name">Exam Prep Checklists</div>
+                <div class="tool-desc">Per-class interactive checklists with progress bars, countdowns, and checkbox persistence. Crim Law mapped to Herbert's syllabus.</div>
+            </div>
+            <span class="tool-badge badge-checklist">CHECKLIST</span>
+        </a>
+        <a class="tool-card" href="exam_study_plan.html" >
+            <div class="tool-icon icon-all">📅</div>
+            <div class="tool-info">
+                <div class="tool-name">Exam Study Plan</div>
+                <div class="tool-desc">Week-by-week study plan through finals</div>
+            </div>
+            <span class="tool-badge badge-ref">PLAN</span>
+        </a>
+    </div>
+
+    <footer>
+        Built for Yanna — Howard Law 1L, Spring 2026<br>
+        You're going to crush these exams. 💪
+    </footer>
+</div>
+
+<script>
+    // Countdowns
+    function updateCountdowns() {
+        const exams = {
+            'cd-crim': new Date('2026-04-29'),
+            'cd-contracts': new Date('2026-05-01'),
+            'cd-property': new Date('2026-05-05'),
+            'cd-conlaw': new Date('2026-05-07')
+        };
+        const now = new Date();
+        now.setHours(0,0,0,0);
+
+        Object.entries(exams).forEach(([id, date]) => {
+            const diff = Math.ceil((date - now) / (1000 * 60 * 60 * 24));
+            const el = document.getElementById(id);
+            if (diff <= 0) {
+                el.textContent = 'TODAY!';
+            } else if (diff === 1) {
+                el.textContent = 'TOMORROW';
+            } else {
+                el.textContent = diff + ' days';
+            }
+        });
+    }
+
+    function setQuote() {
+        document.getElementById('quote').textContent = '"i\'ve seen your work in others, and i want you to work in me"';
+    }
+
+    updateCountdowns();
+    setQuote();
+
+    // Mastery Dashboard
+    function loadMasteryDash() {
+        const raw = localStorage.getItem('masteryTracker');
+        const data = raw ? JSON.parse(raw) : { sessions: [], topicScores: {} };
+        const subjects = [
+            { key: 'crim', name: 'Crim', color: '#e64a4e' },
+            { key: 'contracts', name: 'Contracts', color: '#3f51b5' },
+            { key: 'property', name: 'Property', color: '#0b8043' },
+            { key: 'conlaw', name: 'Con Law', color: '#8e24aa' }
+        ];
+        const bars = document.getElementById('masteryBars');
+        const weakDiv = document.getElementById('masteryWeakSpot');
+        let weakest = null;
+
+        bars.innerHTML = subjects.map(s => {
+            const topics = data.topicScores[s.key] || {};
+            let c = 0, t = 0;
+            Object.entries(topics).forEach(([k, v]) => { if (k !== '_streak') { c += v.correct || 0; t += v.total || 0; } });
+            const pct = t > 0 ? Math.round((c / t) * 100) : 0;
+            if (t > 0 && (!weakest || pct < weakest.pct)) weakest = { name: s.name, pct };
+            const barColor = t === 0 ? 'rgba(255,255,255,0.1)' : pct >= 80 ? '#22c55e' : pct >= 50 ? '#fbbf24' : '#ef4444';
+            return `
+                <div style="text-align:center;">
+                    <div style="font-size:0.72rem;color:#888;margin-bottom:4px;">${s.name}</div>
+                    <div style="width:100%;height:6px;background:rgba(255,255,255,0.08);border-radius:3px;overflow:hidden;">
+                        <div style="width:${t > 0 ? pct : 0}%;height:100%;background:${barColor};border-radius:3px;transition:width 0.5s;"></div>
+                    </div>
+                    <div style="font-size:0.85rem;font-weight:700;margin-top:4px;color:${barColor};">${t > 0 ? pct + '%' : '—'}</div>
+                </div>
+            `;
+        }).join('');
+
+        // Find weakest topic across all subjects
+        let weakTopics = [];
+        Object.entries(data.topicScores).forEach(([subj, topics]) => {
+            Object.entries(topics).forEach(([topic, scores]) => {
+                if (topic === '_streak' || !scores.total || scores.total < 2) return;
+                const pct = Math.round((scores.correct / scores.total) * 100);
+                if (pct < 70) weakTopics.push({ subj, topic, pct });
+            });
+        });
+        weakTopics.sort((a, b) => a.pct - b.pct);
+
+        if (weakTopics.length > 0) {
+            const w = weakTopics[0];
+            weakDiv.innerHTML = `⚠️ <strong style="color:#ef4444;">Weak spot:</strong> ${w.topic} (${w.subj}) at ${w.pct}% — <a href="Mastery-Analytics.html"  style="color:#fbbf24;">drill it →</a>`;
+        } else if (weakest && weakest.pct < 70) {
+            weakDiv.innerHTML = `📊 <strong>${weakest.name}</strong> needs the most work at ${weakest.pct}% — <a href="Mastery-Analytics.html"  style="color:#fbbf24;">see details →</a>`;
+        } else {
+            weakDiv.innerHTML = `✨ Start drilling to see your mastery data here — <a href="Mastery-Analytics.html"  style="color:#fbbf24;">view analytics →</a>`;
+        }
+    }
+    loadMasteryDash();
+</script>
+</body>
+</html>

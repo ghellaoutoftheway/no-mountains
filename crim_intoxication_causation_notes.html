@@ -1,0 +1,683 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes"/>
+<meta name="apple-mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
+<title>Crim Law — Intoxication &amp; Causation</title>
+<style>
+  :root {
+    --rule-gold: #F5C518;
+    --rule-bg: #FFF8DC;
+    --rule-border: #E6B800;
+    --case-pink: #E8567F;
+    --case-bg: #FFF0F3;
+    --case-border: #D94068;
+    --mpc-teal: #1A8A7D;
+    --mpc-bg: #E8FAF7;
+    --mpc-border: #14756A;
+    --text: #1E1E2E;
+    --text-muted: #555566;
+    --bg: #FAFAF8;
+    --card: #FFFFFF;
+    --divider: #E0DDD6;
+  }
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'IBM Plex Sans', -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    -webkit-text-size-adjust: 100%;
+  }
+
+  /* Header */
+  .header {
+    background: linear-gradient(135deg, #1E1E2E 0%, #2D2B3D 100%);
+    padding: 28px 20px 18px;
+    color: #fff;
+  }
+  .header-sub { font-size: 11px; text-transform: uppercase; letter-spacing: 1.5px; opacity: 0.6; margin-bottom: 4px; }
+  .header-title { font-family: 'IBM Plex Serif', Georgia, serif; font-size: 24px; font-weight: 700; line-height: 1.2; }
+  .header-date { font-size: 12px; opacity: 0.5; margin-top: 6px; }
+
+  /* Tabs */
+  .tab-bar {
+    display: flex;
+    border-bottom: 2px solid var(--divider);
+    background: var(--card);
+    position: sticky;
+    top: 0;
+    z-index: 10;
+  }
+  .tab-btn {
+    flex: 1;
+    padding: 12px 6px;
+    background: transparent;
+    border: none;
+    border-bottom: 3px solid transparent;
+    cursor: pointer;
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--text-muted);
+    transition: all 0.15s;
+  }
+  .tab-btn.active {
+    background: var(--bg);
+    border-bottom-color: var(--mpc-teal);
+    font-weight: 700;
+    color: var(--text);
+  }
+
+  /* Content */
+  .content { padding: 16px 14px 40px; }
+  .tab-panel { display: none; }
+  .tab-panel.active { display: block; }
+
+  /* Sections */
+  .section {
+    margin-bottom: 14px;
+    border-radius: 8px;
+    background: var(--card);
+    overflow: hidden;
+    border-left: 4px solid var(--rule-border);
+    transition: box-shadow 0.2s;
+  }
+  .section.open { box-shadow: 0 2px 12px rgba(0,0,0,0.06); }
+  .section.case-section { border-left-color: var(--case-border); }
+  .section.mpc-section { border-left-color: var(--mpc-border); }
+  .section.muted-section { border-left-color: var(--text-muted); }
+
+  .section-header {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 14px 16px;
+    background: none;
+    border: none;
+    cursor: pointer;
+    font-family: 'IBM Plex Serif', Georgia, serif;
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--text);
+    text-align: left;
+  }
+  .section-icon { font-size: 18px; }
+  .section-title { flex: 1; }
+  .section-arrow {
+    font-size: 12px;
+    font-family: monospace;
+    color: var(--rule-border);
+    transition: transform 0.2s;
+    display: inline-block;
+  }
+  .case-section .section-arrow { color: var(--case-border); }
+  .mpc-section .section-arrow { color: var(--mpc-border); }
+  .muted-section .section-arrow { color: var(--text-muted); }
+  .section.open .section-arrow { transform: rotate(90deg); }
+
+  .section-body {
+    display: none;
+    padding: 0 16px 16px;
+    line-height: 1.7;
+    font-size: 14px;
+  }
+  .section.open .section-body { display: block; }
+
+  /* Cards */
+  .rule-card {
+    background: var(--rule-bg);
+    border: 1.5px solid var(--rule-border);
+    border-radius: 6px;
+    padding: 12px 14px;
+    margin-bottom: 10px;
+  }
+  .rule-card-title { font-weight: 700; font-size: 13px; color: var(--rule-border); margin-bottom: 4px; text-transform: uppercase; letter-spacing: 0.6px; }
+
+  .case-card {
+    background: var(--case-bg);
+    border: 1.5px solid var(--case-border);
+    border-radius: 6px;
+    padding: 12px 14px;
+    margin-bottom: 10px;
+  }
+  .case-card-name { font-weight: 700; font-size: 14px; color: var(--case-pink); }
+  .case-card-cite { font-weight: 400; font-size: 12px; color: var(--text-muted); }
+  .case-card-body { margin-top: 4px; }
+
+  .mpc-card {
+    background: var(--mpc-bg);
+    border: 1.5px solid var(--mpc-border);
+    border-radius: 6px;
+    padding: 12px 14px;
+    margin-bottom: 10px;
+  }
+  .mpc-card-title { font-weight: 700; font-size: 14px; color: var(--mpc-teal); }
+  .mpc-card-body { margin-top: 4px; }
+
+  .tag {
+    display: inline-block;
+    color: #fff;
+    font-size: 10px;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: 10px;
+    margin-right: 6px;
+    vertical-align: middle;
+    letter-spacing: 0.4px;
+  }
+  .tag-rule { background: var(--rule-border); }
+  .tag-case { background: var(--case-pink); }
+  .tag-mpc { background: var(--mpc-teal); }
+
+  .fact-block {
+    padding: 8px 12px;
+    background: #f5f5f0;
+    border-radius: 6px;
+    margin-bottom: 8px;
+  }
+  .fact-block.highlight {
+    background: var(--case-bg);
+    border: 1px solid var(--case-border);
+  }
+
+  .footnote-box {
+    background: #FFF8DC;
+    border: 2px solid var(--rule-border);
+    border-radius: 8px;
+    padding: 14px 16px;
+    margin-bottom: 12px;
+  }
+  .footnote-title { font-weight: 800; font-size: 15px; color: var(--rule-border); margin-bottom: 8px; }
+  .footnote-indent { margin: 8px 0 8px 12px; }
+  .footnote-italic { font-style: italic; color: var(--case-pink); }
+
+  .mb-6 { margin-bottom: 6px; }
+  .mb-8 { margin-bottom: 8px; }
+</style>
+
+    <style>
+    .hub-nav {
+        position: fixed;
+        top: 0; left: 0; right: 0;
+        z-index: 9999;
+        background: rgba(10,10,46,0.96);
+        backdrop-filter: blur(10px);
+        border-bottom: 1px solid rgba(255,255,255,0.08);
+        padding: 0.55rem 1.2rem;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1rem;
+        font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    }
+    .hub-nav a.hub-home {
+        color: #c4b5fd;
+        text-decoration: none;
+        font-weight: 700;
+        font-size: 0.85rem;
+        letter-spacing: 0.02em;
+        white-space: nowrap;
+    }
+    .hub-nav a.hub-home:hover { color: #fff; }
+    .hub-nav-links {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.4rem 0.8rem;
+        justify-content: flex-end;
+    }
+    .hub-nav-links a {
+        color: #a0a0c0;
+        text-decoration: none;
+        font-size: 0.75rem;
+        white-space: nowrap;
+        padding: 0.2rem 0.5rem;
+        border-radius: 6px;
+        transition: background 0.15s, color 0.15s;
+    }
+    .hub-nav-links a:hover { background: rgba(255,255,255,0.08); color: #fff; }
+    .hub-nav-links a.active { color: #fbbf24; font-weight: 600; }
+    body { padding-top: 42px !important; }
+    @media(max-width:600px){
+        .hub-nav-links { display: none; }
+    }
+    </style>
+
+</head>
+<body>
+<div class="hub-nav">
+        <a class="hub-home" href="index.html">i'yanna's no mountains ✦</a>
+        <div class="hub-nav-links">
+            <a href="index.html">🏠 Hub</a>
+            <a href="crim_law_quiz.html">Crim Quiz</a>
+            <a href="causation_quiz.html">Causation</a>
+            <a href="Rule-Flashcards.html">Crim Cards</a>
+            <a href="Exam-Writer-Simulator.html">Exam Writer</a>
+            <a href="herbert_language_guide.html">Herbert Guide</a>
+            <a href="crim_intoxication_causation_notes.html" class="active">Intox Notes</a>
+            <a href="contracts_study_tool.html">Contracts</a>
+            <a href="Contracts-Rule-Order.html">Rule Order</a>
+            <a href="contracts_reverse_quiz.html">Reverse Quiz</a>
+            <a href="property_quiz.html">Property Quiz</a>
+            <a href="property_mc.html">PROPERTY MC</a>
+            <a href="conlaw_quiz.html">Con Law Quiz</a>
+            <a href="conlaw_flashcards.html">Con Law Cards</a>
+            <a href="conlaw_rules.html">Con Law Rules</a>
+            <a href="exam_prep_checklists.html">Checklists</a>
+            <a href="exam_study_plan.html">Study Plan</a>
+            <a href="Mastery-Analytics.html">Mastery</a>
+        </div>
+    </div>
+<div style="max-width:960px;margin:0 auto;padding:10px 20px 0;"><a href="index.html" style="color:#fbbf24;text-decoration:none;font-size:0.9em;font-family:Segoe UI,sans-serif;">← Back to Study Hub</a></div>
+
+<!-- Header -->
+<div class="header">
+  <div class="header-sub">Criminal Law — Prof. Herbert</div>
+  <div class="header-title">Intoxication &amp; Causation</div>
+  <div class="header-date">Class Notes — Spring 2026</div>
+</div>
+
+<!-- Tab Bar -->
+<div class="tab-bar">
+  <button class="tab-btn active" data-tab="intox">🍷 Intoxication</button>
+  <button class="tab-btn" data-tab="cause">🔗 Causation</button>
+  <button class="tab-btn" data-tab="kibbe">⚖️ Kibbe</button>
+</div>
+
+<!-- Content -->
+<div class="content">
+
+<!-- =================== INTOXICATION TAB =================== -->
+<div class="tab-panel active" id="tab-intox">
+
+  <div class="section open">
+    <button class="section-header"><span class="section-icon">📐</span><span class="section-title">Core Framework: Voluntary vs. Involuntary</span><span class="section-arrow">▶</span></button>
+    <div class="section-body">
+      <div class="rule-card">
+        <div class="rule-card-title">Voluntary Intoxication — Common Law</div>
+        <span class="tag tag-rule">RULE</span> Voluntary intoxication is <strong>NOT</strong> a defense to general intent crimes, but <strong>CAN</strong> negate the mens rea for specific intent crimes. Rationale: the defendant who voluntarily impairs themselves may still know right from wrong, but may lack capacity to form the particular intent the crime demands.
+      </div>
+      <div class="rule-card">
+        <div class="rule-card-title">Involuntary Intoxication — Common Law</div>
+        <span class="tag tag-rule">RULE</span> Involuntary intoxication is a <strong>complete defense</strong> to all crimes (both general and specific intent). Treated like an insanity defense — if the defendant, by reason of involuntary intoxication, lacked the capacity to distinguish right from wrong.
+      </div>
+      <div class="rule-card">
+        <div class="rule-card-title">Key Distinction: Insanity vs. Intoxication</div>
+        Insanity defense → acquittal of <strong>all charges</strong> (didn't know conduct was wrong). Intoxication defense → acquittal of <strong>specific intent crimes only</strong> (couldn't form the particular intent, even if knew right from wrong).
+      </div>
+    </div>
+  </div>
+
+  <div class="section mpc-section">
+    <button class="section-header"><span class="section-icon">📘</span><span class="section-title">MPC § 2.08 — Intoxication</span><span class="section-arrow">▶</span></button>
+    <div class="section-body">
+      <div class="mpc-card"><div class="mpc-card-title">MPC § 2.08(1) — General Rule</div><div class="mpc-card-body">Intoxication is not a defense <strong>unless it negatives an element of the offense</strong>. No specific/general intent distinction — just: did intoxication negate a required element?</div></div>
+      <div class="mpc-card"><div class="mpc-card-title">MPC § 2.08(2) — Recklessness Substitution</div><div class="mpc-card-body">If recklessness is the mens rea and the actor was unaware of a risk <em>due to self-induced intoxication</em> that they <strong>would have perceived sober</strong> → the unawareness is <strong>immaterial</strong>. Translation: you can't drink yourself into a recklessness defense.</div></div>
+      <div class="mpc-card"><div class="mpc-card-title">MPC § 2.08(4) — Involuntary / Pathological Intoxication</div><div class="mpc-card-body"><strong>Affirmative defense</strong> if intoxication is (a) not self-induced OR (b) pathological, AND by reason of it, the actor lacks substantial capacity to appreciate criminality or conform conduct to law. This mirrors the MPC insanity standard (§ 4.01).</div></div>
+      <div class="mpc-card"><div class="mpc-card-title">MPC § 2.08(5) — Key Definitions</div><div class="mpc-card-body"><div class="mb-6"><strong>"Self-induced"</strong> = substances actor knowingly introduces, knowing their intoxicating tendency — <em>unless</em> taken pursuant to medical advice or under circumstances affording a defense.</div><div><strong>"Pathological"</strong> = intoxication grossly excessive given the amount, to which the actor does not know they are susceptible.</div></div></div>
+    </div>
+  </div>
+
+  <div class="section case-section">
+    <button class="section-header"><span class="section-icon">🔬</span><span class="section-title">Miller v. Florida (2001) — Involuntary Intoxication</span><span class="section-arrow">▶</span></button>
+    <div class="section-body">
+      <div class="case-card">
+        <div><span class="case-card-name"><em>Miller v. Florida</em></span> <span class="case-card-cite">805 So. 2d 885 (Fla. Dist. Ct. App. 2001)</span></div>
+        <div class="case-card-body">
+          <div class="mb-8"><strong>Facts:</strong> Heroin addict enrolled in methadone program, then sought opiate detoxification at Neuraad clinic. Released 27 hours later, still under heavy medication. Within 3 hours, went to his old clinic (PAR), found it closed, shot the lock off the gate, shot into the building multiple times, broke in. Surrendered to police.</div>
+          <div class="mb-8"><strong>Defenses Raised:</strong> (1) Insanity — drugs from Neuraad made him unable to distinguish right/wrong. (2) Intoxication — drugs prevented him from forming specific intent for burglary and shooting into a building.</div>
+          <div class="mb-8"><strong>Problem:</strong> Trial court gave standard <em>voluntary</em> intoxication instruction but refused proper <em>involuntary</em> intoxication instruction. This told the jury: if intoxication was involuntary, the intoxication defense doesn't apply — only insanity.</div>
+          <div><strong>Holding:</strong> <span class="tag tag-case">REVERSED</span> Jury rejected insanity (Miller knew right from wrong), but unclear if jury found he lacked specific intent — the bad instruction prevented them from considering involuntary intoxication as a defense to specific intent crimes. If voluntary intoxication excuses specific intent crimes, involuntary intoxication should <em>at least</em> do the same.</div>
+        </div>
+      </div>
+      <div class="rule-card">
+        <div class="rule-card-title">Takeaway</div>
+        Involuntary intoxication must be available as a defense to specific intent crimes <em>even when</em> it doesn't rise to the level of legal insanity. A defendant who is involuntarily intoxicated should get <em>at least</em> as much protection as one who is voluntarily intoxicated.
+      </div>
+    </div>
+  </div>
+
+  <div class="section">
+    <button class="section-header"><span class="section-icon">🎯</span><span class="section-title">Policy Flashpoints — Herbert Will Test These</span><span class="section-arrow">▶</span></button>
+    <div class="section-body">
+      <div class="rule-card"><div class="rule-card-title">1. Unexpected Synergistic Effects</div>Mixing two voluntary substances that produce unexpected extreme intoxication is still <strong>voluntary</strong>. <em>Commonwealth v. Smith</em>: drinking alcohol without regard to interaction with prescription meds ≠ involuntary intoxication.</div>
+      <div class="rule-card"><div class="rule-card-title">2. Prescription Meds — Knowledge Split</div><strong>Majority:</strong> If you know a prescription drug may cause intoxication, taking it = voluntary intoxication.<br/><strong>Minority (Wisconsin / Texas):</strong> Following doctor's orders = involuntary, even if warned of side effects. Defense available for: (1) unawareness of intoxicating substance, (2) force/duress, (3) prescribed drugs taken as prescribed. NOT available if you exceed dosage or mix with alcohol.</div>
+      <div class="rule-card"><div class="rule-card-title">3. Burden of Proof</div>Involuntary intoxication = affirmative defense → burden can be placed on defendant (preponderance of the evidence). <em>Commonwealth v. Collins</em>: prosecution proves elements beyond reasonable doubt first, then defendant proves affirmative defense.</div>
+      <div class="rule-card"><div class="rule-card-title">4. States Eliminating the Defense Entirely</div>10 states reject intoxication as any defense. <em>Montana v. Egelhoff</em> (1996): SCOTUS upheld Montana's statute. Scalia plurality: doesn't violate due process — it's an evidentiary rule, not relieving the state of its burden. Ginsburg concurrence: legislature can treat drunk and sober persons equally. O'Connor dissent: statute impedes defendant's ability to negate an essential element.</div>
+    </div>
+  </div>
+
+  <div class="section case-section">
+    <button class="section-header"><span class="section-icon">🚗</span><span class="section-title">Hammond — Intoxication &amp; Strict Liability</span><span class="section-arrow">▶</span></button>
+    <div class="section-body">
+      <div class="case-card">
+        <div><span class="case-card-name"><em>State v. Hammond</em></span> <span class="case-card-cite">571 A.2d 942 (N.J. 1990)</span></div>
+        <div class="case-card-body">
+          <div class="mb-8"><strong>Facts:</strong> Friend spiked Hammond's cranberry juice with vodka as a "practical joke" (10–12 oz). Hammond drove home, arrested at 2:27 a.m. with BAC of .20/.21.</div>
+          <div class="mb-8"><strong>Issue:</strong> Can involuntary intoxication be a defense to DWI?</div>
+          <div><strong>Holding:</strong> <span class="tag tag-case">NO</span> DWI is an absolute liability offense under Motor Vehicle Act — not a criminal code offense. No culpable mental state required. It's the <em>objective state of intoxication</em> that matters, not how you got intoxicated. Allowing involuntary intoxication defense would be anomalous: the drunker you are, the less culpable.</div>
+        </div>
+      </div>
+      <div class="rule-card"><div class="rule-card-title">Strict Liability Principle</div>Where a statute imposes absolute/strict liability with no mens rea requirement, the intoxication defense (voluntary or involuntary) is inapplicable. The legislature made the objective condition the crime.</div>
+    </div>
+  </div>
+
+  <div class="section case-section">
+    <button class="section-header"><span class="section-icon">🌐</span><span class="section-title">Hernandez-Hernandez — Intoxication &amp; Actus Reus</span><span class="section-arrow">▶</span></button>
+    <div class="section-body">
+      <div class="case-card">
+        <div><span class="case-card-name"><em>United States v. Hernandez-Hernandez</em></span> <span class="case-card-cite">519 F.3d 1236 (10th Cir. 2008)</span></div>
+        <div class="case-card-body">
+          <div class="mb-8"><strong>Facts:</strong> Mexican citizen, twice deported. Drank over a fifth of liquor + marijuana at bar in Mexico, blacked out, woke up in the U.S. Charged under § 1326 for being "found in" U.S. after deportation.</div>
+          <div class="mb-8"><strong>Defense theory:</strong> Not an intoxication defense per se — he conceded voluntary intoxication can't negate the general intent of § 1326. Instead: "I can't remember how I got here — maybe I was kidnapped/carried across." Intoxication evidence offered to make his memory gap credible.</div>
+          <div><strong>Holding:</strong> <span class="tag tag-case">AFFIRMED EXCLUSION</span> Lack of memory is not evidence of involuntary crossing. The "complete vacuum in his memory" leaves equally open the possibility he walked across himself. Speculation ≠ relevant evidence under FRE 401. Had he offered <em>any</em> evidence of being physically transported against his will, that would be different.</div>
+        </div>
+      </div>
+      <div class="rule-card"><div class="rule-card-title">Key Distinction</div>Intoxication → memory loss → speculation about what happened is <strong>not</strong> relevant evidence. An inference of voluntary actus reus arises from presence in the U.S. The burden is on the defendant to produce <em>actual evidence</em> dispelling that inference, not just the absence of memory.</div>
+    </div>
+  </div>
+
+</div>
+
+<!-- =================== CAUSATION TAB =================== -->
+<div class="tab-panel" id="tab-cause">
+
+  <div class="section open">
+    <button class="section-header"><span class="section-icon">📐</span><span class="section-title">Two-Part Causation Framework</span><span class="section-arrow">▶</span></button>
+    <div class="section-body">
+      <div class="rule-card"><div class="rule-card-title">1. Cause-in-Fact (Actual Cause / But-For Cause)</div><span class="tag tag-rule">ELEMENT</span> "But for" the defendant's actions, the result would not have occurred when it did. Also called: actual cause, factual cause, sine qua non. This is the <strong>minimum</strong> required showing.</div>
+      <div class="rule-card"><div class="rule-card-title">2. Proximate Cause (Legal Cause)</div><span class="tag tag-rule">ELEMENT</span> Limits but-for causation to that which is <strong>directly related</strong> to the act. A fairness determination: should the defendant, as a matter of justice, be held liable? The central question is <strong>foreseeability</strong>.</div>
+      <div class="rule-card">
+        <div class="rule-card-title">Important Distinctions</div>
+        <div class="mb-6">• <strong>Condition</strong> ≠ Cause (the mother who gave birth to a criminal isn't liable)</div>
+        <div class="mb-6">• <strong>Concurrent Sufficient Causes</strong>: multiple actors whose blows each could have caused death → all liable</div>
+        <div class="mb-6">• <strong>Obstructed Cause</strong>: non-fatal wound followed by independent fatal blow by another → first actor not liable for death</div>
+        <div>• <strong>Accelerating a Result</strong>: if first injury would have caused death and second injury hastens it → both can be liable</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="section mpc-section">
+    <button class="section-header"><span class="section-icon">📘</span><span class="section-title">MPC § 2.03 — Causal Relationship</span><span class="section-arrow">▶</span></button>
+    <div class="section-body">
+      <div class="mpc-card"><div class="mpc-card-title">MPC § 2.03(1) — Basic Requirement</div><div class="mpc-card-body">Conduct is the cause of a result when: (a) it is an antecedent but for which the result would not have occurred, AND (b) it satisfies any additional causal requirements of the Code.</div></div>
+      <div class="mpc-card"><div class="mpc-card-title">MPC § 2.03(2) — Purposely/Knowingly — Divergence</div><div class="mpc-card-body">When purpose or knowledge is required: element not established if actual result not within actor's purpose/contemplation — <strong>unless</strong>: (a) only difference is different person/property or less serious harm, OR (b) same kind of harm and <strong>not too remote or accidental</strong> in its occurrence to have a just bearing on liability.</div></div>
+      <div class="mpc-card"><div class="mpc-card-title">MPC § 2.03(3) — Recklessly/Negligently — Divergence</div><div class="mpc-card-body">Same structure: element not established if actual result not within the risk actor was aware of (or should have been aware of) — same two exceptions apply (different person/property; same kind of harm not too remote or accidental).</div></div>
+      <div class="rule-card"><div class="rule-card-title">The MPC's Core Move</div>Rather than cataloging intervening causes, the MPC asks the jury to make a <strong>justice determination</strong>: was the result "too remote or accidental in its occurrence to have a just bearing on the actor's liability"? This is the ultimate proximate cause question.</div>
+    </div>
+  </div>
+
+  <div class="section case-section">
+    <button class="section-header"><span class="section-icon">👊</span><span class="section-title">State v. Lane (1994) — Cause-in-Fact</span><span class="section-arrow">▶</span></button>
+    <div class="section-body">
+      <div class="case-card">
+        <div><span class="case-card-name"><em>State v. Lane</em></span> <span class="case-card-cite">444 S.E.2d 233 (N.C. Ct. App. 1994)</span></div>
+        <div class="case-card-body">
+          <div class="mb-8"><strong>Facts:</strong> Defendant punched highly intoxicated Linton "around the head." Linton fell on cement. Police found Linton in the road, determined he was only intoxicated, jailed him. Next day, taken to hospital unconscious (BAC .34). Died from subdural hematoma (blunt force injury to head).</div>
+          <div class="mb-8"><strong>Defense arguments:</strong> (1) Head didn't strike pavement from the punch. (2) Other possible causes: falling before/after encounter, falling in jail cell.</div>
+          <div><strong>Holding:</strong> <span class="tag tag-case">AFFIRMED</span> Eyewitness saw defendant swing at Linton's head. Medical examiner: swollen brain consistent with blow to the head. Defense's alternative theories were <em>speculative</em> with no evidence in the record. Evidence viewed in light most favorable to the State was sufficient.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="section case-section">
+    <button class="section-header"><span class="section-icon">⚡</span><span class="section-title">Lucas v. United States (2020) — But-For Cause in Penalty Enhancements</span><span class="section-arrow">▶</span></button>
+    <div class="section-body">
+      <div class="case-card">
+        <div><span class="case-card-name"><em>Lucas v. United States</em></span> <span class="case-card-cite">240 A.3d 328 (D.C. 2020)</span></div>
+        <div class="case-card-body">
+          <div class="mb-8"><strong>Facts:</strong> Twins Christopher and Christina Lucas assaulted Jaye Davis. Convicted of aggravated assault with a bias-related penalty enhancement (sexual orientation). Volume of homophobic taunts before and during the attack.</div>
+          <div class="mb-8"><strong>Issue:</strong> What causation standard for D.C.'s Bias-Related Crime Act? "Contributing cause" or "but-for cause"?</div>
+          <div class="mb-8"><strong>Holding:</strong> <span class="tag tag-case">BUT-FOR CAUSE REQUIRED</span> Following <em>Burrage v. United States</em> (2014): "but for" is the minimum causation standard for criminal liability. Bias need not be the sole or primary cause — just a <strong>necessary</strong> cause (the "straw that broke the camel's back"). A "contributing cause" standard is too vague for beyond-a-reasonable-doubt criminal proceedings.</div>
+          <div><strong>Application:</strong> Evidence of bias was sufficient — volume/duration of homophobic taunts, temporal proximity to assault, severity of attack. Christina being a gay woman herself didn't negate the finding — people can harbor prejudice against others in their own protected class.</div>
+        </div>
+      </div>
+      <div class="rule-card"><div class="rule-card-title">Burrage Framework</div><em>Burrage v. United States</em> (2014): "results from" in criminal statutes requires but-for causation. A factor can be but-for cause even when one of multiple contributing factors — it just has to be <strong>necessary</strong> to the result. Like a home run in a 1–0 game vs. a 5–2 game.</div>
+    </div>
+  </div>
+
+  <div class="section case-section">
+    <button class="section-header"><span class="section-icon">🔥</span><span class="section-title">United States v. Pritchard (2020) — Proximate Cause &amp; Foreseeability</span><span class="section-arrow">▶</span></button>
+    <div class="section-body">
+      <div class="case-card">
+        <div><span class="case-card-name"><em>United States v. Pritchard</em></span> <span class="case-card-cite">964 F.3d 513 (6th Cir. 2020)</span></div>
+        <div class="case-card-body">
+          <div class="mb-8"><strong>Facts:</strong> Serial arsonist set fire to collect insurance money. Firefighter Charles Sparks responded, suffered fatal heart attack during the fire. Sparks had pre-existing coronary disease, diabetes, and wasn't taking his meds.</div>
+          <div class="mb-8"><strong>Defense:</strong> Sparks's untreated heart condition broke the chain of causation. Heart attack ≠ foreseeable injury from arson (unlike burns).</div>
+          <div><strong>Holding:</strong> <span class="tag tag-case">AFFIRMED</span> Under § 844(i), death need only be "a direct or proximate result" of conduct. Proximate cause = harm from events that are <strong>foreseeable and naturally result</strong> from criminal conduct. Government introduced evidence that firefighting stresses the heart enough to trigger heart attacks → foreseeable. Pre-existing conditions don't break the chain (cf. <em>Martinez</em>: patient's drug use didn't sever chain from doctor's improper treatment).</div>
+        </div>
+      </div>
+      <div class="rule-card"><div class="rule-card-title">Proximate Cause Standard (6th Cir.)</div>Liability exists when harm is from events "foreseeable and naturally resulting from defendant's criminal conduct." The chain of causation is unbroken as long as this standard is met. Victim's pre-existing vulnerabilities typically do <strong>not</strong> sever the chain (eggshell plaintiff principle in criminal law).</div>
+    </div>
+  </div>
+
+  <div class="section case-section">
+    <button class="section-header"><span class="section-icon">🏥</span><span class="section-title">State v. Pelham (2003) — Intervening Cause / Life Support</span><span class="section-arrow">▶</span></button>
+    <div class="section-body">
+      <div class="case-card">
+        <div><span class="case-card-name"><em>State v. Pelham</em></span> <span class="case-card-cite">824 A.2d 1082 (N.J. 2003)</span></div>
+        <div class="case-card-body">
+          <div class="mb-8"><strong>Facts:</strong> Pelham, BAC .19–.22, rear-ended Patrick's car at high speed. Patrick suffered catastrophic injuries, placed on ventilator. After 5 months of deterioration, family (per Patrick's wishes) removed ventilator. Patrick died within 2 hours. Pelham charged with aggravated manslaughter.</div>
+          <div class="mb-8"><strong>Defense:</strong> Removal of ventilator = independent intervening cause breaking the chain of causation.</div>
+          <div class="mb-8"><strong>Holding:</strong> <span class="tag tag-case">CONVICTION REINSTATED</span> Exercising the right to terminate life support is <strong>foreseeable</strong> and therefore <strong>cannot</strong> be an independent intervening cause as a matter of law. If defendant's actions set in motion the need for life support, the causal link is not broken by the victim's exercise of their legal right to refuse treatment.</div>
+          <div><strong>Dissent (Albin):</strong> The Code's broad causation language leaves intervening cause determinations to the jury — the majority improperly directed a verdict on an element of the offense by instructing that life support removal can <em>never</em> be an intervening cause.</div>
+        </div>
+      </div>
+      <div class="rule-card">
+        <div class="rule-card-title">Intervening Cause Framework</div>
+        <div class="mb-6"><strong>Independent (aka Coincidental) intervening cause</strong> = act of independent person/entity destroying causal connection between defendant's act and victim's injury → <strong>breaks the chain</strong>. Test: was the result <strong>foreseeable</strong>?</div>
+        <div class="mb-6"><strong>Dependent (aka Responsive) intervening cause</strong> = normal/foreseeable result of defendant's original act → does <strong>NOT</strong> break the chain. Only breaks the chain if the response was <strong>abnormal</strong>.</div>
+        <div class="mb-6"><strong>General rule:</strong> Intervening conduct of a third party relieves defendant of liability only if such response was <strong>not reasonably foreseeable</strong>.</div>
+        <div style="background:#F3F0FF;border:1.5px solid #6C5CE7;border-radius:6px;padding:10px 12px;margin-top:8px"><strong style="color:#6C5CE7">INTERCHANGEABLE TERMS:</strong> Coincidental = Independent (test: foreseeability). Responsive = Dependent (test: abnormality). Herbert may use any of these four terms — know which pair they belong to.</div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<!-- =================== KIBBE TAB =================== -->
+<div class="tab-panel" id="tab-kibbe">
+
+  <!-- Case Overview -->
+  <div class="section case-section open">
+    <button class="section-header"><span class="section-icon">📋</span><span class="section-title">Case Overview</span><span class="section-arrow">▶</span></button>
+    <div class="section-body">
+      <div class="case-card">
+        <div><span class="case-card-name"><em>Kibbe v. Henderson</em></span> <span class="case-card-cite">534 F.2d 493 (2d Cir. 1976)</span></div>
+        <div class="case-card-body">
+          <div class="mb-8"><strong>Procedural Posture:</strong> Federal habeas corpus petition after state murder conviction. Kibbe was convicted at trial in New York state court. He appealed to the NY Court of Appeals, which <strong>unanimously affirmed</strong> the conviction, finding causation was established by the evidence. He then filed a federal habeas petition in the 2d Circuit, arguing the trial judge's failure to instruct on causation violated his <strong>due process rights</strong>. The 2d Circuit sided with him — the federal court overruled the state courts.</div>
+          <div class="mb-8"><strong>Core Question:</strong> Did the trial judge's failure to instruct the jury on causation violate due process, even though the evidence of causation may have been strong?</div>
+          <div class="mb-8"><strong>Statute:</strong> NY Penal Law § 125.25(2) — Murder in the second degree: "Under circumstances evincing a depraved indifference to human life, [defendant] recklessly engages in conduct which creates a grave risk of death to another person, and <strong>thereby causes the death</strong> of another person." No intent to kill required — this is a <strong>depraved indifference / recklessness</strong> murder statute.</div>
+          <div><strong>Charge:</strong> Both Kibbe and his co-defendant Krall were charged with murder in the second degree and robbery. The murder charge hinged on depraved indifference, not intentional killing.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- The Premeditated Robbery -->
+  <div class="section case-section">
+    <button class="section-header"><span class="section-icon">🎯</span><span class="section-title">The Premeditated Robbery — Targeting Stafford</span><span class="section-arrow">▶</span></button>
+    <div class="section-body">
+      <div class="case-card">
+        <div class="case-card-name">Why Stafford Was Targeted</div>
+        <div class="case-card-body">
+          <div class="mb-8"><strong>The Setup:</strong> Kibbe and Krall met George Stafford at a bar in Rochester, NY on the evening of December 30, 1970. Stafford was <strong>extremely intoxicated</strong> — so much so that the bartender cut him off and refused to serve him further. While at the bar, Stafford flashed a $100 bill, making himself a visible target.</div>
+          <div class="mb-8"><strong>Premeditation:</strong> The defendants <strong>decided to rob Stafford before offering him a ride</strong>. This was not opportunistic — they saw a drunk man with cash, and they planned the robbery in advance. Stafford was soliciting rides to Canandaigua; the defendants volunteered.</div>
+          <div><strong>Why this matters:</strong> The premeditation goes to the "depraved indifference" element. They didn't just encounter Stafford on the road — they deliberately selected a vulnerable, intoxicated victim, planned to rob him, and then created the conditions that led to his death. Every step was calculated.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Facts — Full Sequence -->
+  <div class="section case-section">
+    <button class="section-header"><span class="section-icon">🕐</span><span class="section-title">Facts — The Full Sequence of Events</span><span class="section-arrow">▶</span></button>
+    <div class="section-body">
+      <div class="fact-block"><strong>Evening, Dec. 30, 1970 — The Bar:</strong> Kibbe and Krall met victim George Stafford at a Rochester bar. Stafford was so intoxicated the bartender cut him off. Defendants saw Stafford flash a $100 bill. Stafford began soliciting a ride to Canandaigua. Defendants, having already decided to rob him, offered a ride.</div>
+
+      <div class="fact-block"><strong>~9:30 PM — The Robbery &amp; Abandonment:</strong> In the car, Kibbe demanded Stafford's money and forced him to lower his trousers and remove his boots. Between 9:30–9:40 PM, they <strong>abandoned Stafford on the side of an unlit, rural two-lane highway</strong>. They left his boots and jacket on the shoulder of the road — but <strong>kept his eyeglasses</strong>. This detail is critical: without glasses, Stafford could not see oncoming traffic or navigate to safety. Temperature: very cold, with strong winds blowing snow across the road. An open, lighted service station was located ≤ ¼ mile away.</div>
+
+      <div class="fact-block"><strong>Stafford's Condition When Abandoned:</strong> Severely intoxicated (BAC later measured at .25%). Trousers around his ankles — restricting his ability to walk. No boots — on a freezing highway. No eyeglasses — couldn't see. No jacket — exposed to freezing wind. Shirt pulled up. He was left in a state of near-total vulnerability on a dark road in winter.</div>
+
+      <div class="fact-block"><strong>~30 Minutes Later — Blake's Truck:</strong> Michael Blake, a college student, was driving northbound at approximately 50 mph — <strong>10 mph over the speed limit</strong>. A car coming from the opposite direction <strong>flashed its headlights at Blake</strong> as a warning. Despite this alert, immediately after, Blake saw Stafford <strong>sitting in the middle of the northbound lane with his hands raised in the air</strong>. Blake testified he "went into a kind of shock" — he <strong>did not brake, did not swerve, and made no attempt to avoid</strong> Stafford. He struck Stafford directly.</div>
+
+      <div class="fact-block highlight"><strong>Result:</strong> Stafford suffered massive injuries and died. BAC at death: .25%. The medical examiner determined that the injuries from the collision were the <strong>direct cause of death</strong> — not exposure, not intoxication. The truck killed him.</div>
+
+      <div class="rule-card">
+        <div class="rule-card-title">Why Every Fact Matters</div>
+        <div class="mb-6">• <strong>Eyeglasses taken</strong> — Stafford couldn't see traffic or find the gas station. Defendants actively worsened his vulnerability beyond just robbing him.</div>
+        <div class="mb-6">• <strong>Trousers down, no boots</strong> — He couldn't walk or run effectively. Mobility was severely restricted.</div>
+        <div class="mb-6">• <strong>Gas station ¼ mile away</strong> — Cuts both ways. Prosecution: defendants knew there was a road with traffic. Defense: Stafford could have reached safety; he wasn't helpless.</div>
+        <div class="mb-6">• <strong>Headlights flashed at Blake</strong> — Another driver saw the danger and tried to warn Blake. Blake was on notice and still didn't react. This strengthens the defense argument that Blake's conduct was independently reckless.</div>
+        <div>• <strong>Blake didn't brake or swerve</strong> — Was Blake's failure to react a superseding cause? Or was it foreseeable that a driver on a dark highway might not stop in time?</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- The Constitutional Error -->
+  <div class="section open">
+    <button class="section-header"><span class="section-icon">⚠️</span><span class="section-title">The Constitutional Error — Footnote 6 Is Key</span><span class="section-arrow">▶</span></button>
+    <div class="section-body">
+      <div class="rule-card">
+        <div class="rule-card-title">What the Trial Judge Did</div>
+        The trial judge carefully defined "recklessly," "depraved," "grave," and "indifferent" in the jury instructions. But he <strong>completely omitted</strong> any instruction defining <strong>causation</strong> or explaining intervening/supervening cause. He never told the jury they needed to find that the defendants' conduct <em>caused</em> Stafford's death — or what that means when a third party (Blake) delivered the fatal blow. Defense counsel <strong>took no exception</strong> to this omission at trial, which is why Kibbe had to raise it on habeas rather than direct appeal.
+      </div>
+
+      <div class="rule-card">
+        <div class="rule-card-title">Why This Matters (Majority — Judge Lumbard)</div>
+        <div class="mb-8">Due process requires proof beyond a reasonable doubt of <strong>every fact necessary</strong> to constitute the crime (<em>In re Winship</em>, 1970). The statute explicitly requires that the defendant's conduct <strong>"thereby causes the death"</strong> of another person. Causation is an element of the offense, not a background assumption.</div>
+        <div class="mb-8">Without a causation instruction, the jury could have: (1) concluded causation wasn't a question before them at all, or (2) simply inferred causation from the bare sequence of events — defendants abandoned Stafford → Stafford died → therefore defendants caused the death. Neither is constitutionally adequate.</div>
+        <div>The majority emphasized: the jury was never given the <strong>analytical tools</strong> to evaluate whether Blake's truck striking Stafford was a foreseeable result of the abandonment, or whether it was an independent superseding event that broke the chain. They were deprived of the framework to make that determination.</div>
+      </div>
+
+      <div class="footnote-box">
+        <div class="footnote-title">★ FOOTNOTE 6 — The Heart of the Analysis</div>
+        <div class="mb-8">The court adopted the <strong>Coincidence vs. Response framework</strong> from LaFave &amp; Scott's criminal law treatise to analyze intervening causes:</div>
+
+        <div class="footnote-indent"><strong>Coincidence (= Independent):</strong> The defendant's act merely put the victim at a certain place at a certain time, making it <em>possible</em> for an independent intervening cause to act on them. Example: A shoots B and leaves him lying in the road → C's car happens to strike B. The intervening act (C's driving) is not a reaction to the defendant's conduct — it's a coincidence of timing and location. For a coincidence to not break the chain, the result must have been <strong>foreseeable</strong>. <em>Note: "coincidental" and "independent" are interchangeable terms.</em></div>
+
+        <div class="footnote-indent"><strong>Response (= Dependent):</strong> The intervening act is a <em>reaction to</em> the conditions the defendant created. Example: A stabs B → B is rushed to the hospital → negligent surgeon worsens B's condition → B dies. The surgery is a <em>response</em> to the stabbing. A response breaks the chain <strong>only if it is abnormal</strong> (and, if abnormal, also unforeseeable). Normal medical treatment, even if negligent, typically does not break the chain. <em>Note: "responsive" and "dependent" are interchangeable terms.</em></div>
+
+        <div class="footnote-indent footnote-italic">Blake's truck striking Stafford = <strong>coincidence</strong>, not a response. Blake wasn't reacting to what the defendants did — he was simply driving down the road and happened to encounter Stafford. Because this is a coincidence, the applicable test is <strong>foreseeability</strong>: could the defendants foresee that an abandoned, half-clothed, blind, intoxicated man on a dark highway would be struck by a vehicle?</div>
+
+        <div><strong>The two controlling questions for coincidence cases:</strong></div>
+        <div class="footnote-indent">1. Was the ultimate result <strong>foreseeable</strong> to the original actor?</div>
+        <div class="footnote-indent">2. Did the victim fail to do something <strong>easily within his grasp</strong> that would have extricated him from danger?</div>
+      </div>
+
+      <div class="rule-card">
+        <div class="rule-card-title">What Footnote 6 Really Does</div>
+        Footnote 6 is not just academic framework — it's the court <strong>doing the causation analysis that the jury never got to do</strong>, and showing that reasonable jurors could have gone <em>either way</em>. The point isn't that causation fails — it's that the jury was <strong>deprived of the tools to decide</strong>. The 2d Circuit is demonstrating that this was a genuinely contestable issue, making the missing instruction constitutionally significant rather than harmless error.
+      </div>
+
+      <div class="rule-card">
+        <div class="rule-card-title">What the Jury Might Have Found (With Proper Instructions)</div>
+        <div class="mb-6"><strong>Evidence supporting the defense (breaking the chain):</strong></div>
+        <div class="mb-6">• Stafford was abandoned near an open, lighted gas station less than ¼ mile away — safety was accessible.</div>
+        <div class="mb-6">• Though heavily intoxicated (.25 BAC), Stafford was not completely helpless — he was sitting upright with his hands raised when Blake found him, suggesting some degree of awareness and agency.</div>
+        <div class="mb-6">• Blake was speeding — driving 10 mph over the limit on a dark, snowy road.</div>
+        <div class="mb-6">• Blake was <strong>warned by the oncoming driver's headlights</strong> and still made no effort to brake or swerve — his own recklessness was arguably an independent, unforeseeable act.</div>
+        <div class="mb-6">• ~30 minutes elapsed between the abandonment and the collision — was this time gap enough to break the "direct" causal link?</div>
+        <div class="mb-8">• The medical examiner found the collision — not exposure or intoxication — was the direct cause of death. The truck killed Stafford, not the defendants' abandonment.</div>
+        <div class="mb-6"><strong>Evidence supporting the prosecution (chain unbroken):</strong></div>
+        <div class="mb-6">• Defendants stripped Stafford of his ability to survive: no glasses (couldn't see), no boots (couldn't walk), trousers down (couldn't move), no jacket (freezing), severely intoxicated (.25 BAC).</div>
+        <div class="mb-6">• They left him on a dark, unlit, rural two-lane highway in freezing winter conditions with snow blowing.</div>
+        <div class="mb-6">• It is entirely foreseeable that a person left in this condition on a highway at night would be struck by a vehicle.</div>
+        <div>• The defendants <strong>chose this location</strong> — a highway with traffic — to abandon a man they had rendered nearly helpless. The risk of a vehicle collision was obvious.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- The Dissent -->
+  <div class="section muted-section">
+    <button class="section-header"><span class="section-icon">⚡</span><span class="section-title">The Dissent (Judge Mansfield)</span><span class="section-arrow">▶</span></button>
+    <div class="section-body">
+      <div class="mb-8"><strong>Position:</strong> The instruction's deficiency did <strong>not</strong> rise to constitutional dimensions. This was a "helpful" instruction that was omitted, not a constitutionally "essential" one.</div>
+
+      <div class="mb-8"><strong>Argument 1 — The jury knew causation was at issue:</strong> The prosecutor argued extensively in summation that defendants' conduct caused Stafford's death even though the truck was the immediate cause. Defense counsel argued causation was lacking. Both sides briefed the issue to the jury. Mansfield argued the jury was functionally aware of the causation question from the advocacy of the parties, even without a formal instruction.</div>
+
+      <div class="mb-8"><strong>Argument 2 — The evidence was overwhelming:</strong> Leaving an intoxicated, partially clothed, eyeglass-less man on a highway in 4° weather with snow blowing made it <strong>"readily foreseeable"</strong> he'd be struck and killed. The NY Court of Appeals unanimously agreed on this point. Mansfield argued the missing instruction was harmless because no reasonable jury could have found otherwise.</div>
+
+      <div class="mb-8"><strong>Argument 3 — The statutory language was read:</strong> The trial judge read the jury the statute's language including "thereby causes the death" — Mansfield argued this was sufficient to put causation before them, even without a detailed explanatory instruction.</div>
+
+      <div><strong>Why the majority rejected this:</strong> Sufficiency of evidence is not the same as sufficiency of instructions. Even if the evidence strongly supports causation, the jury must be given the legal framework to evaluate it. The appellate court cannot substitute its own causation finding for what the jury might have decided with proper tools. Reading the bare statutory language without explanation does not satisfy due process when causation is genuinely contested.</div>
+    </div>
+  </div>
+
+  <!-- Procedural History Detail -->
+  <div class="section case-section">
+    <button class="section-header"><span class="section-icon">🏛️</span><span class="section-title">Full Procedural History</span><span class="section-arrow">▶</span></button>
+    <div class="section-body">
+      <div class="case-card">
+        <div class="case-card-name">The Path Through the Courts</div>
+        <div class="case-card-body">
+          <div class="mb-8"><strong>1. Trial Court (NY):</strong> Kibbe and Krall convicted of murder in the second degree and robbery. Trial judge instructed on recklessness and depraved indifference but <strong>gave no causation instruction</strong>. Defense counsel did not object or take exception — a critical procedural detail that limited Kibbe's options on direct appeal.</div>
+          <div class="mb-8"><strong>2. NY Court of Appeals:</strong> <strong>Unanimously affirmed</strong> the conviction. Found that the evidence of causation was so strong that the missing instruction did not affect the outcome. This court viewed it through a sufficiency-of-evidence lens: the result was clearly foreseeable, so the omission was harmless.</div>
+          <div class="mb-8"><strong>3. Federal District Court (Habeas):</strong> Kibbe filed a federal habeas corpus petition, arguing the missing instruction violated his Fourteenth Amendment due process rights. This shifted the question from state procedural law to constitutional law.</div>
+          <div><strong>4. 2d Circuit (This Case):</strong> <strong>Granted habeas relief.</strong> Held that the omission of a causation instruction violated due process under <em>In re Winship</em>. The majority (Judge Lumbard) held that causation was a genuinely contested element and the jury needed proper instructions to evaluate it. Judge Mansfield dissented, arguing the error didn't rise to constitutional dimensions.</div>
+        </div>
+      </div>
+      <div class="rule-card">
+        <div class="rule-card-title">Why the Procedural Layers Matter</div>
+        This case illustrates the tension between state and federal courts on habeas review. The state courts (including the unanimous NY Court of Appeals) thought the evidence was overwhelming enough to make the missing instruction harmless. The federal court said that's not the standard — due process requires that the jury be <em>instructed</em> on every element, regardless of how strong the evidence appears to appellate judges reviewing the record after the fact.
+      </div>
+    </div>
+  </div>
+
+  <!-- Exam-Ready Synthesis -->
+  <div class="section mpc-section">
+    <button class="section-header"><span class="section-icon">✍️</span><span class="section-title">Exam-Ready Synthesis</span><span class="section-arrow">▶</span></button>
+    <div class="section-body">
+      <div class="mpc-card">
+        <div class="mpc-card-title">Kibbe — Doctrinal Takeaways</div>
+        <div class="mpc-card-body">
+          <div class="mb-6">1. <strong>Causation must be charged to the jury</strong> when it's a contested element — even if evidence of causation seems strong. Sufficiency of evidence ≠ sufficiency of instructions.</div>
+          <div class="mb-6">2. <strong>Coincidence vs. Response</strong> is the framework for analyzing intervening human actors. Blake's truck = coincidence (not a reaction to defendants' conduct) → the test is foreseeability.</div>
+          <div class="mb-6">3. <strong>Foreseeability is the ultimate proximate cause question</strong>: could the defendant foresee the chain of events leading to death? For coincidences, the bar is higher than for responses.</div>
+          <div class="mb-6">4. <strong>The appellate court cannot substitute its own causation finding</strong> for what the jury might have decided with proper analytical tools. Even a unanimous state appellate court finding causation was "obvious" doesn't cure the constitutional defect.</div>
+          <div class="mb-6">5. <strong>Victim's vulnerability / contributory conduct</strong> matters: was there something "easily within his grasp" to escape danger? Stafford had a gas station ¼ mile away, but he was blind without glasses, immobilized by his trousers, and severely intoxicated. (Cf. <em>Preslar</em>: victim's deliberate choice to forego safety exonerated defendant.)</div>
+          <div class="mb-6">6. <strong>Actively worsening vulnerability matters</strong>: the defendants didn't just leave Stafford — they took his eyeglasses, forced his trousers down, and removed his boots. Each act increased the risk. This supports "depraved indifference."</div>
+          <div class="mb-6">7. <strong>Time gap between act and harm</strong>: ~30 minutes elapsed. Does this make the collision less foreseeable (defendants expected Stafford might find shelter) or more foreseeable (a half hour in freezing conditions on a highway means traffic will eventually come)?</div>
+          <div>8. <strong>Third-party recklessness as potential superseding cause</strong>: Blake was speeding, was warned by flashing headlights, and still didn't brake. A jury <em>could</em> find his independent recklessness superseded the defendants' conduct — but only if properly instructed on the framework.</div>
+        </div>
+      </div>
+
+      <div class="mpc-card">
+        <div class="mpc-card-title">Kibbe — How to Use on an Exam</div>
+        <div class="mpc-card-body">
+          <div class="mb-6"><strong>If your fact pattern has an intervening third party:</strong> Classify as coincidence or response. If coincidence → apply foreseeability. If response → was it abnormal?</div>
+          <div class="mb-6"><strong>If your fact pattern involves abandonment/creation of peril:</strong> Kibbe is your lead case. Analyze what the defendant did to worsen the victim's vulnerability, whether the ultimate harm was foreseeable, and whether the victim had a realistic escape route.</div>
+          <div><strong>If your fact pattern asks about jury instructions:</strong> Kibbe stands for the principle that contested elements require proper instructions — you cannot rely on the strength of evidence to cure an instructional defect. Due process means the jury decides, with the right tools.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+</div><!-- end .content -->
+
+<script>
+// Tab switching
+document.querySelectorAll('.tab-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById('tab-' + btn.dataset.tab).classList.add('active');
+  });
+});
+
+// Section toggle
+document.querySelectorAll('.section-header').forEach(header => {
+  header.addEventListener('click', () => {
+    header.parentElement.classList.toggle('open');
+  });
+});
+</script>
+</body>
+</html>

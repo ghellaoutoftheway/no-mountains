@@ -1,0 +1,417 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes"/>
+<meta name="apple-mobile-web-app-capable" content="yes"/>
+<title>Prof. Herbert — Language & Exam Guide</title>
+<style>
+  :root {
+    --text: #1E1E2E;
+    --text-muted: #555566;
+    --bg: #FAFAF8;
+    --card: #FFFFFF;
+    --divider: #E0DDD6;
+    --purple: #6C5CE7;
+    --purple-bg: #F3F0FF;
+    --purple-border: #5A4BD1;
+    --orange: #E17055;
+    --orange-bg: #FFF5F0;
+    --orange-border: #D35400;
+    --green: #00B894;
+    --green-bg: #E8FAF7;
+    --green-border: #00A381;
+    --blue: #0984E3;
+    --blue-bg: #EBF5FF;
+    --blue-border: #0770C2;
+  }
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    -webkit-text-size-adjust: 100%;
+    line-height: 1.65;
+  }
+  .header {
+    background: linear-gradient(135deg, #6C5CE7 0%, #a29bfe 100%);
+    padding: 28px 20px 18px;
+    color: #fff;
+  }
+  .header-sub { font-size: 11px; text-transform: uppercase; letter-spacing: 1.5px; opacity: 0.7; margin-bottom: 4px; }
+  .header-title { font-family: Georgia, serif; font-size: 22px; font-weight: 700; line-height: 1.25; }
+  .header-date { font-size: 12px; opacity: 0.55; margin-top: 6px; }
+  .content { padding: 16px 14px 40px; }
+
+  .section {
+    margin-bottom: 14px;
+    border-radius: 8px;
+    background: var(--card);
+    overflow: hidden;
+    border-left: 4px solid var(--purple-border);
+    transition: box-shadow 0.2s;
+  }
+  .section.open { box-shadow: 0 2px 12px rgba(0,0,0,0.06); }
+  .section.orange { border-left-color: var(--orange-border); }
+  .section.green { border-left-color: var(--green-border); }
+  .section.blue { border-left-color: var(--blue-border); }
+
+  .section-header {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 14px 16px;
+    background: none;
+    border: none;
+    cursor: pointer;
+    font-family: Georgia, serif;
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--text);
+    text-align: left;
+  }
+  .section-icon { font-size: 18px; }
+  .section-title { flex: 1; }
+  .section-arrow {
+    font-size: 12px;
+    font-family: monospace;
+    color: var(--purple-border);
+    transition: transform 0.2s;
+    display: inline-block;
+  }
+  .orange .section-arrow { color: var(--orange-border); }
+  .green .section-arrow { color: var(--green-border); }
+  .blue .section-arrow { color: var(--blue-border); }
+  .section.open .section-arrow { transform: rotate(90deg); }
+
+  .section-body {
+    display: none;
+    padding: 0 16px 16px;
+    font-size: 14px;
+  }
+  .section.open .section-body { display: block; }
+
+  .quote-card {
+    background: var(--purple-bg);
+    border: 1.5px solid var(--purple-border);
+    border-radius: 6px;
+    padding: 12px 14px;
+    margin-bottom: 10px;
+  }
+  .quote-card.orange { background: var(--orange-bg); border-color: var(--orange-border); }
+  .quote-card.green { background: var(--green-bg); border-color: var(--green-border); }
+  .quote-card.blue { background: var(--blue-bg); border-color: var(--blue-border); }
+
+  .quote-label {
+    font-weight: 700;
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 0.6px;
+    margin-bottom: 4px;
+    color: var(--purple-border);
+  }
+  .orange .quote-label, .quote-card.orange .quote-label { color: var(--orange-border); }
+  .green .quote-label, .quote-card.green .quote-label { color: var(--green-border); }
+  .blue .quote-label, .quote-card.blue .quote-label { color: var(--blue-border); }
+
+  .herbert-quote {
+    font-style: italic;
+    color: var(--text);
+    margin: 6px 0;
+    padding-left: 10px;
+    border-left: 3px solid var(--purple);
+  }
+  .orange .herbert-quote, .quote-card.orange .herbert-quote { border-left-color: var(--orange); }
+  .green .herbert-quote, .quote-card.green .herbert-quote { border-left-color: var(--green); }
+  .blue .herbert-quote, .quote-card.blue .herbert-quote { border-left-color: var(--blue); }
+
+  .translation {
+    font-size: 13px;
+    color: var(--text-muted);
+    margin-top: 4px;
+  }
+
+  .vocab-row {
+    display: flex;
+    gap: 8px;
+    padding: 8px 0;
+    border-bottom: 1px dashed var(--divider);
+    align-items: baseline;
+  }
+  .vocab-row:last-child { border-bottom: none; }
+  .vocab-term {
+    font-weight: 700;
+    min-width: 40%;
+    font-size: 13.5px;
+    color: var(--purple-border);
+  }
+  .vocab-meaning { font-size: 13.5px; color: var(--text); }
+
+  .exam-tip {
+    background: #FFF8DC;
+    border: 2px solid #E6B800;
+    border-radius: 8px;
+    padding: 12px 14px;
+    margin-bottom: 10px;
+    font-size: 14px;
+  }
+  .exam-tip-title { font-weight: 800; font-size: 14px; color: #E6B800; margin-bottom: 6px; }
+
+  .mb-6 { margin-bottom: 6px; }
+  .mb-8 { margin-bottom: 8px; }
+</style>
+
+    <style>
+    .hub-nav {
+        position: fixed;
+        top: 0; left: 0; right: 0;
+        z-index: 9999;
+        background: rgba(10,10,46,0.96);
+        backdrop-filter: blur(10px);
+        border-bottom: 1px solid rgba(255,255,255,0.08);
+        padding: 0.55rem 1.2rem;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1rem;
+        font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    }
+    .hub-nav a.hub-home {
+        color: #c4b5fd;
+        text-decoration: none;
+        font-weight: 700;
+        font-size: 0.85rem;
+        letter-spacing: 0.02em;
+        white-space: nowrap;
+    }
+    .hub-nav a.hub-home:hover { color: #fff; }
+    .hub-nav-links {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.4rem 0.8rem;
+        justify-content: flex-end;
+    }
+    .hub-nav-links a {
+        color: #a0a0c0;
+        text-decoration: none;
+        font-size: 0.75rem;
+        white-space: nowrap;
+        padding: 0.2rem 0.5rem;
+        border-radius: 6px;
+        transition: background 0.15s, color 0.15s;
+    }
+    .hub-nav-links a:hover { background: rgba(255,255,255,0.08); color: #fff; }
+    .hub-nav-links a.active { color: #fbbf24; font-weight: 600; }
+    body { padding-top: 42px !important; }
+    @media(max-width:600px){
+        .hub-nav-links { display: none; }
+    }
+    </style>
+
+</head>
+<body>
+<div class="hub-nav">
+        <a class="hub-home" href="index.html">i'yanna's no mountains ✦</a>
+        <div class="hub-nav-links">
+            <a href="index.html">🏠 Hub</a>
+            <a href="crim_law_quiz.html">Crim Quiz</a>
+            <a href="causation_quiz.html">Causation</a>
+            <a href="Rule-Flashcards.html">Crim Cards</a>
+            <a href="Exam-Writer-Simulator.html">Exam Writer</a>
+            <a href="herbert_language_guide.html" class="active">Herbert Guide</a>
+            <a href="crim_intoxication_causation_notes.html">Intox Notes</a>
+            <a href="contracts_study_tool.html">Contracts</a>
+            <a href="Contracts-Rule-Order.html">Rule Order</a>
+            <a href="contracts_reverse_quiz.html">Reverse Quiz</a>
+            <a href="property_quiz.html">Property Quiz</a>
+            <a href="property_mc.html">PROPERTY MC</a>
+            <a href="conlaw_quiz.html">Con Law Quiz</a>
+            <a href="conlaw_flashcards.html">Con Law Cards</a>
+            <a href="conlaw_rules.html">Con Law Rules</a>
+            <a href="exam_prep_checklists.html">Checklists</a>
+            <a href="exam_study_plan.html">Study Plan</a>
+            <a href="Mastery-Analytics.html">Mastery</a>
+        </div>
+    </div>
+<div style="max-width:960px;margin:0 auto;padding:10px 20px 0;"><a href="index.html" style="color:#fbbf24;text-decoration:none;font-size:0.9em;font-family:Segoe UI,sans-serif;">← Back to Study Hub</a></div>
+
+<div class="header">
+  <div class="header-sub">Criminal Law — Exam Prep</div>
+  <div class="header-title">Prof. Herbert's Language &amp; Framing Guide</div>
+  <div class="header-date">Causation Unit — Spring 2026</div>
+</div>
+
+<div class="content">
+
+  <!-- ===== VOCABULARY ===== -->
+  <div class="section open">
+    <button class="section-header"><span class="section-icon">📖</span><span class="section-title">Her Vocabulary — What She Says vs. What She Means</span><span class="section-arrow">▶</span></button>
+    <div class="section-body">
+      <div class="vocab-row"><span class="vocab-term">"Prohibited social harm"</span><span class="vocab-meaning">The criminal result / the harm the statute targets</span></div>
+      <div class="vocab-row"><span class="vocab-term">"Held firmly culpable" / "held firmly accountable"</span><span class="vocab-meaning">Criminal liability attaches to this person</span></div>
+      <div class="vocab-row"><span class="vocab-term">"Trigger a change of events that ended with…"</span><span class="vocab-meaning">Set in motion the causal chain leading to the harm</span></div>
+      <div class="vocab-row"><span class="vocab-term">"Narrowing down"</span><span class="vocab-meaning">The but-for test filtering the universe of possible defendants</span></div>
+      <div class="vocab-row"><span class="vocab-term">"That particular configuration"</span><span class="vocab-meaning">The specific fact pattern that triggers the substantial factor test</span></div>
+      <div class="vocab-row"><span class="vocab-term">"Something happens along the way"</span><span class="vocab-meaning">An intervening factor/cause</span></div>
+      <div class="vocab-row"><span class="vocab-term">"More than just intervening — it may supersede"</span><span class="vocab-meaning">A superseding cause that breaks the causal chain</span></div>
+      <div class="vocab-row"><span class="vocab-term">"Cut off / separate the causation analysis of the original"</span><span class="vocab-meaning">The original defendant is no longer proximate cause</span></div>
+      <div class="vocab-row"><span class="vocab-term">"On the hook for criminal culpability"</span><span class="vocab-meaning">Liable / will be charged</span></div>
+      <div class="vocab-row"><span class="vocab-term">"Sufficiently, legally, substantively close"</span><span class="vocab-meaning">Proximate cause is established</span></div>
+      <div class="vocab-row"><span class="vocab-term">"Close with respect to timing and chronology"</span><span class="vocab-meaning">Temporal proximity as part of proximate cause</span></div>
+      <div class="vocab-row"><span class="vocab-term">"The actor" / "the defendant" / "the accused" / "the suspect" / "the original wrongdoer"</span><span class="vocab-meaning">All the same person — the defendant. She rotates freely.</span></div>
+      <div class="vocab-row"><span class="vocab-term">"Coincidental" / "Independent"</span><span class="vocab-meaning">INTERCHANGEABLE — intervening cause unconnected to defendant's act. Test: foreseeability</span></div>
+      <div class="vocab-row"><span class="vocab-term">"Responsive" / "Dependent"</span><span class="vocab-meaning">INTERCHANGEABLE — intervening cause is a reaction to defendant's act. Test: was it abnormal?</span></div>
+      <div class="vocab-row"><span class="vocab-term">"Lightning strike from the heavens"</span><span class="vocab-meaning">Act of God / nature as an intervening cause</span></div>
+      <div class="vocab-row"><span class="vocab-term">"A direct shot — actor's actus reus to the victim's harm"</span><span class="vocab-meaning">Clean causal chain, no intervening factors, proximate cause is obvious</span></div>
+    </div>
+  </div>
+
+  <!-- ===== CAUSATION ROADMAP ===== -->
+  <div class="section orange open">
+    <button class="section-header"><span class="section-icon">🗺️</span><span class="section-title">Her Causation Roadmap (In Her Words)</span><span class="section-arrow">▶</span></button>
+    <div class="section-body">
+
+      <div class="quote-card orange">
+        <div class="quote-label">Step 1 — Actual Cause (But-For Test)</div>
+        <div class="herbert-quote">"Did the individual trigger a change of events that ended with the prohibited social harm?"</div>
+        <div class="herbert-quote">"Of all the folks who could possibly be held criminally culpable, who might be implicated, who might have a little something to do with it, who should we start to focus on?"</div>
+        <div class="translation">→ The but-for test is a funnel. It narrows the universe of people to those whose actions were a necessary condition of the harm.</div>
+      </div>
+
+      <div class="quote-card orange">
+        <div class="quote-label">Step 1B — Substantial Factor Test (Backup)</div>
+        <div class="herbert-quote">"These facts disallow for the but-for test's success."</div>
+        <div class="herbert-quote">"Used only under certain specific circumstances — where you have separate potential defendants, separate actors acting independently, not in collusion, not cooperating. Acting independently, separate entities, individuals, acting independently. Independently. And their conduct occurs simultaneously."</div>
+        <div class="herbert-quote">"Is this individual a substantial factor in the prohibited social harm? If yes, then we have actual cause."</div>
+        <div class="translation">→ Only when but-for fails because independent simultaneous actors each would have caused the harm alone. Not for co-defendants. Not for mere multiple actors. The specific "configuration" only.</div>
+      </div>
+
+      <div class="quote-card orange">
+        <div class="quote-label">Step 2 — Proximate Cause (Legal Cause)</div>
+        <div class="herbert-quote">"Proximate causation is basically deciding from the actual cause pool. We've already narrowed the population to actual causes. From the total of actual cause actors, who in this pool is most appropriate to be held firmly accountable?"</div>
+        <div class="herbert-quote">"We've got someone who is sufficiently, legally, substantively close to the prohibited resultant harm such that they should become responsible for it. Close with respect to timing and chronology."</div>
+        <div class="translation">→ Second filter. From the but-for pool, who is close enough — in time, in substance, in legal fairness — to bear responsibility?</div>
+      </div>
+
+      <div class="quote-card orange">
+        <div class="quote-label">When Proximate Cause Is Simple</div>
+        <div class="herbert-quote">"Nothing needs to be decided. There's nothing complicated about it. It's a direct shot — actor's actus reus to the victim's harm."</div>
+        <div class="translation">→ If the chain is clean and unbroken, proximate cause isn't really contested.</div>
+      </div>
+
+      <div class="quote-card orange">
+        <div class="quote-label">When It Gets Complicated — Intervening Factors</div>
+        <div class="herbert-quote">"Something happens along the way. After the actus reus, and before the prohibited social harm. And that something that happens between the actus reus and the prohibited social harm — we call those intervening factors."</div>
+        <div class="translation">→ Intervening factors sit temporally between defendant's act and the result. Three types: third-party action, victim's own conduct, natural phenomena.</div>
+      </div>
+
+      <div class="quote-card orange">
+        <div class="quote-label">Interchangeable Terms — Know These Pairs</div>
+        <div style="margin-bottom:8px"><strong>Coincidental = Independent</strong> — The intervening cause has no connection to the defendant's conduct. It just happened to occur at the same time/place. These terms are interchangeable. Test: <strong>foreseeability</strong>.</div>
+        <div style="margin-bottom:8px"><strong>Responsive = Dependent</strong> — The intervening cause is a reaction to or consequence of the defendant's original act. These terms are interchangeable. Test: was the response <strong>abnormal</strong>?</div>
+        <div class="translation">→ If Herbert uses any of these four terms on the exam, map it to the right pair and apply the right test. Coincidental/Independent → foreseeability. Responsive/Dependent → abnormality.</div>
+      </div>
+
+      <div class="quote-card orange">
+        <div class="quote-label">Intervening vs. Superseding</div>
+        <div class="herbert-quote">"Depending on what the other thing is and how it intervened, the intervention may be more than just intervening. It may supersede."</div>
+        <div class="herbert-quote">"That superseding intervening cause in criminal law — we start to cut off, to separate, if you will, that causation analysis of the original."</div>
+        <div class="herbert-quote">"The defendant might not be culpable — even though an actual cause, it may not make legal sense to hold the defendant firmly culpable because something else happened along the way. Maybe the other thing is the cause."</div>
+        <div class="translation">→ Intervening = happened along the way, defendant might still be proximate cause. Superseding = so significant it severs the chain entirely and "cuts off" the original defendant.</div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ===== TEACHING PATTERNS ===== -->
+  <div class="section green open">
+    <button class="section-header"><span class="section-icon">🧠</span><span class="section-title">Her Teaching Patterns &amp; Exam Signals</span><span class="section-arrow">▶</span></button>
+    <div class="section-body">
+
+      <div class="quote-card green">
+        <div class="quote-label">She Builds Through Repetition</div>
+        <div class="mb-6">She doesn't give clean one-line definitions. She circles a concept multiple times, adding layers. Example: "separate potential defendants, separate actors acting independently, not in collusion, not cooperating. Acting independently, separate entities, individuals, acting independently. <strong>Independently.</strong>"</div>
+        <div class="translation">→ On the exam, echo her key words back. If you're discussing the substantial factor test, say "independent" and "simultaneous" multiple times in your analysis. She'll recognize her own framing.</div>
+      </div>
+
+      <div class="quote-card green">
+        <div class="quote-label">She Signals Exam Expectations Explicitly</div>
+        <div class="herbert-quote">"When you see these facts, I want to see your analysis."</div>
+        <div class="herbert-quote">"If you have this language, I hope you do. I'll use it."</div>
+        <div class="herbert-quote">"For those who've already read, and I know you should have…"</div>
+        <div class="translation">→ She expects the reading done, the terminology memorized, and the analytical steps followed in order.</div>
+      </div>
+
+      <div class="quote-card green">
+        <div class="quote-label">She Uses Rhetorical Questions to Set Up Doctrine</div>
+        <div class="herbert-quote">"Should we pay attention to these things that happen along the way?"</div>
+        <div class="herbert-quote">"Why doesn't the but-for test work here? Well…"</div>
+        <div class="translation">→ Her exam questions will likely be phrased as "should the defendant be held culpable for…" or "does the but-for test succeed here?" Mirror this framing in your answers.</div>
+      </div>
+
+      <div class="quote-card green">
+        <div class="quote-label">She Labels Big-Picture vs. Case-Specific</div>
+        <div class="herbert-quote">"I'm giving you an understanding of some of the overarching view of what this topic looks like."</div>
+        <div class="translation">→ She distinguishes framework from application. On the exam, state the framework first (in her language), then apply it to the facts.</div>
+      </div>
+
+      <div class="quote-card green">
+        <div class="quote-label">She Acknowledges Ambiguity</div>
+        <div class="herbert-quote">"Causation analysis, frankly, is an analysis that is, as the book tells us, a little vague… depends on the jurisdiction, the advocacy of the parties."</div>
+        <div class="translation">→ She wants you to acknowledge that proximate cause is a judgment call. Don't write as if there's one clean answer. Argue both sides, then commit.</div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ===== EXAM STRATEGY ===== -->
+  <div class="section blue open">
+    <button class="section-header"><span class="section-icon">🎯</span><span class="section-title">Exam Strategy — Based on Her Language</span><span class="section-arrow">▶</span></button>
+    <div class="section-body">
+
+      <div class="exam-tip">
+        <div class="exam-tip-title">★ The Substantial Factor Trap</div>
+        She'll give a fact pattern with multiple actors and want you to: (1) try but-for first, (2) show why it fails, (3) only then pivot to substantial factor. Use her words: "these facts disallow for the but-for test's success" and "that particular configuration of separate entities acting independently and simultaneously."
+      </div>
+
+      <div class="exam-tip">
+        <div class="exam-tip-title">★ Actus Reus — Must Address BOTH</div>
+        Prof. Herbert said: under the actus reus portion of the exam, you <strong>must mention both the omission AND the voluntary act</strong>. Don't just analyze one — she expects to see both addressed in your actus reus analysis every time.
+      </div>
+
+      <div class="exam-tip">
+        <div class="exam-tip-title">★ Causation Analysis Order</div>
+        Always follow her sequence: actual cause (but-for or substantial factor) → proximate cause (legal cause). She stacks terms — use "proximate cause, i.e., legal cause" to show you know they're the same. Frame proximate cause as "sufficiently, legally, substantively close to the prohibited social harm."
+      </div>
+
+      <div class="exam-tip">
+        <div class="exam-tip-title">★ Intervening Factor Fact Patterns</div>
+        She'll put something "along the way" between the defendant's actus reus and the social harm. Your job: (1) identify it as an intervening factor, (2) classify it (third party, victim conduct, or natural phenomenon), (3) determine if it merely intervenes or supersedes — does it "cut off the causation analysis of the original"?
+      </div>
+
+      <div class="exam-tip">
+        <div class="exam-tip-title">★ Tort vs. Crim Comparison</div>
+        She said they're "not too dissimilar, but they are distinctive." Expect a question testing where they diverge. Bring your tort understanding but flag the differences.
+      </div>
+
+      <div class="exam-tip">
+        <div class="exam-tip-title">★ Use Her Phrase: "Prohibited Social Harm"</div>
+        Every time you'd normally write "the crime" or "the result" or "the harm," write "the prohibited social harm" instead. This is her core term and it shows you were paying attention.
+      </div>
+
+    </div>
+  </div>
+
+</div>
+
+<script>
+document.querySelectorAll('.section-header').forEach(header => {
+  header.addEventListener('click', () => {
+    header.parentElement.classList.toggle('open');
+  });
+});
+</script>
+</body>
+</html>

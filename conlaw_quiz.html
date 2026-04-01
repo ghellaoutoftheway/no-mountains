@@ -1,0 +1,1505 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Con Law Quiz — Howard University School of Law</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: #1a0a2e;
+            color: #f0f0f0;
+            line-height: 1.6;
+            padding: 1rem;
+        }
+        .container { max-width: 800px; margin: 0 auto; }
+
+        header { text-align: center; margin-bottom: 1.5rem; }
+        h1 { font-size: 1.6rem; color: #8e24aa; margin-bottom: 0.3rem; }
+        .subtitle { font-size: 0.9rem; color: #ce93d8; margin-bottom: 1rem; }
+
+        /* Tab navigation */
+        .tab-nav {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.4rem;
+            margin-bottom: 1.5rem;
+            justify-content: center;
+        }
+        .tab-btn {
+            padding: 0.5rem 0.8rem;
+            border: 2px solid rgba(142,36,170,0.3);
+            border-radius: 20px;
+            background: rgba(255,255,255,0.05);
+            color: #ce93d8;
+            cursor: pointer;
+            font-size: 0.8rem;
+            font-weight: 600;
+            transition: all 0.2s;
+        }
+        .tab-btn:hover { border-color: #8e24aa; color: #fff; }
+        .tab-btn.active {
+            background: #8e24aa;
+            color: #fff;
+            border-color: #8e24aa;
+        }
+        .tab-btn .badge {
+            display: inline-block;
+            background: rgba(0,0,0,0.3);
+            padding: 0 6px;
+            border-radius: 10px;
+            font-size: 0.7rem;
+            margin-left: 4px;
+        }
+
+        /* Score bar */
+        .score-bar {
+            background: rgba(255,255,255,0.05);
+            border-radius: 8px;
+            padding: 1rem 1.5rem;
+            margin-bottom: 1.5rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-left: 4px solid #8e24aa;
+        }
+        .score-bar .score-text { font-size: 1.1rem; font-weight: 700; }
+        .score-bar .streak { color: #fbbf24; font-size: 0.9rem; }
+        .score-bar .reset-btn {
+            padding: 0.4rem 0.8rem;
+            border: 1px solid rgba(142,36,170,0.5);
+            border-radius: 6px;
+            background: transparent;
+            color: #8e24aa;
+            cursor: pointer;
+            font-size: 0.8rem;
+        }
+        .score-bar .reset-btn:hover { background: rgba(142,36,170,0.2); }
+
+        /* Quiz section */
+        .quiz-section { display: none; }
+        .quiz-section.active { display: block; }
+
+        .section-header {
+            background: rgba(142,36,170,0.1);
+            border-radius: 8px;
+            padding: 1rem 1.5rem;
+            margin-bottom: 1rem;
+            border-left: 4px solid #8e24aa;
+        }
+        .section-header h2 { font-size: 1.1rem; color: #8e24aa; margin-bottom: 0.3rem; }
+        .section-header p { font-size: 0.85rem; color: #ce93d8; }
+        .section-header .progress-mini {
+            margin-top: 0.5rem;
+            height: 4px;
+            background: rgba(255,255,255,0.1);
+            border-radius: 2px;
+        }
+        .section-header .progress-mini-fill {
+            height: 100%;
+            background: #8e24aa;
+            border-radius: 2px;
+            transition: width 0.3s;
+        }
+
+        /* Question card */
+        .question-card {
+            background: rgba(255,255,255,0.05);
+            border-radius: 10px;
+            padding: 1.5rem;
+            margin-bottom: 1rem;
+            border: 1px solid rgba(255,255,255,0.08);
+        }
+        .question-card.answered-correct {
+            border-color: rgba(52,211,153,0.4);
+            background: rgba(52,211,153,0.05);
+        }
+        .question-card.answered-wrong {
+            border-color: rgba(206,147,216,0.4);
+            background: rgba(206,147,216,0.05);
+        }
+        .q-number {
+            font-size: 0.75rem;
+            color: #8e24aa;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            margin-bottom: 0.5rem;
+        }
+        .q-tag {
+            display: inline-block;
+            background: rgba(142,36,170,0.2);
+            color: #8e24aa;
+            padding: 2px 8px;
+            border-radius: 4px;
+            font-size: 0.7rem;
+            margin-left: 0.5rem;
+        }
+        .q-text {
+            font-size: 1rem;
+            margin-bottom: 1rem;
+            line-height: 1.5;
+        }
+        .q-hypo {
+            background: rgba(206,147,216,0.1);
+            border-left: 3px solid #ce93d8;
+            padding: 0.8rem 1rem;
+            margin-bottom: 1rem;
+            border-radius: 0 6px 6px 0;
+            font-size: 0.9rem;
+            color: #e0d5ff;
+            font-style: italic;
+        }
+
+        /* Answer options */
+        .options { display: flex; flex-direction: column; gap: 0.5rem; }
+        .option-btn {
+            padding: 0.8rem 1rem;
+            border: 2px solid rgba(255,255,255,0.12);
+            border-radius: 8px;
+            background: rgba(255,255,255,0.03);
+            color: #e0e0e0;
+            cursor: pointer;
+            text-align: left;
+            font-size: 0.9rem;
+            transition: all 0.15s;
+        }
+        .option-btn:hover:not(.selected):not(.disabled) {
+            border-color: rgba(206,147,216,0.5);
+            background: rgba(206,147,216,0.1);
+        }
+        .option-btn.selected.correct {
+            border-color: #34d399;
+            background: rgba(52,211,153,0.15);
+            color: #34d399;
+        }
+        .option-btn.selected.wrong {
+            border-color: #ce93d8;
+            background: rgba(206,147,216,0.15);
+            color: #ce93d8;
+            text-decoration: line-through;
+        }
+        .option-btn.show-correct {
+            border-color: #34d399;
+            background: rgba(52,211,153,0.1);
+        }
+        .option-btn.disabled { cursor: default; opacity: 0.7; }
+
+        /* Explanation */
+        .explanation {
+            display: none;
+            margin-top: 1rem;
+            padding: 1rem;
+            background: rgba(255,255,255,0.05);
+            border-radius: 8px;
+            border-left: 3px solid #ce93d8;
+            font-size: 0.88rem;
+            line-height: 1.6;
+        }
+        .explanation.visible { display: block; }
+        .explanation strong { color: #8e24aa; }
+        .explanation .exam-tip {
+            margin-top: 0.5rem;
+            padding: 0.5rem 0.8rem;
+            background: rgba(206,147,216,0.1);
+            border-radius: 6px;
+            font-size: 0.82rem;
+            color: #ce93d8;
+        }
+        .explanation .exam-tip::before { content: "⚡ Exam Tip: "; font-weight: 700; }
+
+        /* Just Do 1 button */
+        .just-do-1 {
+            display: block;
+            margin: 1.5rem auto;
+            padding: 0.8rem 2rem;
+            background: linear-gradient(135deg, #8e24aa, #ce93d8);
+            border: none;
+            border-radius: 25px;
+            color: #fff;
+            font-size: 1rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: transform 0.15s;
+        }
+        .just-do-1:hover { transform: scale(1.05); }
+
+        /* Pomodoro timer */
+        .timer-bar {
+            background: rgba(255,255,255,0.05);
+            border-radius: 8px;
+            padding: 0.8rem 1.2rem;
+            margin-bottom: 1.5rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .timer-display { font-size: 1.3rem; font-weight: 700; font-family: monospace; color: #8e24aa; }
+        .timer-controls { display: flex; gap: 0.5rem; }
+        .timer-btn {
+            padding: 0.3rem 0.7rem;
+            border: 1px solid rgba(142,36,170,0.4);
+            border-radius: 6px;
+            background: transparent;
+            color: #8e24aa;
+            cursor: pointer;
+            font-size: 0.8rem;
+        }
+        .timer-btn:hover { background: rgba(142,36,170,0.15); }
+
+        @media (max-width: 600px) {
+            .tab-btn { font-size: 0.7rem; padding: 0.4rem 0.6rem; }
+            .question-card { padding: 1rem; }
+        }
+    </style>
+
+    <style>
+    .hub-nav {
+        position: fixed;
+        top: 0; left: 0; right: 0;
+        z-index: 9999;
+        background: rgba(10,10,46,0.96);
+        backdrop-filter: blur(10px);
+        border-bottom: 1px solid rgba(255,255,255,0.08);
+        padding: 0.55rem 1.2rem;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1rem;
+        font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    }
+    .hub-nav a.hub-home {
+        color: #c4b5fd;
+        text-decoration: none;
+        font-weight: 700;
+        font-size: 0.85rem;
+        letter-spacing: 0.02em;
+        white-space: nowrap;
+    }
+    .hub-nav a.hub-home:hover { color: #fff; }
+    .hub-nav-links {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.4rem 0.8rem;
+        justify-content: flex-end;
+    }
+    .hub-nav-links a {
+        color: #a0a0c0;
+        text-decoration: none;
+        font-size: 0.75rem;
+        white-space: nowrap;
+        padding: 0.2rem 0.5rem;
+        border-radius: 6px;
+        transition: background 0.15s, color 0.15s;
+    }
+    .hub-nav-links a:hover { background: rgba(255,255,255,0.08); color: #fff; }
+    .hub-nav-links a.active { color: #fbbf24; font-weight: 600; }
+    body { padding-top: 42px !important; }
+    @media(max-width:600px){
+        .hub-nav-links { display: none; }
+    }
+    </style>
+
+</head>
+<body>
+<div class="hub-nav">
+        <a class="hub-home" href="index.html">i'yanna's no mountains ✦</a>
+        <div class="hub-nav-links">
+            <a href="index.html">🏠 Hub</a>
+            <a href="crim_law_quiz.html">Crim Quiz</a>
+            <a href="causation_quiz.html">Causation</a>
+            <a href="Rule-Flashcards.html">Crim Cards</a>
+            <a href="Exam-Writer-Simulator.html">Exam Writer</a>
+            <a href="herbert_language_guide.html">Herbert Guide</a>
+            <a href="crim_intoxication_causation_notes.html">Intox Notes</a>
+            <a href="contracts_study_tool.html">Contracts</a>
+            <a href="Contracts-Rule-Order.html">Rule Order</a>
+            <a href="contracts_reverse_quiz.html">Reverse Quiz</a>
+            <a href="property_quiz.html">Property Quiz</a>
+            <a href="property_mc.html">PROPERTY MC</a>
+            <a href="conlaw_quiz.html" class="active">Con Law Quiz</a>
+            <a href="conlaw_flashcards.html">Con Law Cards</a>
+            <a href="conlaw_rules.html">Con Law Rules</a>
+            <a href="exam_prep_checklists.html">Checklists</a>
+            <a href="exam_study_plan.html">Study Plan</a>
+            <a href="Mastery-Analytics.html">Mastery</a>
+        </div>
+    </div>
+<div style="max-width:960px;margin:0 auto;padding:10px 20px 0;"><a href="index.html" style="color:#fbbf24;text-decoration:none;font-size:0.9em;font-family:Segoe UI,sans-serif;">← Back to Study Hub</a></div>
+<div class="container">
+    <header>
+        <h1>🟣 Con Law Quiz Bank</h1>
+        <div class="subtitle">Howard University School of Law — Tested on Everything<br>Exam: May 7, 2026</div>
+    </header>
+
+    <!-- Timer -->
+    <div class="timer-bar">
+        <div class="timer-display" id="timer">25:00</div>
+        <div class="timer-controls">
+            <button class="timer-btn" onclick="startTimer()">▶ Start</button>
+            <button class="timer-btn" onclick="pauseTimer()">⏸ Pause</button>
+            <button class="timer-btn" onclick="resetTimer()">↺ Reset</button>
+        </div>
+    </div>
+
+    <!-- Score bar -->
+    <div class="score-bar">
+        <div>
+            <div class="score-text" id="score-display">0 / 0 correct</div>
+            <div class="streak" id="streak-display">🔥 Streak: 0</div>
+        </div>
+        <button class="reset-btn" onclick="resetAllQuizzes()">Reset All</button>
+    </div>
+
+    <!-- Tab navigation -->
+    <div class="tab-nav" id="tab-nav">
+        <button class="tab-btn active" onclick="switchSection('judicial-review')">Judicial Review <span class="badge" id="badge-judicial-review">0/7</span></button>
+        <button class="tab-btn" onclick="switchSection('congress')">Congress <span class="badge" id="badge-congress">0/8</span></button>
+        <button class="tab-btn" onclick="switchSection('federalism')">Federalism <span class="badge" id="badge-federalism">0/7</span></button>
+        <button class="tab-btn" onclick="switchSection('separation')">Separation <span class="badge" id="badge-separation">0/6</span></button>
+        <button class="tab-btn" onclick="switchSection('due-process')">Due Process <span class="badge" id="badge-due-process">0/8</span></button>
+        <button class="tab-btn" onclick="switchSection('equal-protection')">Equal Protection <span class="badge" id="badge-equal-protection">0/10</span></button>
+        <button class="tab-btn" onclick="switchSection('first-amendment')">1st Amendment <span class="badge" id="badge-first-amendment">0/8</span></button>
+        <button class="tab-btn" onclick="switchSection('state-action')">State Action <span class="badge" id="badge-state-action">0/5</span></button>
+    </div>
+
+    <button class="just-do-1" onclick="jumpToNextUnanswered()">⚡ Just Do 1</button>
+
+    <!-- ==================== JUDICIAL REVIEW (7 questions) ==================== -->
+    <div class="quiz-section active" id="section-judicial-review">
+        <div class="section-header">
+            <h2>Judicial Review & Federal Courts</h2>
+            <p>Marbury, standing, ripeness, mootness, political question doctrine, case or controversy requirement.</p>
+            <div class="progress-mini"><div class="progress-mini-fill" id="progress-judicial-review" style="width:0%"></div></div>
+        </div>
+
+        <div class="question-card" id="q-jr1">
+            <div class="q-number">Judicial Review Q1</div>
+            <div class="q-text">In Marbury v. Madison, Chief Justice Marshall established that:</div>
+            <div class="options">
+                <button class="option-btn" onclick="answer('jr1',this,0)">A. Congress cannot override presidential decisions</button>
+                <button class="option-btn" onclick="answer('jr1',this,1)">B. The federal courts have the power to review acts of Congress and declare them unconstitutional if they violate the Constitution</button>
+                <button class="option-btn" onclick="answer('jr1',this,2)">C. The Constitution grants the Court jurisdiction over all cases involving executive officials</button>
+                <button class="option-btn" onclick="answer('jr1',this,3)">D. Marbury had an absolute right to his commission</button>
+            </div>
+            <div class="explanation" id="exp-jr1">
+                <strong>B is correct.</strong> Marbury v. Madison (1803) established the principle of <strong>judicial review</strong> — the federal courts have authority to review and strike down federal laws (and state laws) that conflict with the Constitution. This is the cornerstone of constitutional law. Note: Marbury himself lost because his commission was void, but the principle established was massive.
+                <div class="exam-tip">Marbury is foundational. The "case or controversy" requirement flows from it — courts can only decide actual disputes, not give advisory opinions.</div>
+            </div>
+        </div>
+
+        <div class="question-card" id="q-jr2">
+            <div class="q-number">Judicial Review Q2</div>
+            <div class="q-text">What is the "case or controversy" requirement, and where does it come from?</div>
+            <div class="options">
+                <button class="option-btn" onclick="answer('jr2',this,0)">A. The Fifth Amendment protects defendants from prosecution in non-case disputes</button>
+                <button class="option-btn" onclick="answer('jr2',this,1)">B. Article III, §2 limits federal court jurisdiction to actual cases or controversies — not hypothetical disputes, advisory opinions, or political questions</button>
+                <button class="option-btn" onclick="answer('jr2',this,2)">C. Congress determines what constitutes a controversy</button>
+                <button class="option-btn" onclick="answer('jr2',this,3)">D. States cannot bring suits against the federal government</button>
+            </div>
+            <div class="explanation" id="exp-jr2">
+                <strong>B is correct.</strong> Article III of the Constitution limits federal courts to deciding actual "cases" or "controversies." This requirement means: (1) no advisory opinions (courts won't answer hypothetical questions), (2) no generalized grievances (injury must be particularized), (3) standing requirements must be met, and (4) the case must not be moot. It's a structural limitation on judicial power.
+            </div>
+        </div>
+
+        <div class="question-card" id="q-jr3">
+            <div class="q-number">Judicial Review Q3</div>
+            <div class="q-hypo">A taxpayer sues Congress challenging a federal spending program as unconstitutional. The taxpayer alleges that as a citizen and taxpayer, he suffers injury because his tax dollars are being spent unlawfully.</div>
+            <div class="q-text">What doctrine prevents the taxpayer from suing based merely on his status as a taxpayer or citizen?</div>
+            <div class="options">
+                <button class="option-btn" onclick="answer('jr3',this,0)">A. The political question doctrine</button>
+                <button class="option-btn" onclick="answer('jr3',this,1)">B. The generalized grievance doctrine — the injury is too diffuse and shared by all citizens, not particularized</button>
+                <button class="option-btn" onclick="answer('jr3',this,2)">C. The mootness doctrine</button>
+                <button class="option-btn" onclick="answer('jr3',this,3)">D. Sovereign immunity</button>
+            </div>
+            <div class="explanation" id="exp-jr3">
+                <strong>B is correct.</strong> Standing requires that the plaintiff suffer a concrete, particularized injury that is distinct from the injury shared by the general public. A taxpayer's or citizen's generalized grievance (e.g., "the government is spending my tax dollars unlawfully") is typically too diffuse. Exception: Flast v. Cohen allows taxpayer standing when challenging Congressional tax and spending under the Establishment Clause. But general federal spending challenges fail under the generalized grievance doctrine.
+            </div>
+        </div>
+
+        <div class="question-card" id="q-jr4">
+            <div class="q-number">Judicial Review Q4</div>
+            <div class="q-text">Standing requires three core elements. Which is NOT one of them?</div>
+            <div class="options">
+                <button class="option-btn" onclick="answer('jr4',this,0)">A. Injury in fact — actual or imminent, concrete and particularized</button>
+                <button class="option-btn" onclick="answer('jr4',this,1)">B. Causation — the injury is fairly traceable to the challenged conduct</button>
+                <button class="option-btn" onclick="answer('jr4',this,2)">C. Redressability — a favorable court decision would redress the injury</button>
+                <button class="option-btn" onclick="answer('jr4',this,3)">D. Mootness — the injury must not have been cured by prior events</button>
+            </div>
+            <div class="explanation" id="exp-jr4">
+                <strong>D is correct.</strong> The three Article III standing requirements are: (1) <strong>Injury in fact</strong> (actual, imminent, concrete, particularized), (2) <strong>Causation</strong> (fairly traceable to defendant's conduct), and (3) <strong>Redressability</strong> (likely to be redressed by favorable ruling). Mootness is a separate justiciability doctrine that asks whether the case remains "live" — addressing whether a once-valid case has become moot during litigation.
+                <div class="exam-tip">On the exam, always address all three prongs of standing separately. Don't just say "plaintiff has standing." Show injury, causation, and redressability.</div>
+            </div>
+        </div>
+
+        <div class="question-card" id="q-jr5">
+            <div class="q-number">Judicial Review Q5</div>
+            <div class="q-text">A case is moot when:</div>
+            <div class="options">
+                <button class="option-btn" onclick="answer('jr5',this,0)">A. The defendant is from another state</button>
+                <button class="option-btn" onclick="answer('jr5',this,1)">B. The facts are in dispute or uncertain</B>
+                <button class="option-btn" onclick="answer('jr5',this,2)">C. The events giving rise to the case have passed and the plaintiff can no longer be injured</button>
+                <button class="option-btn" onclick="answer('jr5',this,3)">D. The case involves a political question</button>
+            </div>
+            <div class="explanation" id="exp-jr5">
+                <strong>C is correct.</strong> A case becomes <strong>moot</strong> when the events have passed and the case no longer presents a live controversy because the plaintiff cannot suffer the threatened injury anymore. Example: A lawsuit challenging a temporary jail sentence becomes moot if the prisoner is released before the case is decided. Exception: The "capable of repetition, yet evading review" exception allows moot cases to be heard if the controversy is likely to recur.
+            </div>
+        </div>
+
+        <div class="question-card" id="q-jr6">
+            <div class="q-number">Judicial Review Q6</div>
+            <div class="q-text">The political question doctrine provides that:</div>
+            <div class="options">
+                <button class="option-btn" onclick="answer('jr6',this,0)">A. Courts can never review any question involving elected officials</button>
+                <button class="option-btn" onclick="answer('jr6',this,1)">B. Courts will not review questions that are textually committed to a coordinate branch (like war powers or impeachment), or that lack judicially discoverable standards</button>
+                <button class="option-btn" onclick="answer('jr6',this,2)">C. All questions about politics are beyond judicial review</C>
+                <button class="option-btn" onclick="answer('jr6',this,3)">D. The President can veto any court decision on political matters</button>
+            </div>
+            <div class="explanation" id="exp-jr6">
+                <strong>B is correct.</strong> The <strong>political question doctrine</strong> asks whether the matter is textually committed to another branch (e.g., Senate's role in impeachment trials, Congress's power to declare war) or lacks judicially discoverable and manageable standards. If so, courts decline jurisdiction. But many questions involving politicians ARE reviewable (e.g., gerrymandering, discrimination in elections). See Baker v. Carr.
+                <div class="exam-tip">Not all questions involving politics are "political questions." The doctrine has a narrow scope. Think: is it committed to another branch, or are there manageable standards?</div>
+            </div>
+        </div>
+
+        <div class="question-card" id="q-jr7">
+            <div class="q-number">Judicial Review Q7</div>
+            <div class="q-text">Which of the following would MOST likely be classified as a nonjusticiable political question?</div>
+            <div class="options">
+                <button class="option-btn" onclick="answer('jr7',this,0)">A. A challenge to a state's congressional apportionment as an unconstitutional gerrymander</button>
+                <button class="option-btn" onclick="answer('jr7',this,1)">B. A challenge to the Senate's impeachment trial procedures as inconsistent with the Impeachment Clause</button>
+                <button class="option-btn" onclick="answer('jr7',this,2)">C. A challenge to voting machine accuracy in a federal election</button>
+                <button class="option-btn" onclick="answer('jr7',this,3)">D. A challenge to state election procedures under the Voting Rights Act</D>
+            </div>
+            <div class="explanation" id="exp-jr7">
+                <strong>B is correct.</strong> The Senate's conduct of impeachment trials is textually committed to the Senate under the Constitution ("The Senate shall have the sole Power to try all Impeachments"). Courts will not review the Senate's procedures. The other options are generally justiciable — courts CAN review gerrymandering (though with limits under recent cases), voting procedures, and election administration.
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== CONGRESSIONAL POWER (8 questions) ==================== -->
+    <div class="quiz-section" id="section-congress">
+        <div class="section-header">
+            <h2>Congressional Power</h2>
+            <p>Commerce Clause, Necessary and Proper Clause, Spending Power, Taxing Power.</p>
+            <div class="progress-mini"><div class="progress-mini-fill" id="progress-congress" style="width:0%"></div></div>
+        </div>
+
+        <div class="question-card" id="q-cp1">
+            <div class="q-number">Congressional Power Q1</div>
+            <div class="q-text">In Gibbons v. Ogden, the Supreme Court held that Congress's power under the Commerce Clause extends to:</div>
+            <div class="options">
+                <button class="option-btn" onclick="answer('cp1',this,0)">A. Only interstate transactions involving manufactured goods</button>
+                <button class="option-btn" onclick="answer('cp1',this,1)">B. Commerce with foreign nations and among the several states — broadly construed to include navigation and commerce affecting multiple states</button>
+                <button class="option-btn" onclick="answer('cp1',this,2)">C. Only transactions occurring in two or more states simultaneously</C>
+                <button class="option-btn" onclick="answer('cp1',this,3)">D. Interstate commerce only when Congress explicitly says so</button>
+            </div>
+            <div class="explanation" id="exp-cp1">
+                <strong>B is correct.</strong> Gibbons v. Ogden (1824) established that Congress's Commerce Clause power is broad. "Commerce...among the several states" includes any commerce that affects more than one state. Marshall held that navigation (and thus commerce) between states falls within federal jurisdiction. This was foundational for expanding federal power over the economy.
+            </div>
+        </div>
+
+        <div class="question-card" id="q-cp2">
+            <div class="q-number">Congressional Power Q2</div>
+            <div class="q-text">In Heart of Atlanta Motel, Inc. v. United States, the Court upheld Congress's authority under the Commerce Clause to prohibit racial discrimination in public accommodations. The Court reasoned:</div>
+            <div class="options">
+                <button class="option-btn" onclick="answer('cp2',this,0)">A. The Fourteenth Amendment gave Congress unlimited police power</button>
+                <button class="option-btn" onclick="answer('cp2',this,1)">B. Racial discrimination in hotels substantially affects interstate commerce in travel and services, so Congress can regulate it under the Commerce Clause</button>
+                <button class="option-btn" onclick="answer('cp2',this,2)">C. Hotels are not "commerce" and therefore fall outside federal jurisdiction</C>
+                <button class="option-btn" onclick="answer('cp2',this,3)">D. Only the states can regulate discrimination in their territories</button>
+            </div>
+            <div class="explanation" id="exp-cp2">
+                <strong>B is correct.</strong> Heart of Atlanta Motel (1964) demonstrates that if an activity substantially affects interstate commerce, Congress can regulate it under the Commerce Clause — even if the regulation's PURPOSE is to address civil rights rather than commerce. The broad reach of "substantially affects" is key.
+            </div>
+        </div>
+
+        <div class="question-card" id="q-cp3">
+            <div class="q-number">Congressional Power Q3</div>
+            <div class="q-hypo">Congress enacts a federal statute prohibiting the possession of handguns within 1,000 feet of schools. There is no jurisdictional element in the statute — no requirement to show the gun was involved in interstate commerce.</div>
+            <div class="q-text">In United States v. Lopez, the Supreme Court struck down a similar statute as exceeding the Commerce Clause. Why?</div>
+            <div class="options">
+                <button class="option-btn" onclick="answer('cp3',this,0)">A. Gun possession has nothing to do with commerce</button>
+                <button class="option-btn" onclick="answer('cp3',this,1)">B. The statute lacked a jurisdictional element and the connection to interstate commerce was too attenuated; allowing it would give Congress commerce power over all aspects of life</B>
+                <button class="option-btn" onclick="answer('cp3',this,2)">C. The Second Amendment prohibits federal gun regulations</C>
+                <button class="option-btn" onclick="answer('cp3',this,3)">D. Schools are purely local matters and cannot involve commerce</D>
+            </div>
+            <div class="explanation" id="exp-cp3">
+                <strong>B is correct.</strong> United States v. Lopez (1995) was the first time in 60 years the Court struck down a federal statute as exceeding the Commerce Clause. The gun law lacked a jurisdictional nexus to commerce. The Court suggested that the CUMULATIVE effect of gun possession near schools on interstate commerce was not proven, and to uphold it would erase the line between federal and local power. Lopez uses three categories to analyze commerce regulations: (1) channels of interstate commerce, (2) instrumentalities/things in interstate commerce, (3) activities substantially affecting interstate commerce.
+                <div class="exam-tip">Lopez reestablished that there ARE limits to the Commerce Clause. But most regulations still pass. Know the three categories and why gun possession near schools doesn't fit well into category 3 without cumulative economic analysis.</div>
+            </div>
+        </div>
+
+        <div class="question-card" id="q-cp4">
+            <div class="q-number">Congressional Power Q4</div>
+            <div class="q-text">The Necessary and Proper Clause allows Congress to:</div>
+            <div class="options">
+                <button class="option-btn" onclick="answer('cp4',this,0)">A. Do anything that Congress thinks is convenient or economical</button>
+                <button class="option-btn" onclick="answer('cp4',this,1)">B. Enact legislation that is rationally related to and in service of a delegated power, even if not explicitly mentioned in the Constitution</B>
+                <button class="option-btn" onclick="answer('cp4',this,2)">C. Override state laws whenever federal law is necessary</C>
+                <button class="option-btn" onclick="answer('cp4',this,3)">D. Create new enumerated powers beyond those listed in Article I</D>
+            </div>
+            <div class="explanation" id="exp-cp4">
+                <strong>B is correct.</strong> McCulloch v. Maryland (1819) held that the Necessary and Proper Clause (Article I, §8, Clause 18) gives Congress broad power to enact legislation that is rationally related to executing its enumerated powers. The Clause is a "sweeping clause" — it's not limited to what is "necessary" in a narrow sense, but extends to means that are "appropriate" and "conducive to" exercising enumerated powers. This has been read very broadly to support a wide range of federal legislation.
+                <div class="exam-tip">McCulloch's reasoning: Congress chose to incorporate a national bank as a means to execute its taxing, borrowing, and commerce powers. That rational connection is sufficient. The Necessary and Proper Clause is one of the broadest grants of federal power.</div>
+            </div>
+        </div>
+
+        <div class="question-card" id="q-cp5">
+            <div class="q-number">Congressional Power Q5</div>
+            <div class="q-text">In South Dakota v. Dole, the Supreme Court upheld Congress's authority to condition federal highway funding on states raising their drinking age to 21. The Court held that Congress can use the Spending Power to:</div>
+            <div class="options">
+                <button class="option-btn" onclick="answer('cp5',this,0)">A. Punish states for not adopting federal policies</A>
+                <button class="option-btn" onclick="answer('cp5',this,1)">B. Condition federal spending on the states' adoption of federal policy, provided the condition is unambiguous, related to the federal program, and not coercive</B>
+                <button class="option-btn" onclick="answer('cp5',this,2)">C. Compel states to spend their own money on federal priorities</C>
+                <button class="option-btn" onclick="answer('cp5',this,3)">D. Regulate matters beyond the scope of the Commerce Clause without limitations</D>
+            </div>
+            <div class="explanation" id="exp-cp5">
+                <strong>B is correct.</strong> South Dakota v. Dole (1987) established the Spending Power test. Congress can condition federal grants, but only if: (1) the condition is unambiguous, (2) it relates to the federal program's purpose, (3) Congress is not trying to regulate beyond its enumerated powers, and (4) the condition is not coercive. The drinking age condition passed because it related to highway safety and wasn't coercive (states could reject the funding). But if Congress withheld most federal funds to force policy, it might be coercive.
+            </div>
+        </div>
+
+        <div class="question-card" id="q-cp6">
+            <div class="q-number">Congressional Power Q6</div>
+            <div class="q-text">In National Federation of Independent Business v. Sebelius, the Supreme Court struck down part of the Affordable Care Act's Medicaid expansion. The Court held that Congress's Spending Power was exceeded because:</div>
+            <div class="options">
+                <button class="option-btn" onclick="answer('cp6',this,0)">A. Healthcare is not a proper federal concern</A>
+                <button class="option-btn" onclick="answer('cp6',this,1)">B. The condition was too coercive — Congress threatened to cut off all Medicaid funding (which states depend on) if states didn't expand Medicaid under federal terms</B>
+                <button class="option-btn" onclick="answer('cp6',this,2)">C. The Taxing Power cannot support healthcare legislation</C>
+                <button class="option-btn" onclick="answer('cp6',this,3)">D. States have sovereign immunity from federal spending conditions</D>
+            </div>
+            <div class="explanation" id="exp-cp6">
+                <strong>B is correct.</strong> NFIB v. Sebelius (2012) found that the condition was coercive — Congress essentially said "expand Medicaid or lose all Medicaid funding." Since states can't realistically refuse, this crossed the line from persuasive to coercive conditioning. The Court upheld the individual mandate's tax under the Taxing Power, but struck down the Medicaid expansion as an unconstitutional condition.
+                <div class="exam-tip">Coercion is the line in spending conditions. A small condition = okay. Threatening to withdraw massive programs = coercive and unconstitutional. NFIB raised the bar for what counts as "coercive."</div>
+            </div>
+        </div>
+
+        <div class="question-card" id="q-cp7">
+            <div class="q-number">Congressional Power Q7</div>
+            <div class="q-text">Congress has broad power to tax under the Taxing Clause. In NFIB v. Sebelius, the Court upheld the Affordable Care Act's individual mandate (requirement to buy insurance) as:</div>
+            <div class="options">
+                <button class="option-btn" onclick="answer('cp7',this,0)">A. A valid use of the Commerce Clause to regulate interstate commerce</A>
+                <button class="option-btn" onclick="answer('cp7',this,1)">B. A valid exercise of the Taxing Power — the penalty for not buying insurance functions as a tax on the uninsured</B>
+                <button class="option-btn" onclick="answer('cp7',this,2)">C. An unconstitutional attempt to force all Americans to buy private insurance</C>
+                <button class="option-btn" onclick="answer('cp7',this,3)">D. Beyond the scope of the Necessary and Proper Clause</D>
+            </div>
+            <div class="explanation" id="exp-cp7">
+                <strong>B is correct.</strong> NFIB upheld the mandate as a valid tax. The Chief Justice reasoned that the "penalty" for not having insurance is essentially a tax (small in amount, collected by the IRS, goes into the Treasury). The Taxing Power is very broad — Congress can tax almost anything, as long as the tax is not so extreme it becomes a penalty that violates other constitutional provisions. Note: the Court did NOT uphold the mandate under the Commerce Clause (it said it went too far), but the Taxing Power worked.
+            </div>
+        </div>
+
+        <div class="question-card" id="q-cp8">
+            <div class="q-number">Congressional Power Q8</div>
+            <div class="q-text">Which of the following is the BROADEST limit on Congress's enumerated powers?</div>
+            <div class="options">
+                <button class="option-btn" onclick="answer('cp8',this,0)">A. The nondelegation doctrine — Congress cannot delegate its legislative power to executive agencies</A>
+                <button class="option-btn" onclick="answer('cp8',this,1)">B. Individual rights guaranteed by the Bill of Rights and Fourteenth Amendment</B>
+                <button class="option-btn" onclick="answer('cp8',this,2)">C. Federalism — certain powers are reserved to the states under the Tenth Amendment</C>
+                <button class="option-btn" onclick="answer('cp8',this,3)">D. The Commerce Clause only applies to interstate commerce, not intrastate commerce</D>
+            </div>
+            <div class="explanation" id="exp-cp8">
+                <strong>B is correct.</strong> While the nondelegation doctrine theoretically limits Congress, it is rarely enforced (the Court has struck down only 2 laws on nondelegation grounds in U.S. history). Federalism and enumeration limit Congress, but the BROADEST practical limit is that individual constitutional rights cannot be violated even under enumerated powers. Congress cannot use the Commerce Clause to abolish free speech, due process, or other constitutional rights. The Constitution is supreme.
+                <div class="exam-tip">This is a hierarchy question. Congress has enumerated powers, but those powers are still subject to the Constitution. Rights come first. Then federalism/enumeration. Then maybe (but rarely) nondelegation.</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== FEDERALISM & STATE POWER (7 questions) ==================== -->
+    <div class="quiz-section" id="section-federalism">
+        <div class="section-header">
+            <h2>Federalism & State Power</h2>
+            <p>Anti-commandeering, preemption, Dormant Commerce Clause, intergovernmental immunity.</p>
+            <div class="progress-mini"><div class="progress-mini-fill" id="progress-federalism" style="width:0%"></div></div>
+        </div>
+
+        <div class="question-card" id="q-fs1">
+            <div class="q-number">Federalism Q1</div>
+            <div class="q-text">The anti-commandeering doctrine, established in New York v. United States and Printz v. United States, provides that:</div>
+            <div class="options">
+                <button class="option-btn" onclick="answer('fs1',this,0)">A. The federal government cannot compel states or their officials to enforce federal law or implement federal programs</A>
+                <button class="option-btn" onclick="answer('fs1',this,1)">B. States can always refuse to follow federal law</B>
+                <button class="option-btn" onclick="answer('fs1',this,2)">C. Federal law automatically preempts all state law</C>
+                <button class="option-btn" onclick="answer('fs1',this,3)">D. The Tenth Amendment allows states to veto federal legislation</D>
+            </div>
+            <div class="explanation" id="exp-fs1">
+                <strong>A is correct.</strong> The anti-commandeering doctrine is a federalism protection. Congress cannot require state legislatures to adopt federal regulatory programs (New York v. United States) or require state executive officials to execute federal law (Printz v. United States — Brady Act background check requirement for state sheriffs violated the Tenth Amendment). Congress CAN regulate states, but cannot force them to become administrators of federal policy. The federal government must bear the enforcement burden.
+                <div class="exam-tip">Key distinction: Congress can prohibit state action or regulate states' conduct, but cannot commandeer state apparatus to implement federal programs. Princes held that even local police cannot be forced to run background checks for the Brady Act.</div>
+            </div>
+        </div>
+
+        <div class="question-card" id="q-fs2">
+            <div class="q-number">Federalism Q2</div>
+            <div class="q-text">Which of the following is an example of unconstitutional commandeering?</div>
+            <div class="options">
+                <button class="option-btn" onclick="answer('fs2',this,0)">A. Federal law prohibits states from discriminating on the basis of race</A>
+                <button class="option-btn" onclick="answer('fs2',this,1)">B. Congress requires states to impose a federal minimum wage on all employers in the state</B>
+                <button class="option-btn" onclick="answer('fs2',this,2)">C. Congress conditions federal highway funding on states adopting a particular speed limit</C>
+                <button class="option-btn" onclick="answer('fs2',this,3)">D. Congress requires state law enforcement to conduct federal background checks on gun purchasers</D>
+            </div>
+            <div class="explanation" id="exp-fs2">
+                <strong>D is correct.</strong> Printz v. United States struck down the Brady Act's requirement that local law enforcement conduct background checks for federal gun purchases. The federal government cannot commandeer state officials. In contrast, A is permissible (prohibition on discrimination), B could work as a regulation of employers directly, and C is permissible (conditional spending) as long as it's not coercive.
+            </div>
+        </div>
+
+        <div class="question-card" id="q-fs3">
+            <div class="q-number">Federalism Q3</div>
+            <div class="q-text">Express preemption occurs when:</div>
+            <div class="options">
+                <button class="option-btn" onclick="answer('fs3',this,0)">A. A state law conflicts with the purposes of federal law, even if not directly contradictory</A>
+                <button class="option-btn" onclick="answer('fs3',this,1)">B. Federal law explicitly states that it preempts state law in a particular area</B>
+                <button class="option-btn" onclick="answer('fs3',this,2)">C. Federal law occupies an entire field of regulation, leaving no room for state law</C>
+                <button class="option-btn" onclick="answer('fs3',this,3)">D. A state law is older than federal law addressing the same subject</D>
+            </div>
+            <div class="explanation" id="exp-fs3">
+                <strong>B is correct.</strong> <strong>Express preemption</strong> is the clearest form — the federal statute explicitly says it preempts state law in certain areas. <strong>Field preemption</strong> (C) occurs when the federal government occupies an entire field, leaving no room for states. <strong>Conflict preemption</strong> (A) occurs when state and federal law directly conflict. Express preemption is the easiest to prove because it's written right into the statute.
+            </div>
+        </div>
+
+        <div class="question-card" id="q-fs4">
+            <div class="q-number">Federalism Q4</div>
+            <div class="q-text">The Dormant Commerce Clause prevents:</div>
+            <div class="options">
+                <button class="option-btn" onclick="answer('fs4',this,0)">A. Congress from regulating interstate commerce</A>
+                <button class="option-btn" onclick="answer('fs4',this,1)">B. States from passing laws that unreasonably burden or discriminate against interstate commerce, even in the absence of federal law</B>
+                <button class="option-btn" onclick="answer('fs4',this,2)">C. Citizens from engaging in interstate commerce</C>
+                <button class="option-btn" onclick="answer('fs4',this,3)">D. Private companies from monopolizing interstate trade</D>
+            </div>
+            <div class="explanation" id="exp-fs4">
+                <strong>B is correct.</strong> The Dormant Commerce Clause (or "Negative Commerce Clause") is an implied limit derived from the Commerce Clause. Even though Congress has not acted, states cannot pass laws that discriminate against or unduly burden interstate commerce. It constrains state power to protect the national market. The test depends on whether the law discriminates facially or in effect against out-of-state commerce.
+            </div>
+        </div>
+
+        <div class="question-card" id="q-fs5">
+            <div class="q-number">Federalism Q5</div>
+            <div class="q-text">A state law facially discriminates against interstate commerce. What level of scrutiny applies?</div>
+            <div class="options">
+                <button class="option-btn" onclick="answer('fs5',this,0)">A. Rational basis — the law is presumed valid unless irrational</A>
+                <button class="option-btn" onclick="answer('fs5',this,1)">B. Strict scrutiny — the law must serve a legitimate local purpose and have no alternative means that do not burden interstate commerce</B>
+                <button class="option-btn" onclick="answer('fs5',this,2)">C. Intermediate scrutiny — balancing test</C>
+                <button class="option-btn" onclick="answer('fs5',this,3)">D. No scrutiny — states have absolute sovereignty over commerce within their borders</D>
+            </div>
+            <div class="explanation" id="exp-fs5">
+                <strong>B is correct.</strong> Facial discrimination against interstate commerce triggers <strong>strict scrutiny</strong>. The state must show that the law serves a legitimate LOCAL PURPOSE that cannot be served by less burdensome alternative means. This is very hard to satisfy. In contrast, laws that are nondiscriminatory but have an incidental burden on interstate commerce are reviewed under the Pike test (balancing the burden against local benefits). Discrimination = strict scrutiny. Incidental burden = balancing.
+                <div class="exam-tip">Pike balancing test: if the burden on interstate commerce clearly exceeds the putative local benefits, the law is invalid. This is much easier for states to survive than strict scrutiny.</div>
+            </div>
+        </div>
+
+        <div class="question-card" id="q-fs6">
+            <div class="q-number">Federalism Q6</div>
+            <div class="q-text">The market participant exception allows states to:</div>
+            <div class="options">
+                <button class="option-btn" onclick="answer('fs6',this,0)">A. Completely avoid the Dormant Commerce Clause by operating any business</A>
+                <button class="option-btn" onclick="answer('fs6',this,1)">B. Prefer in-state suppliers or buyers when the state itself is a market participant, even if the preference discriminates against out-of-state commerce</B>
+                <button class="option-btn" onclick="answer('fs6',this,2)">C. Regulate all markets in their territory without regard to burden on commerce</C>
+                <button class="option-btn" onclick="answer('fs6',this,3)">D. Impose discriminatory taxes on out-of-state businesses</D>
+            </div>
+            <div class="explanation" id="exp-fs6">
+                <strong>B is correct.</strong> The <strong>market participant exception</strong> to the Dormant Commerce Clause applies when a state itself is a buyer or seller in the market (not just a regulator). For example, if a state owns forests and sells timber, it can prefer to sell to in-state buyers. But once the state enters commerce as a market participant, it can show favoritism. If the state is merely regulating, the Dormant Commerce Clause applies.
+            </div>
+        </div>
+
+        <div class="question-card" id="q-fs7">
+            <div class="q-number">Federalism Q7</div>
+            <div class="q-text">The doctrine of intergovernmental immunity prevents:</div>
+            <div class="options">
+                <button class="option-btn" onclick="answer('fs7',this,0)">A. States from having any government employees</A>
+                <button class="option-btn" onclick="answer('fs7',this,1)">B. The federal government from taxing or regulating state governments in a way that impairs their ability to function</B>
+                <button class="option-btn" onclick="answer('fs7',this,2)">C. States from collecting income taxes from federal employees</C>
+                <button class="option-btn" onclick="answer('fs7',this,3)">D. Private citizens from suing the government</D>
+            </div>
+            <div class="explanation" id="exp-fs7">
+                <strong>B is correct.</strong> <strong>Intergovernmental immunity</strong> protects the ability of each sovereign to function. The federal government generally cannot tax state government salaries or regulate state operations in a way that would cripple state government. Similarly, states cannot tax federal employees or impair federal operations. The doctrine has been narrowed over time, but the core remains: each level of government needs a sphere to function without being destroyed by the other.
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== SEPARATION OF POWERS (6 questions) ==================== -->
+    <div class="quiz-section" id="section-separation">
+        <div class="section-header">
+            <h2>Separation of Powers</h2>
+            <p>Executive power, nondelegation, appointment/removal, executive privilege, war powers, Youngstown Steel framework.</p>
+            <div class="progress-mini"><div class="progress-mini-fill" id="progress-separation" style="width:0%"></div></div>
+        </div>
+
+        <div class="question-card" id="q-sp1">
+            <div class="q-number">Separation of Powers Q1</div>
+            <div class="q-text">In Youngstown Sheet & Tube Co. v. Sawyer, Justice Jackson's concurrence established a three-zone framework for analyzing executive power. In Zone 1, the President acts:</div>
+            <div class="options">
+                <button class="option-btn" onclick="answer('sp1',this,0)">A. With the greatest power, when acting with explicit or implied Congressional authorization</A>
+                <button class="option-btn" onclick="answer('sp1',this,1)">B. With maximum authority, when Congress has explicitly delegated all power to the President</B>
+                <button class="option-btn" onclick="answer('sp1',this,2)">C. In a gray zone where authority is uncertain</C>
+                <button class="option-btn" onclick="answer('sp1',this,3)">D. With the least power, when acting against Congress's wishes</D>
+            </div>
+            <div class="explanation" id="exp-sp1">
+                <strong>A is correct.</strong> Jackson's framework has three zones: <strong>Zone 1</strong> = Presidential power is at its MAXIMUM when Congress authorizes the action. <strong>Zone 2</strong> = Presidential power is in a gray area when Congress is silent. <strong>Zone 3</strong> = Presidential power is at its LOWEST when the President acts contrary to Congressional will. The steel seizure case fell into Zone 3 because Congress had refused to authorize the seizure of private steel mills.
+                <div class="exam-tip">Youngstown is foundational. Use Jackson's framework on every separation of powers question. Identify which zone the President is in. Zone 1 is easy wins. Zone 3 is presumptively unconstitutional. Zone 2 is the hard case.</div>
+            </div>
+        </div>
+
+        <div class="question-card" id="q-sp2">
+            <div class="q-number">Separation of Powers Q2</div>
+            <div class="q-text">The nondelegation doctrine provides that:</div>
+            <div class="options">
+                <button class="option-btn" onclick="answer('sp2',this,0)">A. Congress can never give any power to executive agencies</A>
+                <button class="option-btn" onclick="answer('sp2',this,1)">B. Congress can delegate legislative power to executive agencies only if it provides an "intelligible principle" to guide agency discretion</B>
+                <button class="option-btn" onclick="answer('sp2',this,2)">C. All delegations of legislative power are automatically unconstitutional</C>
+                <button class="option-btn" onclick="answer('sp2',this,3)">D. Only the President can make laws</D>
+            </div>
+            <div class="explanation" id="exp-sp2">
+                <strong>B is correct.</strong> The nondelegation doctrine (in theory) requires Congress to provide an "intelligible principle" or clear standards to guide agency action when delegating legislative power. However, IN PRACTICE, the doctrine is almost never enforced. The Court has struck down only TWO federal statutes on nondelegation grounds (both during the 1930s). Modern administrative law assumes broad delegation is permissible as long as there's SOME constraint on agency discretion.
+            </div>
+        </div>
+
+        <div class="question-card" id="q-sp3">
+            <div class="q-number">Separation of Powers Q3</div>
+            <div class="q-hypo">The President appoints the head of the EPA (a cabinet-level position) without Senate confirmation. Congress passed a law requiring Senate confirmation for all cabinet officers.</div>
+            <div class="q-text">Is the President's action constitutional?</div>
+            <div class="options">
+                <button class="option-btn" onclick="answer('sp3',this,0)">A. Yes — the President has unrestricted appointment power</A>
+                <button class="option-btn" onclick="answer('sp3',this,1)">B. No — Congress can require Senate confirmation for major executive positions as a constitutional check on presidential power</B>
+                <button class="option-btn" onclick="answer('sp3',this,2)">C. No — the EPA cannot exist without Senate approval</C>
+                <button class="option-btn" onclick="answer('sp3',this,3)">D. Yes — the President's cabinet is purely executive</D>
+            </div>
+            <div class="explanation" id="exp-sp3">
+                <strong>B is correct.</strong> The Appointments Clause (Article II) gives the President power to appoint principal officers, but Congress can require Senate confirmation. The President cannot override a statutory requirement for Senate confirmation of major officers. Congress has extensive power to structure the appointments process through legislation, including requiring Senate confirmation for "Officers of the United States."
+            </div>
+        </div>
+
+        <div class="question-card" id="q-sp4">
+            <div class="q-number">Separation of Powers Q4</div>
+            <div class="q-text">Executive privilege protects:</div>
+            <div class="options">
+                <button class="option-btn" onclick="answer('sp4',this,0)">A. All communications between the President and advisors from any disclosure, without exception</A>
+                <button class="option-btn" onclick="answer('sp4',this,1)">B. Confidential communications between the President and close advisors, but the privilege can be overcome by a showing of a compelling need in a criminal case</B>
+                <button class="option-btn" onclick="answer('sp4',this,2)">C. The President's personal financial records</C>
+                <button class="option-btn" onclick="answer('sp4',this,3)">D. All decisions by the executive branch from judicial review</D>
+            </div>
+            <div class="explanation" id="exp-sp4">
+                <strong>B is correct.</strong> United States v. Nixon recognized a qualified executive privilege for confidential communications between the President and close advisors. The privilege is NOT absolute. In United States v. Nixon, the Court said the privilege can be overcome by a showing of a "demonstrated, specific need" for the evidence in a criminal trial. The privilege is strongest for national security matters and weakest in ordinary criminal litigation.
+            </div>
+        </div>
+
+        <div class="question-card" id="q-sp5">
+            <div class="q-number">Separation of Powers Q5</div>
+            <div class="q-text">In Youngstown, why did the Court reject President Truman's authority to seize the steel mills?</div>
+            <div class="options">
+                <button class="option-btn" onclick="answer('sp5',this,0)">A. The seizure violated the Takings Clause</A>
+                <button class="option-btn" onclick="answer('sp5',this,1)">B. Congress had enacted laws dealing with labor disputes and steel production that implicitly rejected the seizure power; the President acted in Zone 3 against Congressional will</B>
+                <button class="option-btn" onclick="answer('sp5',this,2)">C. The President has no power to seize private property under any circumstances</C>
+                <button class="option-btn" onclick="answer('sp5',this,3)">D. The seizure was not authorized by the United Nations</D>
+            </div>
+            <div class="explanation" id="exp-sp5">
+                <strong>B is correct.</strong> In Youngstown (1952), the Court found that Congress had addressed labor disputes and the steel industry through specific legislation (the Taft-Hartley Act), and Congress had implicitly rejected giving the President authority to seize steel mills. The President was thus in Jackson's Zone 3 — acting against Congressional will. The Court held that while Presidents have inherent power in emergencies, that power cannot be exercised in direct conflict with Congressional legislation.
+            </div>
+        </div>
+
+        <div class="question-card" id="q-sp6">
+            <div class="q-number">Separation of Powers Q6</div>
+            <div class="q-text">Congress's war powers include all of the following EXCEPT:</div>
+            <div class="options">
+                <button class="option-btn" onclick="answer('sp6',this,0)">A. The power to declare war</A>
+                <button class="option-btn" onclick="answer('sp6',this,1)">B. The power to raise and support armies and navies</B>
+                <button class="option-btn" onclick="answer('sp6',this,2)">C. The power to unilaterally commit U.S. troops to military action for extended periods without Congressional approval</C>
+                <button class="option-btn" onclick="answer('sp6',this,3)">D. The power to regulate foreign commerce</D>
+            </div>
+            <div class="explanation" id="exp-sp6">
+                <strong>C is correct.</strong> Congress has enumerated war powers: declare war, raise armies, make military regulations. The President is Commander-in-Chief and can direct military operations, but CONGRESS has the power to declare war and fund military action. Historically, many military actions have occurred without a formal declaration of war (Vietnam, Korea). The War Powers Resolution of 1973 requires the President to notify Congress within 48 hours of committing armed forces and limits such action to 60 days without Congressional authorization. The constitutional structure gives Congress the financial/authorization control; the President the operational control.
+                <div class="exam-tip">War powers are split. Congress declares war and controls the purse. The President commands forces and can respond to emergencies. Litigation over war powers is rare because courts often find them nonjusticiable political questions.</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== DUE PROCESS (8 questions) ==================== -->
+    <div class="quiz-section" id="section-due-process">
+        <div class="section-header">
+            <h2>Due Process</h2>
+            <p>Procedural due process (Mathews balancing), substantive due process, fundamental rights, Lochner era, privacy, incorporation doctrine.</p>
+            <div class="progress-mini"><div class="progress-mini-fill" id="progress-due-process" style="width:0%"></div></div>
+        </div>
+
+        <div class="question-card" id="q-dp1">
+            <div class="q-number">Due Process Q1</div>
+            <div class="q-text">Procedural due process requires the government to follow fair procedures before depriving someone of:</div>
+            <div class="options">
+                <button class="option-btn" onclick="answer('dp1',this,0)">A. Happiness or personal satisfaction</A>
+                <button class="option-btn" onclick="answer('dp1',this,1)">B. Life, liberty, or property</B>
+                <button class="option-btn" onclick="answer('dp1',this,2)">C. Any government benefit, no matter how insignificant</C>
+                <button class="option-btn" onclick="answer('dp1',this,3)">D. The right to vote</D>
+            </div>
+            <div class="explanation" id="exp-dp1">
+                <strong>B is correct.</strong> The Due Process Clause (Fifth and Fourteenth Amendments) provides that no person shall be deprived of "life, liberty, or property" without due process of law. These are the three protected interests. "Life" is clear. "Liberty" includes freedom of movement, familial relationships, bodily integrity. "Property" is more limited — it includes real and personal property, and some entitlements created by law (jobs, benefits). Not all government denials trigger due process protections.
+            </div>
+        </div>
+
+        <div class="question-card" id="q-dp2">
+            <div class="q-number">Due Process Q2</div>
+            <div class="q-text">In Mathews v. Eldridge, the Court established a balancing test for determining what procedures are required. The test considers:</div>
+            <div class="options">
+                <button class="option-btn" onclick="answer('dp2',this,0)">A. Only the interests of the government in efficiency</A>
+                <button class="option-btn" onclick="answer('dp2',this,1)">B. The private interest affected, the risk of erroneous deprivation under current procedures vs. alternative procedures, and the government's interest in fiscal/administrative costs</B>
+                <button class="option-btn" onclick="answer('dp2',this,2)">C. The nature of the right involved and how serious the deprivation is</C>
+                <button class="option-btn" onclick="answer('dp2',this,3)">D. Whether the government's action is consistent with historical practice</D>
+            </div>
+            <div class="explanation" id="exp-dp2">
+                <strong>B is correct.</strong> The <strong>Mathews balancing test</strong> is: (1) the private interest at stake, (2) the risk of erroneous deprivation under current procedures and the value of additional/substitute procedures, and (3) the government's interest in fiscal/administrative burden. This test is flexible and context-specific. More important interests (life, parental rights) get more protection. Routine administrative benefits get less.
+                <div class="exam-tip">Mathews balancing makes procedural due process context-dependent. A person losing welfare gets less protection than someone facing criminal charges or parental rights termination. Always analyze all three prongs.</div>
+            </div>
+        </div>
+
+        <div class="question-card" id="q-dp3">
+            <div class="q-number">Due Process Q3</div>
+            <div class="q-text">Substantive due process asks:</div>
+            <div class="options">
+                <button class="option-btn" onclick="answer('dp3',this,0)">A. Whether the government followed fair procedures</A>
+                <button class="option-btn" onclick="answer('dp3',this,1)">B. Whether the government's action is justified by a sufficiently important purpose and uses appropriate means to achieve it</B>
+                <button class="option-btn" onclick="answer('dp3',this,2)">C. Whether the Constitution explicitly permits the action</C>
+                <button class="option-btn" onclick="answer('dp3',this,3)">D. Whether the majority of citizens support the policy</D>
+            </div>
+            <div class="explanation" id="exp-dp3">
+                <strong>B is correct.</strong> <strong>Substantive due process</strong> (as opposed to procedural due process) asks whether the SUBSTANCE of the government action is constitutional — is there adequate justification for the deprivation? The level of justification required depends on the type of right: fundamental rights require strict scrutiny; others require rational basis. It's about WHETHER the government can do something, not HOW it does it.
+            </div>
+        </div>
+
+        <div class="question-card" id="q-dp4">
+            <div class="q-number">Due Process Q4</div>
+            <div class="q-text">The Lochner era (1897-1937) was characterized by:</div>
+            <div class="options">
+                <button class="option-btn" onclick="answer('dp4',this,0)">A. The Court upholding all economic regulations as long as they served a rational purpose</A>
+                <button class="option-btn" onclick="answer('dp4',this,1)">B. The Court striking down laws protecting workers and regulating business as violating substantive due process liberty of contract, even when arguably rational</B>
+                <button class="option-btn" onclick="answer('dp4',this,2)">C. The Court deferring entirely to Congress in economic matters</C>
+                <button class="option-btn" onclick="answer('dp4',this,3)">D. The Court requiring all laws to be explicitly permitted by the Constitution</D>
+            </div>
+            <div class="explanation" id="exp-dp4">
+                <strong>B is correct.</strong> During the <strong>Lochner era</strong>, the Court discovered a "liberty of contract" in the Due Process Clause and struck down labor laws (minimum wage, maximum hours, union regulations) as unjustified restrictions on contractual freedom. The Court was imposing its policy judgment over democratically enacted laws. This era ended with the 1937 "switch in time that saved nine" — the Court abandoned substantive due process review of economic regulations and adopted rational basis scrutiny (which almost everything passes).
+                <div class="exam-tip">Lochner is the cautionary tale. Courts shouldn't impose their economic theories over elected legislatures. Modern law defers heavily to economic regulations but still applies strict scrutiny to fundamental rights and fundamental liberties.</div>
+            </div>
+        </div>
+
+        <div class="question-card" id="q-dp5">
+            <div class="q-number">Due Process Q5</div>
+            <div class="q-text">Which of the following is recognized as a fundamental RIGHT under substantive due process?</div>
+            <div class="options">
+                <button class="option-btn" onclick="answer('dp5',this,0)">A. The right to own property</A>
+                <button class="option-btn" onclick="answer('dp5',this,1)">B. The right to work in any profession</B>
+                <button class="option-btn" onclick="answer('dp5',this,2)">C. The right to marry and have children, encompassing rights of privacy in intimate matters</C>
+                <button class="option-btn" onclick="answer('dp5',this,3)">D. The right to free healthcare</D>
+            </div>
+            <div class="explanation" id="exp-dp5">
+                <strong>C is correct.</strong> The fundamental rights protected by substantive due process include: (1) the right to marry, (2) procreation/contraception, (3) parental rights, (4) familial relationships, and (5) privacy in intimate matters. These are derived from cases like Griswold v. Connecticut (contraception) and are rooted in the Due Process Clause. They trigger strict scrutiny. Property rights and economic/occupational rights are NOT fundamental for due process purposes (Lochner is dead) and get rational basis review.
+            </div>
+        </div>
+
+        <div class="question-card" id="q-dp6">
+            <div class="q-number">Due Process Q6</div>
+            <div class="q-text">In Griswold v. Connecticut, the Court struck down a state law prohibiting contraception. The Court held that:</div>
+            <div class="options">
+                <button class="option-btn" onclick="answer('dp6',this,0)">A. The Ninth Amendment explicitly protects the right to privacy</A>
+                <button class="option-btn" onclick="answer('dp6',this,1)">B. Penumbras and emanations from the specific protections of the Bill of Rights create an implicit right to privacy encompassing contraception</B>
+                <button class="option-btn" onclick="answer('dp6',this,2)">C. The Fourteenth Amendment explicitly protects contraception</C>
+                <button class="option-btn" onclick="answer('dp6',this,3)">D. Contraception is an economic right protected by the Lochner framework</D>
+            </div>
+            <div class="explanation" id="exp-dp6">
+                <strong>B is correct.</strong> Griswold v. Connecticut (1965) discovered an implicit constitutional right to privacy by drawing on "penumbras" and "emanations" from various Bill of Rights protections (First Amendment freedom of association, Fourth Amendment search protections, Fifth Amendment self-incrimination, etc.). The right to privacy encompasses decisions about contraception and is fundamental. The opinion is notoriously criticized for its vague methodology, but the result (privacy as a fundamental right) has endured.
+                <div class="exam-tip">Griswold is foundational to modern substantive due process protecting intimate decisions. Though the reasoning (penumbras!) is weird, the fundamental right to privacy is now well-established. Roe, Casey, and Dobbs all built on this framework.</div>
+            </div>
+        </div>
+
+        <div class="question-card" id="q-dp7">
+            <div class="q-number">Due Process Q7</div>
+            <div class="q-text">The incorporation doctrine provides that:</div>
+            <div class="options">
+                <button class="option-btn" onclick="answer('dp7',this,0)">A. All Bill of Rights protections automatically apply to the states</A>
+                <button class="option-btn" onclick="answer('dp7',this,1)">B. Most (but not all) Bill of Rights protections apply to the states through the Fourteenth Amendment's Due Process Clause, when fundamental to ordered liberty</B>
+                <button class="option-btn" onclick="answer('dp7',this,2)">C. States can ignore the Bill of Rights entirely</C>
+                <button class="option-btn" onclick="answer('dp7',this,3)">D. The Bill of Rights only applies to the federal government, and states can violate them without limit</D>
+            </div>
+            <div class="explanation" id="exp-dp7">
+                <strong>B is correct.</strong> The <strong>incorporation doctrine</strong> holds that most Bill of Rights protections are incorporated into the Fourteenth Amendment's Due Process Clause and thus apply to the states. The test: a right is incorporated if it is fundamental to ordered liberty and deeply rooted in the nation's history and traditions. Most Bill of Rights protections are incorporated. Exceptions: the Second Amendment right to jury trial in civil cases, the Excessive Fines Clause, and the Third Amendment quartering of soldiers are not fully incorporated.
+            </div>
+        </div>
+
+        <div class="question-card" id="q-dp8">
+            <div class="q-number">Due Process Q8</div>
+            <div class="q-hypo">A state law prohibits abortions after 15 weeks of pregnancy. The law has some exceptions for health emergencies but not for fetal abnormalities or rape/incest.</div>
+            <div class="q-text">Following Dobbs v. Jackson Women's Health Organization (2022), is this law likely constitutional?</div>
+            <div class="options">
+                <button class="option-btn" onclick="answer('dp8',this,0)">A. No — Roe and Casey established an unqualified right to abortion</A>
+                <button class="option-btn" onclick="answer('dp8',this,1)">B. Yes — Dobbs overruled Roe and Casey, holding that abortion is not a fundamental right, and states can regulate abortion substantially</B>
+                <button class="option-btn" onclick="answer('dp8',this,2)">C. No — strict scrutiny applies to any abortion restriction</C>
+                <button class="option-btn" onclick="answer('dp8',this,3)">D. Yes, but only in rural areas</D>
+            </div>
+            <div class="explanation" id="exp-dp8">
+                <strong>B is correct.</strong> Dobbs v. Jackson Women's Health Organization (June 2022) overruled Roe v. Wade (1973) and Planned Parenthood v. Casey (1992). Dobbs held that the Constitution does not protect a right to abortion. This returned abortion regulation to the states. States can now ban abortion entirely, restrict it significantly (like the 15-week ban), or protect it — the choice is theirs. Rational basis review applies to abortion restrictions (not strict scrutiny). This is a seismic shift in constitutional law affecting fundamental rights doctrine.
+                <div class="exam-tip">Dobbs is very recent but crucial for 1L exams. Know: abortion is no longer a federally protected right; states can regulate heavily; rational basis applies. This may affect other privacy/fundamental rights cases, but the Court has not (yet) overruled other privacy protections like contraception or marriage equality.</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== EQUAL PROTECTION (10 questions) ==================== -->
+    <div class="quiz-section" id="section-equal-protection">
+        <div class="section-header">
+            <h2>Equal Protection</h2>
+            <p>Three tiers of scrutiny, suspect classifications, quasi-suspect, affirmative action, discriminatory intent vs. impact.</p>
+            <div class="progress-mini"><div class="progress-mini-fill" id="progress-equal-protection" style="width:0%"></div></div>
+        </div>
+
+        <div class="question-card" id="q-ep1">
+            <div class="q-number">Equal Protection Q1</div>
+            <div class="q-text">The Equal Protection Clause of the Fourteenth Amendment provides that states shall not deny to any person equal protection of the laws. This means:</div>
+            <div class="options">
+                <button class="option-btn" onclick="answer('ep1',this,0)">A. All people must be treated identically in all respects</A>
+                <button class="option-btn" onclick="answer('ep1',this,1)">B. Laws must apply equally to all people, and classifications must be rational and serve legitimate purposes; some classifications are more strictly scrutinized than others</B>
+                <button class="option-btn" onclick="answer('ep1',this,2)">C. States can classify people however they want as long as they use the same classification rule for everyone</C>
+                <button class="option-btn" onclick="answer('ep1',this,3)">D. Economic inequality is unconstitutional</D>
+            </div>
+            <div class="explanation" id="exp-ep1">
+                <strong>B is correct.</strong> Equal Protection does NOT require identical treatment, but rather requires that classification SCHEMES be rational and be applied consistently. The level of scrutiny depends on the type of classification: <strong>Strict scrutiny</strong> for suspect classes (race, national origin), <strong>intermediate scrutiny</strong> for quasi-suspect classes (gender), and <strong>rational basis</strong> for all others. This tiered approach is the structure of Equal Protection analysis.
+            </div>
+        </div>
+
+        <div class="question-card" id="q-ep2">
+            <div class="q-number">Equal Protection Q2</div>
+            <div class="q-text">Strict scrutiny requires that a law:</div>
+            <div class="options">
+                <button class="option-btn" onclick="answer('ep2',this,0)">A. Be rationally related to a legitimate government purpose</A>
+                <button class="option-btn" onclick="answer('ep2',this,1)">B. Be narrowly tailored to achieve a compelling government interest using the least restrictive means</B>
+                <button class="option-btn" onclick="answer('ep2',this,2)">C. Be substantially related to an important government objective</C>
+                <button class="option-btn" onclick="answer('ep2',this,3)">D. Have been applied identically throughout the state's history</D>
+            </div>
+            <div class="explanation" id="exp-ep2">
+                <strong>B is correct.</strong> <strong>Strict scrutiny</strong> is the most rigorous level of review. The law must: (1) serve a <strong>compelling government interest</strong>, and (2) be <strong>narrowly tailored</strong> to achieve that interest (using the least restrictive means). This standard is very hard to meet. Rational basis (C is intermediate scrutiny) requires only a rational relationship to a legitimate interest. Strict scrutiny is applied to suspect classifications (race, national origin).
+                <div class="exam-tip">Three tiers: Strict (compelling + narrowly tailored), Intermediate (important + substantially related), Rational (legitimate + rational). Remember them cold. This is the skeleton of every Equal Protection case.</div>
+            </div>
+        </div>
+
+        <div class="question-card" id="q-ep3">
+            <div class="q-number">Equal Protection Q3</div>
+            <div class="q-text">Which of the following is a SUSPECT CLASSIFICATION that triggers strict scrutiny?</div>
+            <div class="options">
+                <button class="option-btn" onclick="answer('ep3',this,0)">A. Gender</A>
+                <button class="option-btn" onclick="answer('ep3',this,1)">B. National origin</B>
+                <button class="option-btn" onclick="answer('ep3',this,2)">C. Age</C>
+                <button class="option-btn" onclick="answer('ep3',this,3)">D. Disability</D>
+            </div>
+            <div class="explanation" id="exp-ep3">
+                <strong>B is correct.</strong> The <strong>suspect classifications</strong> (strict scrutiny) are: (1) Race, (2) National origin, (3) Alienage (in some contexts). <strong>Quasi-suspect classifications</strong> (intermediate scrutiny) include: (1) Gender, (2) Illegitimacy. <strong>All others</strong> (age, disability, wealth) get rational basis. Gender is quasi-suspect, not suspect. This distinction matters because it affects the level of review.
+            </div>
+        </div>
+
+        <div class="question-card" id="q-ep4">
+            <div class="q-number">Equal Protection Q4</div>
+            <div class="q-text">In Craig v. Boren, the Court held that gender classifications are subject to intermediate scrutiny, requiring that the classification be:</div>
+            <div class="options">
+                <button class="option-btn" onclick="answer('ep4',this,0)">A. Tailored to serve a compelling government interest</A>
+                <button class="option-btn" onclick="answer('ep4',this,1)">B. Substantially related to an important government objective</B>
+                <button class="option-btn" onclick="answer('ep4',this,2)">C. Rationally related to any conceivable legitimate interest</C>
+                <button class="option-btn" onclick="answer('ep4',this,3)">D. Not based on gender stereotypes</D>
+            </div>
+            <div class="explanation" id="exp-ep4">
+                <strong>B is correct.</strong> <strong>Intermediate scrutiny</strong> for gender (and other quasi-suspect classifications) requires: (1) an <strong>important government objective</strong>, and (2) a <strong>substantial relationship</strong> between the classification and the objective. In Craig, Oklahoma's law allowing beer sales to women at 18 but men at 21 failed because it was based on gender stereotypes and didn't substantially serve important objectives.
+            </div>
+        </div>
+
+        <div class="question-card" id="q-ep5">
+            <div class="q-number">Equal Protection Q5</div>
+            <div class="q-text">In Washington v. Davis, the Supreme Court held that:</div>
+            <div class="options">
+                <button class="option-btn" onclick="answer('ep5',this,0)">A. All laws with a disparate impact on racial groups are unconstitutional</A>
+                <button class="option-btn" onclick="answer('ep5',this,1)">B. Equal Protection requires proof of DISCRIMINATORY INTENT or PURPOSE, not merely a discriminatory effect or impact</B>
+                <button class="option-btn" onclick="answer('ep5',this,2)">C. Police hiring tests cannot be race-neutral</C>
+                <button class="option-btn" onclick="answer('ep5',this,3)">D. Disparate impact is irrelevant to Equal Protection analysis</D>
+            </div>
+            <div class="explanation" id="exp-ep5">
+                <strong>B is correct.</strong> Washington v. Davis (1976) is a critical case: it holds that the Equal Protection Clause requires <strong>discriminatory INTENT</strong> (or PURPOSE), not merely a discriminatory EFFECT or IMPACT. A facially neutral law that happens to have a disparate impact on a racial group does not violate Equal Protection without proof of intentional discrimination. This raises the burden on plaintiffs but makes intent central to Equal Protection law.
+                <div class="exam-tip">Intent vs. impact is the critical dividing line. A law that looks neutral but is intentionally applied in a discriminatory way, or is intentionally designed with a discriminatory purpose, violates Equal Protection. But neutral laws with incidental disparate impacts do not.</div>
+            </div>
+        </div>
+
+        <div class="question-card" id="q-ep6">
+            <div class="q-number">Equal Protection Q6</div>
+            <div class="q-text">In City of Richmond v. J.A. Croson Co., the Court held that affirmative action programs adopted by cities or states:</div>
+            <div class="options">
+                <button class="option-btn" onclick="answer('ep6',this,0)">A. Are always valid when they remedy past discrimination</A>
+                <button class="option-btn" onclick="answer('ep6',this,1)">B. Must meet strict scrutiny, requiring a compelling interest (past discrimination by that entity) and narrow tailoring, even when adopted to help minorities</B>
+                <button class="option-btn" onclick="answer('ep6',this,2)">C. Are per se unconstitutional</C>
+                <button class="option-btn" onclick="answer('ep6',this,3)">D. Are valid as long as they don't use rigid quotas</D>
+            </div>
+            <div class="explanation" id="exp-ep6">
+                <strong>B is correct.</strong> City of Richmond v. J.A. Croson Co. (1989) was a watershed moment: the Court held that affirmative action programs adopted by state/local governments must satisfy strict scrutiny, just like race classifications harming minorities. The compelling interest must be PAST DISCRIMINATION BY THAT SPECIFIC ENTITY (or a closely related entity), and the remedy must be narrowly tailored. This made affirmative action much harder to defend at the state/local level.
+            </div>
+        </div>
+
+        <div class="question-card" id="q-ep7">
+            <div class="q-number">Equal Protection Q7</div>
+            <div class="q-text">In Regents of the University of California v. Bakke, the Supreme Court held that:</div>
+            <div class="options">
+                <button class="option-btn" onclick="answer('ep7',this,0)">A. Universities cannot consider race in admissions at all</A>
+                <button class="option-btn" onclick="answer('ep7',this,1)">B. Universities can use race as one factor in admissions (among other factors) to achieve diversity, but cannot use rigid quotas or set-asides</B>
+                <button class="option-btn" onclick="answer('ep7',this,2)">C. Universities must use race to correct historical injustices regardless of individual circumstances</C>
+                <button class="option-btn" onclick="answer('ep7',this,3)">D. Race-conscious admissions are always unconstitutional</D>
+            </div>
+            <div class="explanation" id="exp-ep7">
+                <strong>B is correct.</strong> Bakke (1978) struck down UC Davis's rigid racial quota but allowed universities to consider race as ONE FACTOR among many in achieving educational diversity. This "holistic review" framework permitted some affirmative action but disallowed rigid set-asides or separate admissions tracks based on race. Bakke was the guiding precedent for nearly 45 years until...
+                <div class="exam-tip">Bakke said "some" affirmative action is okay (diversity is compelling, race as one factor is narrowly tailored). But in Students for Fair Admissions (2023), the Court restricted this further, striking down race-conscious admissions at Harvard and UNC.</div>
+            </div>
+        </div>
+
+        <div class="question-card" id="q-ep8">
+            <div class="q-number">Equal Protection Q8</div>
+            <div class="q-text">In Students for Fair Admissions v. Harvard (2023), the Supreme Court held that:</div>
+            <div class="options">
+                <button class="option-btn" onclick="answer('ep8',this,0)">A. Bakke's race-as-one-factor approach remains good law</A>
+                <button class="option-btn" onclick="answer('ep8',this,1)">B. Colleges and universities cannot use race as a factor in admissions; race-conscious admissions violate Equal Protection even when pursuing diversity</B>
+                <button class="option-btn" onclick="answer('ep8',this,2)">C. Only public universities are prohibited from race-conscious admissions; private universities can still use affirmative action</C>
+                <button class="option-btn" onclick="answer('ep8',this,3)">D. Students can sue if they believe race did not play a role in their rejection</D>
+            </div>
+            <div class="explanation" id="exp-ep8">
+                <strong>B is correct.</strong> Students for Fair Admissions (June 2023) overruled Grutter v. Bollinger (which had upheld diversity as a compelling interest) and sharply restricted Bakke. The Court held that colleges cannot use race as a factor in admissions, even to pursue the compelling interest of diversity. Race-conscious admissions violate the Equal Protection Clause (and Title VI for private institutions). This effectively ends race-based affirmative action in university admissions.
+                <div class="exam-tip">SFFA is very recent. Know: universities can no longer use race in admissions; diversity is no longer a compelling interest for admissions; students are assessed as individuals, not as members of racial groups. This is a major shift from Bakke and Grutter.</div>
+            </div>
+        </div>
+
+        <div class="question-card" id="q-ep9">
+            <div class="q-number">Equal Protection Q9</div>
+            <div class="q-text">In Village of Arlington Heights v. Metropolitan Housing Development Corp., the Court established how to prove discriminatory intent/purpose in cases involving facially neutral laws. The court considers:</div>
+            <div class="options">
+                <button class="option-btn" onclick="answer('ep9',this,0)">A. The disparate impact of the law on racial minorities</A>
+                <button class="option-btn" onclick="answer('ep9',this,1)">B. The historical background, specific sequence of events, departures from normal procedure, and contemporary statements by decision-makers as circumstantial evidence of discriminatory purpose</B>
+                <button class="option-btn" onclick="answer('ep9',this,2)">C. Only explicit admissions of racial motivation</C>
+                <button class="option-btn" onclick="answer('ep9',this,3)">D. The economic burden on the affected group</D>
+            </div>
+            <div class="explanation" id="exp-ep9">
+                <strong>B is correct.</strong> Arlington Heights (1977) provides a multi-factor test for proving discriminatory intent when a law is facially neutral: (1) the law's disproportionate impact, (2) the historical background of discrimination, (3) the specific sequence of events and timing, (4) departures from normal procedures, and (5) contemporary statements/minutes by decision-makers. Courts look for circumstantial evidence of discriminatory purpose since explicit admissions are rare. Disparate impact alone is insufficient under Washington v. Davis, but it can be corroborating evidence.
+            </div>
+        </div>
+
+        <div class="question-card" id="q-ep10">
+            <div class="q-number">Equal Protection Q10</div>
+            <div class="q-text">Which of the following would likely be evaluated under RATIONAL BASIS review?</div>
+            <div class="options">
+                <button class="option-btn" onclick="answer('ep10',this,0)">A. A state law prohibiting interracial marriage</A>
+                <button class="option-btn" onclick="answer('ep10',this,1)">B. A state law requiring that only women can become nurses</B>
+                <button class="option-btn" onclick="answer('ep10',this,2)">C. A state law setting retirement benefits based on years of service</C>
+                <button class="option-btn" onclick="answer('ep10',this,3)">D. A state law limiting voting to people of a particular religion</D>
+            </div>
+            <div class="explanation" id="exp-ep10">
+                <strong>C is correct.</strong> A law classifying based on years of service (age or tenure) is not based on a suspect or quasi-suspect classification, so it gets rational basis review. A is race (suspect — strict scrutiny). B is gender (quasi-suspect — intermediate scrutiny). D is religion (also triggers higher scrutiny under the First Amendment). Rational basis applies to economic/social classifications not involving protected categories. Under rational basis, almost everything passes.
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== FIRST AMENDMENT (8 questions) ==================== -->
+    <div class="quiz-section" id="section-first-amendment">
+        <div class="section-header">
+            <h2>First Amendment</h2>
+            <p>Free speech (content-based/neutral, strict/intermediate scrutiny), unprotected speech, symbolic speech, free exercise, establishment clause.</p>
+            <div class="progress-mini"><div class="progress-mini-fill" id="progress-first-amendment" style="width:0%"></div></div>
+        </div>
+
+        <div class="question-card" id="q-fa1">
+            <div class="q-number">First Amendment Q1</div>
+            <div class="q-text">The First Amendment protects freedom of speech, but some categories of speech receive no protection. Which of the following IS an unprotected category?</div>
+            <div class="options">
+                <button class="option-btn" onclick="answer('fa1',this,0)">A. Political criticism of government officials</A>
+                <button class="option-btn" onclick="answer('fa1',this,1)">B. True threats — statements where the speaker intends to communicate a serious intent to commit an act of violence</B>
+                <button class="option-btn" onclick="answer('fa1',this,2)">C. Commentary on religious practices</C>
+                <button class="option-btn" onclick="answer('fa1',this,3)">D. Academic hypothetical discussion of crime</D>
+            </div>
+            <div class="explanation" id="exp-fa1">
+                <strong>B is correct.</strong> <strong>True threats</strong> are not protected speech. These are statements where the speaker intends to communicate a serious intent to commit an act of violence against an identifiable person or group. Other unprotected categories include: incitement to imminent lawless action (Brandenburg test), fighting words, obscenity (Miller test), and child sexual abuse material. The government cannot punish speech merely because it's offensive, critical, or controversial.
+                <div class="exam-tip">Know the unprotected categories cold: true threats, incitement (Brandenburg), fighting words, obscenity (Miller), and CSAM. Everything else is protected (though it can be regulated with adequate justification).</div>
+            </div>
+        </div>
+
+        <div class="question-card" id="q-fa2">
+            <div class="q-number">First Amendment Q2</div>
+            <div class="q-text">Under Brandenburg v. Ohio, speech constituting incitement to imminent lawless action:</div>
+            <div class="options">
+                <button class="option-btn" onclick="answer('fa2',this,0)">A. Can be banned simply because it expresses a political view that might lead to violence</A>
+                <button class="option-btn" onclick="answer('fa2',this,1)">B. Can be banned only if it is directed to inciting or producing imminent lawless action, AND is likely to incite or produce such action</B>
+                <button class="option-btn" onclick="answer('fa2',this,2)">C. Is always protected because it is merely advocacy</C>
+                <button class="option-btn" onclick="answer('fa2',this,3)">D. Is prohibited if there is any possibility someone might commit violence</D>
+            </div>
+            <div class="explanation" id="exp-fa2">
+                <strong>B is correct.</strong> Brandenburg v. Ohio (1969) established the <strong>incitement test</strong>: speech can be punished as incitement only if it: (1) is <strong>directed to</strong> inciting or producing <strong>imminent lawless action</strong>, AND (2) is <strong>likely to incite or produce</strong> such action. This is a very protective standard. Mere abstract advocacy of violence is protected. The speech must be directed at immediate action, not future possibility.
+            </div>
+        </div>
+
+        <div class="question-card" id="q-fa3">
+            <div class="q-number">First Amendment Q3</div>
+            <div class="q-text">Content-based restrictions on speech (laws that target speech based on its subject matter or message) are subject to:</div>
+            <div class="options">
+                <button class="option-btn" onclick="answer('fa3',this,0)">A. Rational basis review</A>
+                <button class="option-btn" onclick="answer('fa3',this,1)">B. Intermediate scrutiny</B>
+                <button class="option-btn" onclick="answer('fa3',this,2)">C. Strict scrutiny — the restriction must serve a compelling government interest and be narrowly tailored</C>
+                <button class="option-btn" onclick="answer('fa3',this,3)">D. No review — the government can restrict speech content as it wishes</D>
+            </div>
+            <div class="explanation" id="exp-fa3">
+                <strong>C is correct.</strong> <strong>Content-based restrictions</strong> (laws that target speech based on subject matter or message — e.g., "no speech about X") trigger <strong>strict scrutiny</strong>. The government must show a compelling interest and narrow tailoring. This applies even if the content-based restriction is not motivated by hostility to the message (unless it targets a narrow unprotected category like obscenity). Content-NEUTRAL regulations (e.g., time/place/manner restrictions, anti-noise ordinances) get intermediate scrutiny.
+                <div class="exam-tip">Content-based = strict scrutiny. Content-neutral = intermediate. Always identify whether the law targets speech based on its message/subject matter or whether it applies regardless of message.</div>
+            </div>
+        </div>
+
+        <div class="question-card" id="q-fa4">
+            <div class="q-number">First Amendment Q4</div>
+            <div class="q-text">In Texas v. Johnson, the Court held that burning the American flag as political protest:</div>
+            <div class="options">
+                <button class="option-btn" onclick="answer('fa4',this,0)">A. Is not a form of speech protected by the First Amendment</A>
+                <button class="option-btn" onclick="answer('fa4',this,1)">B. Is "symbolic speech" protected by the First Amendment, and a law punishing flag burning to preserve the flag's symbolic value violates the First Amendment</B>
+                <button class="option-btn" onclick="answer('fa4',this,2)">C. Can be punished if it offends many citizens</C>
+                <button class="option-btn" onclick="answer('fa4',this,3)">D. Is protected only if done politely and does not disturb the peace</D>
+            </div>
+            <div class="explanation" id="exp-fa4">
+                <strong>B is correct.</strong> Texas v. Johnson (1989) established that burning the flag is <strong>symbolic speech</strong> protected by the First Amendment. The law punishing flag burning was content-based (it targeted the message of protest) and failed strict scrutiny. The government's interest in preserving the flag's symbolic value as a symbol of national unity does not justify restricting the speech. This remains controversial but is settled law.
+                <div class="exam-tip">The Court uses the O'Brien test for symbolic speech: a content-neutral law that incidentally affects expressive conduct is valid if it serves a significant interest not aimed at suppressing expression and is narrowly tailored. But Texas v. Johnson found the flag burning law was content-based, so it needed strict scrutiny and failed.</div>
+            </div>
+        </div>
+
+        <div class="question-card" id="q-fa5">
+            <div class="q-number">First Amendment Q5</div>
+            <div class="q-text">Under the Miller test, obscene material:</div>
+            <div class="options">
+                <button class="option-btn" onclick="answer('fa5',this,0)">A. Includes any sexually explicit material</A>
+                <button class="option-btn" onclick="answer('fa5',this,1)">B. Meets a three-part test: the average person would find it appeals to prurient interest, it depicts sexual conduct in a patently offensive way, and it lacks serious literary/artistic/political value</B>
+                <button class="option-btn" onclick="answer('fa5',this,2)">C. Is protected by the First Amendment unless it causes direct harm</C>
+                <button class="option-btn" onclick="answer('fa5',this,3)">D. Can be determined by consensus without any legal standard</D>
+            </div>
+            <div class="explanation" id="exp-fa5">
+                <strong>B is correct.</strong> Miller v. California (1973) established the <strong>Miller test</strong> for obscenity: speech is obscene only if: (1) an average person applying contemporary community standards would find it appeals to prurient (lascivious) interest, (2) it depicts sexual conduct in a patently offensive way, AND (3) it lacks serious literary, artistic, political, or scientific value. All three prongs must be met. Obscenity is NOT protected speech, but merely sexually explicit material that is not obscene IS protected.
+            </div>
+        </div>
+
+        <div class="question-card" id="q-fa6">
+            <div class="q-number">First Amendment Q6</div>
+            <div class="q-text">The Free Exercise Clause protects the right to practice religion, but the government can restrict religious practices if:</div>
+            <div class="options">
+                <button class="option-btn" onclick="answer('fa6',this,0)">A. The majority finds the practice offensive</A>
+                <button class="option-btn" onclick="answer('fa6',this,1)">B. The restriction is a neutral law of general applicability that is not aimed at religion and substantially burdens religious exercise (Employment Division v. Smith)</B>
+                <button class="option-btn" onclick="answer('fa6',this,2)">C. The government can never restrict religious practices</C>
+                <button class="option-btn" onclick="answer('fa6',this,3)">D. The restriction passes rational basis review</D>
+            </div>
+            <div class="explanation" id="exp-fa6">
+                <strong>B is correct.</strong> Employment Division v. Smith (1990) held that a neutral law of general applicability that substantially burdens religious exercise does not violate the Free Exercise Clause (no strict scrutiny applies). But laws that TARGET religion or give religious groups special exemptions face strict scrutiny. Congress responded by enacting the Religious Freedom Restoration Act (RFRA), which requires strict scrutiny even for neutral laws that substantially burden religious exercise.
+                <div class="exam-tip">Smith = neutral laws of general applicability don't need strict scrutiny. RFRA = federal law requires strict scrutiny even for neutral laws that substantially burden religion. This is a key shift in religious liberty law.</div>
+            </div>
+        </div>
+
+        <div class="question-card" id="q-fa7">
+            <div class="q-number">First Amendment Q7</div>
+            <div class="q-text">The Establishment Clause prevents Congress from establishing a religion. Under the Lemon test (though its status has been questioned in recent cases), a law violates the Establishment Clause if:</div>
+            <div class="options">
+                <button class="option-btn" onclick="answer('fa7',this,0)">A. It benefits any religious organization or religious people</A>
+                <button class="option-btn" onclick="answer('fa7',this,1)">B. It lacks a secular purpose, has a primary effect of advancing religion, or creates excessive entanglement between government and religion</B>
+                <button class="option-btn" onclick="answer('fa7',this,2)">C. It treats religions unequally</C>
+                <button class="option-btn" onclick="answer('fa7',this,3)">D. It was enacted by legislators who are religious</D>
+            </div>
+            <div class="explanation" id="exp-fa7">
+                <strong>B is correct.</strong> Lemon v. Kurtzman (1971) established the three-part test: A law violates the Establishment Clause if: (1) it lacks a <strong>secular purpose</strong>, (2) its <strong>primary effect</strong> is to advance or inhibit religion, OR (3) it creates <strong>excessive entanglement</strong> between government and religion. Recent cases (Kennedy v. Bremerton School District, 2022) have questioned Lemon and applied new approaches, but Lemon remains important for understanding Establishment Clause doctrine.
+            </div>
+        </div>
+
+        <div class="question-card" id="q-fa8">
+            <div class="q-number">First Amendment Q8</div>
+            <div class="q-text">In Kennedy v. Bremerton School District (2022), the Supreme Court held that:</div>
+            <div class="options">
+                <button class="option-btn" onclick="answer('fa8',this,0)">A. Schools can prohibit all religious expression by employees</A>
+                <button class="option-btn" onclick="answer('fa8',this,1)">B. A public school coach's post-game prayer with students is protected religious exercise under the Free Exercise Clause, and the school violated his rights by prohibiting it</B>
+                <button class="option-btn" onclick="answer('fa8',this,2)">C. The Establishment Clause prohibits any religious speech at public schools</C>
+                <button class="option-btn" onclick="answer('fa8',this,3)">D. Teachers have no First Amendment rights to religious expression</D>
+            </div>
+            <div class="explanation" id="exp-fa8">
+                <strong>B is correct.</strong> Kennedy v. Bremerton School District (June 2022) held that a public school violated a coach's Free Exercise Clause and Free Speech rights by prohibiting his post-game prayer with students at the 50-yard line. The Court emphasized that individual religious exercise (not school-sponsored prayer) is protected, and schools cannot discriminate against religious speech. This represents a major shift away from strict Establishment Clause review toward protection of individual religious expression.
+                <div class="exam-tip">Kennedy is recent and significant. The Court moved away from Lemon toward a "historical practices" and individual religious freedom approach. Post-Kennedy, the Establishment Clause is much narrower, and Free Exercise/Free Speech protections for religious expression are much broader.</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== STATE ACTION (5 questions) ==================== -->
+    <div class="quiz-section" id="section-state-action">
+        <div class="section-header">
+            <h2>State Action & 14th Amendment</h2>
+            <p>State action doctrine, public function exception, entanglement/nexus test, Section 5 enforcement power.</p>
+            <div class="progress-mini"><div class="progress-mini-fill" id="progress-state-action" style="width:0%"></div></div>
+        </div>
+
+        <div class="question-card" id="q-sa1">
+            <div class="q-number">State Action Q1</div>
+            <div class="q-text">The state action doctrine requires that constitutional protections (especially the Fourteenth Amendment) apply to:</div>
+            <div class="options">
+                <button class="option-btn" onclick="answer('sa1',this,0)">A. All discrimination, whether by government or private actors</A>
+                <button class="option-btn" onclick="answer('sa1',this,1)">B. Only discrimination by the government (or private actors acting "under color of" state law)</B>
+                <button class="option-btn" onclick="answer('sa1',this,2)">C. Discrimination by public schools but not private schools</C>
+                <button class="option-btn" onclick="answer('sa1',this,3)">D. Only federal government action, not state action</D>
+            </div>
+            <div class="explanation" id="exp-sa1">
+                <strong>B is correct.</strong> The <strong>state action doctrine</strong> is fundamental: the Fourteenth Amendment constrains only STATE action, not purely private action. A private restaurant can refuse service to anyone (absent statutory antidiscrimination laws), but a state-owned restaurant cannot discriminate based on race. The Constitution protects against government action, not private discrimination. However, if a private party acts "under color of state law" or with state involvement, state action may be found.
+                <div class="exam-tip">State action is the gatekeeping doctrine. No state action = no constitutional violation. The question is always: is there government involvement? If not, the Constitution doesn't apply (though federal statutes like the Civil Rights Act might).</div>
+            </div>
+        </div>
+
+        <div class="question-card" id="q-sa2">
+            <div class="q-number">State Action Q2</div>
+            <div class="q-text">The public function exception to the state action requirement provides that:</div>
+            <div class="options">
+                <button class="option-btn" onclick="answer('sa2',this,0)">A. Private actors performing functions traditionally reserved to government may be treated as state actors</A>
+                <button class="option-btn" onclick="answer('sa2',this,1)">B. Any function performed by private actors is immune from constitutional scrutiny</B>
+                <button class="option-btn" onclick="answer('sa2',this,2)">C. All government functions must be performed by the government itself</C>
+                <button class="option-btn" onclick="answer('sa2',this,3)">D. Private actors performing public services are always government actors</D>
+            </div>
+            <div class="explanation" id="exp-sa2">
+                <strong>A is correct.</strong> The <strong>public function exception</strong> allows courts to find that a private actor is a "state actor" if the private actor is performing a function that is traditionally exclusively reserved to the government. For example: private election administration (not government agency). But courts apply this narrowly. Running a shopping mall, even if open to the public, is typically not a traditional government function, so mall owners are not state actors.
+            </div>
+        </div>
+
+        <div class="question-card" id="q-sa3">
+            <div class="q-number">State Action Q3</div>
+            <div class="q-text">The entanglement/nexus test for state action asks whether there is sufficient government involvement with a private actor that the private actor's conduct can be attributed to the state. Which factor is NOT typically considered?</div>
+            <div class="options">
+                <button class="option-btn" onclick="answer('sa3',this,0)">A. Whether the government compelled or coerced the private action</A>
+                <button class="option-btn" onclick="answer('sa3',this,1)">B. Whether the government provided funding or significant assistance</B>
+                <button class="option-btn" onclick="answer('sa3',this,2)">C. Whether the private actor charges prices the government thinks are too high</C>
+                <button class="option-btn" onclick="answer('sa3',this,3)">D. Whether the government endorsed, encouraged, or ratified the private action</D>
+            </div>
+            <div class="explanation" id="exp-sa3">
+                <strong>C is correct.</strong> Courts look for substantial government involvement in the private action: (1) compulsion/coercion, (2) funding/assistance, (3) encouragement/endorsement, (4) regulatory control. But the mere fact that a private actor charges prices deemed too high is not relevant to state action analysis. A is a typical factor (e.g., was the state coercing the discrimination?), B is relevant (if the government is funding it, it's more likely state action), D is relevant (government endorsement can support state action finding).
+            </div>
+        </div>
+
+        <div class="question-card" id="q-sa4">
+            <div class="q-number">State Action Q4</div>
+            <div class="q-text">Section 5 of the Fourteenth Amendment gives Congress power to enforce the amendment by appropriate legislation. In City of Boerne v. Flores, the Court limited this power by holding that:</div>
+            <div class="options">
+                <button class="option-btn" onclick="answer('sa4',this,0)">A. Congress can create entirely new rights beyond those in the Fourteenth Amendment</A>
+                <button class="option-btn" onclick="answer('sa4',this,1)">B. Congress's Section 5 legislation must have a congruence and proportionality between the means and the established constitutional violation being addressed</B>
+                <button class="option-btn" onclick="answer('sa4',this,2)">C. Congress has unlimited power to enforce the Fourteenth Amendment</C>
+                <button class="option-btn" onclick="answer('sa4',this,3)">D. Congress cannot enact any civil rights legislation</D>
+            </div>
+            <div class="explanation" id="exp-sa4">
+                <strong>B is correct.</strong> City of Boerne v. Flores (1997) established the <strong>congruence and proportionality test</strong> for Section 5 legislation. Congress can enforce the Fourteenth Amendment but cannot use Section 5 to redefine or expand the substantive rights. The means must be congruent with and proportionate to the constitutional violation. If Congress goes too far beyond remedying proven violations, courts can strike down Section 5 legislation as exceeding Congress's power.
+                <div class="exam-tip">Section 5 is Congress's tool to enforce the Fourteenth Amendment. But it's not unlimited. Congress cannot use Section 5 to create new rights or regulate beyond the scope of constitutional violations. Congruence and proportionality is the limit.</div>
+            </div>
+        </div>
+
+        <div class="question-card" id="q-sa5">
+            <div class="q-number">State Action Q5</div>
+            <div class="q-text">Which of the following would MOST likely be found to involve state action?</div>
+            <div class="options">
+                <button class="option-btn" onclick="answer('sa5',this,0)">A. A private restaurant's decision to refuse service to customers based on race</A>
+                <button class="option-btn" onclick="answer('sa5',this,1)">B. A private nursing home that receives substantial Medicare/Medicaid funding and operates under extensive state regulation, discriminating against patients based on race</B>
+                <button class="option-btn" onclick="answer('sa5',this,2)">C. A privately owned newspaper rejecting an advertisement based on political views</C>
+                <button class="option-btn" onclick="answer('sa5',this,3)">D. A private company's employment discrimination policy not involving government</D>
+            </div>
+            <div class="explanation" id="exp-sa5">
+                <strong>B is correct.</strong> State action can be found when: (1) the government subsidizes/funds the private actor (Medicare/Medicaid), AND (2) the government extensively regulates the private actor. The combination of significant government funding + control can support a state action finding, especially for discrimination. A private restaurant that refuses service (without government involvement) is not state action. A newspaper's editorial discretion is not state action. But a government-funded, heavily regulated nursing home discriminating would likely be found to involve state action.
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<script>
+    // State management
+    const state = {
+        answers: {},
+        score: 0,
+        total: 0,
+        streak: 0,
+        bestStreak: 0
+    };
+
+    const correctAnswers = {
+        jr1: 1, jr2: 1, jr3: 1, jr4: 3, jr5: 2, jr6: 1, jr7: 1,
+        cp1: 1, cp2: 1, cp3: 1, cp4: 1, cp5: 1, cp6: 1, cp7: 1, cp8: 1,
+        fs1: 0, fs2: 3, fs3: 1, fs4: 1, fs5: 1, fs6: 1, fs7: 1,
+        sp1: 0, sp2: 1, sp3: 1, sp4: 1, sp5: 1, sp6: 2,
+        dp1: 1, dp2: 1, dp3: 1, dp4: 1, dp5: 2, dp6: 1, dp7: 1, dp8: 1,
+        ep1: 1, ep2: 1, ep3: 1, ep4: 1, ep5: 1, ep6: 1, ep7: 1, ep8: 1, ep9: 1, ep10: 2,
+        fa1: 1, fa2: 1, fa3: 2, fa4: 1, fa5: 1, fa6: 1, fa7: 1, fa8: 1,
+        sa1: 1, sa2: 0, sa3: 2, sa4: 1, sa5: 1
+    };
+
+    const sections = ['judicial-review', 'congress', 'federalism', 'separation', 'due-process', 'equal-protection', 'first-amendment', 'state-action'];
+    const sectionCounts = {
+        'judicial-review': 7, 'congress': 8, 'federalism': 7, 'separation': 6,
+        'due-process': 8, 'equal-protection': 10, 'first-amendment': 8, 'state-action': 5
+    };
+
+    // Load saved state
+    function loadState() {
+        try {
+            const saved = JSON.parse(localStorage.getItem('conlawQuizState') || '{}');
+            if (saved.answers) {
+                state.answers = saved.answers;
+                state.score = saved.score || 0;
+                state.total = saved.total || 0;
+                state.streak = saved.streak || 0;
+                state.bestStreak = saved.bestStreak || 0;
+
+                // Restore visual state for answered questions
+                Object.keys(saved.answers).forEach(qId => {
+                    const { selectedIdx, correct } = saved.answers[qId];
+                    const card = document.getElementById('q-' + qId);
+                    if (!card) return;
+                    const buttons = card.querySelectorAll('.option-btn');
+                    buttons.forEach((btn, idx) => {
+                        btn.classList.add('disabled');
+                        if (idx === selectedIdx) {
+                            btn.classList.add('selected', correct ? 'correct' : 'wrong');
+                        }
+                        if (idx === correctAnswers[qId] && !correct) {
+                            btn.classList.add('show-correct');
+                        }
+                    });
+                    card.classList.add(correct ? 'answered-correct' : 'answered-wrong');
+                    document.getElementById('exp-' + qId).classList.add('visible');
+                });
+            }
+        } catch (e) {}
+        updateDisplay();
+    }
+
+    function saveState() {
+        try {
+            localStorage.setItem('conlawQuizState', JSON.stringify(state));
+        } catch (e) {}
+    }
+
+    function answer(qId, btn, idx) {
+        if (state.answers[qId]) return; // already answered
+
+        const correct = idx === correctAnswers[qId];
+        state.answers[qId] = { selectedIdx: idx, correct };
+        state.total++;
+
+        if (correct) {
+            state.score++;
+            state.streak++;
+            if (state.streak > state.bestStreak) state.bestStreak = state.streak;
+            btn.classList.add('selected', 'correct');
+        } else {
+            state.streak = 0;
+            btn.classList.add('selected', 'wrong');
+            // Show correct answer
+            const card = document.getElementById('q-' + qId);
+            card.querySelectorAll('.option-btn')[correctAnswers[qId]].classList.add('show-correct');
+        }
+
+        // Disable all buttons
+        const card = document.getElementById('q-' + qId);
+        card.querySelectorAll('.option-btn').forEach(b => b.classList.add('disabled'));
+        card.classList.add(correct ? 'answered-correct' : 'answered-wrong');
+
+        // Show explanation
+        document.getElementById('exp-' + qId).classList.add('visible');
+
+        updateDisplay();
+        saveState();
+    }
+
+    function updateDisplay() {
+        document.getElementById('score-display').textContent = `${state.score} / ${state.total} correct`;
+        document.getElementById('streak-display').textContent = `🔥 Streak: ${state.streak}` + (state.bestStreak > state.streak ? ` (Best: ${state.bestStreak})` : '');
+
+        // Update badges and progress bars
+        sections.forEach(sec => {
+            const prefix = sec === 'judicial-review' ? 'jr' : sec === 'congress' ? 'cp' : sec === 'federalism' ? 'fs' : sec === 'separation' ? 'sp' : sec === 'due-process' ? 'dp' : sec === 'equal-protection' ? 'ep' : sec === 'first-amendment' ? 'fa' : 'sa';
+            let answered = 0;
+            const total = sectionCounts[sec];
+            for (let i = 1; i <= total; i++) {
+                if (state.answers[prefix + i]) answered++;
+            }
+            const badge = document.getElementById('badge-' + sec);
+            if (badge) badge.textContent = `${answered}/${total}`;
+            const progress = document.getElementById('progress-' + sec);
+            if (progress) progress.style.width = (answered / total * 100) + '%';
+        });
+    }
+
+    function switchSection(sec) {
+        document.querySelectorAll('.quiz-section').forEach(el => el.classList.remove('active'));
+        document.querySelectorAll('.tab-btn').forEach(el => el.classList.remove('active'));
+        document.getElementById('section-' + sec).classList.add('active');
+        // Find the right tab button
+        const tabs = document.querySelectorAll('.tab-btn');
+        tabs.forEach(t => {
+            if (t.textContent.toLowerCase().includes(sec.split('-')[0])) t.classList.add('active');
+        });
+    }
+
+    function jumpToNextUnanswered() {
+        for (const sec of sections) {
+            const prefix = sec === 'judicial-review' ? 'jr' : sec === 'congress' ? 'cp' : sec === 'federalism' ? 'fs' : sec === 'separation' ? 'sp' : sec === 'due-process' ? 'dp' : sec === 'equal-protection' ? 'ep' : sec === 'first-amendment' ? 'fa' : 'sa';
+            for (let i = 1; i <= sectionCounts[sec]; i++) {
+                if (!state.answers[prefix + i]) {
+                    switchSection(sec);
+                    setTimeout(() => {
+                        document.getElementById('q-' + prefix + i).scrollIntoView({ behavior: 'smooth', block: 'center' });
+                    }, 100);
+                    return;
+                }
+            }
+        }
+        alert('🎉 You\'ve answered all 59 questions! Hit "Reset All" to try again.');
+    }
+
+    function resetAllQuizzes() {
+        if (!confirm('Reset all quiz progress? This cannot be undone.')) return;
+        state.answers = {};
+        state.score = 0;
+        state.total = 0;
+        state.streak = 0;
+        state.bestStreak = 0;
+        localStorage.removeItem('conlawQuizState');
+
+        // Reset all visual states
+        document.querySelectorAll('.question-card').forEach(card => {
+            card.classList.remove('answered-correct', 'answered-wrong');
+        });
+        document.querySelectorAll('.option-btn').forEach(btn => {
+            btn.classList.remove('selected', 'correct', 'wrong', 'show-correct', 'disabled');
+        });
+        document.querySelectorAll('.explanation').forEach(exp => {
+            exp.classList.remove('visible');
+        });
+        updateDisplay();
+    }
+
+    // Pomodoro timer
+    let timerInterval = null;
+    let timerSeconds = 25 * 60;
+
+    function startTimer() {
+        if (timerInterval) return;
+        timerInterval = setInterval(() => {
+            timerSeconds--;
+            if (timerSeconds <= 0) {
+                clearInterval(timerInterval);
+                timerInterval = null;
+                timerSeconds = 0;
+                alert('⏰ Pomodoro complete! Take a 5-minute break.');
+            }
+            updateTimerDisplay();
+        }, 1000);
+    }
+
+    function pauseTimer() {
+        clearInterval(timerInterval);
+        timerInterval = null;
+    }
+
+    function resetTimer() {
+        pauseTimer();
+        timerSeconds = 25 * 60;
+        updateTimerDisplay();
+    }
+
+    function updateTimerDisplay() {
+        const mins = Math.floor(timerSeconds / 60);
+        const secs = timerSeconds % 60;
+        document.getElementById('timer').textContent = `${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
+    }
+
+    // Init
+    loadState();
+</script>
+</body>
+</html>

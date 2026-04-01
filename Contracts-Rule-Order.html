@@ -1,0 +1,608 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Contracts Rule Sequence Trainer | Prof. Thomas</title>
+    <style>
+        :root {
+            --navy: #001a4d;
+            --deep-blue: #002266;
+            --dark-bg: #00102e;
+            --accent-gold: #fbbf24;
+            --accent-gold-dim: rgba(251,191,36,0.15);
+            --correct-green: #22c55e;
+            --wrong-red: #ef4444;
+            --light-gray: #cbd5e1;
+            --mid-gray: #64748b;
+            --white: #f8fafc;
+        }
+        * { margin:0; padding:0; box-sizing:border-box; }
+        body { font-family:'Segoe UI',Tahoma,Geneva,Verdana,sans-serif; background:var(--dark-bg); color:var(--white); min-height:100vh; }
+        .container { max-width:960px; margin:0 auto; padding:20px; }
+        a.back { color:var(--accent-gold); text-decoration:none; font-size:0.9em; }
+        a.back:hover { text-decoration:underline; }
+        header { text-align:center; padding:25px 20px; background:linear-gradient(135deg,var(--navy),var(--deep-blue)); border-bottom:3px solid var(--accent-gold); margin-bottom:25px; border-radius:0 0 12px 12px; }
+        header h1 { font-size:1.5em; color:var(--accent-gold); margin-bottom:4px; }
+        header p { color:var(--light-gray); font-size:0.88em; }
+
+        .tab-bar { display:flex; gap:0; margin-bottom:20px; border-radius:8px; overflow:hidden; border:2px solid var(--accent-gold); }
+        .tab-btn { flex:1; padding:12px; text-align:center; background:var(--navy); color:var(--light-gray); border:none; cursor:pointer; font-size:0.95em; font-weight:600; transition:all 0.2s; }
+        .tab-btn.active { background:var(--accent-gold); color:var(--navy); }
+        .tab-btn:hover:not(.active) { background:var(--deep-blue); color:var(--white); }
+
+        .step-sel { display:flex; flex-wrap:wrap; gap:6px; margin-bottom:18px; justify-content:center; }
+        .step-btn { padding:7px 13px; border-radius:6px; background:var(--navy); color:var(--light-gray); border:1px solid var(--mid-gray); cursor:pointer; font-size:0.82em; font-weight:600; transition:all 0.2s; }
+        .step-btn.active { background:var(--accent-gold); color:var(--navy); border-color:var(--accent-gold); }
+        .step-btn:hover:not(.active) { border-color:var(--accent-gold); color:var(--accent-gold); }
+
+        .challenge-area { background:var(--navy); border-radius:10px; padding:22px; border:1px solid rgba(251,191,36,0.2); margin-bottom:18px; }
+        .ch-title { font-size:1.1em; color:var(--accent-gold); font-weight:700; margin-bottom:4px; }
+        .ch-sub { color:var(--light-gray); font-size:0.85em; margin-bottom:16px; }
+        .ch-context { color:var(--light-gray); font-size:0.88em; margin-bottom:16px; line-height:1.5; background:rgba(0,0,0,0.2); padding:10px 14px; border-radius:8px; border-left:3px solid var(--accent-gold); }
+
+        /* Sortable */
+        .sort-list { list-style:none; min-height:40px; }
+        .sort-item { background:var(--deep-blue); border:2px solid var(--mid-gray); border-radius:8px; padding:10px 14px; margin-bottom:7px; cursor:grab; user-select:none; display:flex; align-items:center; gap:10px; transition:all 0.15s; font-size:0.88em; line-height:1.45; }
+        .sort-item:hover { border-color:var(--accent-gold); }
+        .sort-item.selected { border-color:var(--accent-gold); background:rgba(251,191,36,0.08); box-shadow:0 0 0 2px rgba(251,191,36,0.25); }
+        .sort-item.correct { border-color:var(--correct-green); background:rgba(34,197,94,0.08); }
+        .sort-item.incorrect { border-color:var(--wrong-red); background:rgba(239,68,68,0.08); }
+        .sort-item.dragging { opacity:0.4; }
+        .drag-h { color:var(--mid-gray); font-size:1.1em; flex-shrink:0; width:18px; text-align:center; }
+        .pos-num { background:var(--accent-gold); color:var(--navy); width:24px; height:24px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-weight:700; font-size:0.75em; flex-shrink:0; visibility:hidden; }
+        .pos-num.revealed { visibility:visible; }
+        .sort-item.correct .pos-num { background:var(--correct-green); color:white; }
+        .sort-item.incorrect .pos-num { background:var(--wrong-red); color:white; }
+        .correct-pos { display:none; font-size:0.78em; color:var(--correct-green); margin-left:auto; flex-shrink:0; white-space:nowrap; }
+        .sort-item.incorrect .correct-pos { display:inline; }
+
+        /* Fill blank */
+        .blank-item { background:var(--deep-blue); border:1px solid rgba(251,191,36,0.15); border-radius:8px; padding:12px 14px; margin-bottom:10px; }
+        .bl-num { font-size:0.78em; color:var(--accent-gold); font-weight:600; margin-bottom:4px; }
+        .bl-hint { color:var(--light-gray); font-size:0.87em; margin-bottom:8px; line-height:1.4; }
+        .bl-input { width:100%; padding:9px 12px; border-radius:6px; border:2px solid var(--mid-gray); background:var(--dark-bg); color:var(--white); font-size:0.9em; transition:border-color 0.2s; }
+        .bl-input:focus { outline:none; border-color:var(--accent-gold); }
+        .bl-input.correct { border-color:var(--correct-green); background:rgba(34,197,94,0.06); }
+        .bl-input.incorrect { border-color:var(--wrong-red); background:rgba(239,68,68,0.06); }
+        .bl-ans { font-size:0.82em; margin-top:5px; display:none; }
+        .bl-ans.show { display:block; }
+        .bl-ans.right { color:var(--correct-green); }
+        .bl-ans.wrong { color:var(--wrong-red); }
+
+        .btn { padding:10px 20px; border:none; border-radius:8px; font-size:0.9em; font-weight:600; cursor:pointer; transition:all 0.2s; }
+        .btn-gold { background:var(--accent-gold); color:var(--navy); }
+        .btn-gold:hover { filter:brightness(1.1); }
+        .btn-outline { background:transparent; color:var(--accent-gold); border:2px solid var(--accent-gold); }
+        .btn-outline:hover { background:var(--accent-gold-dim); }
+        .controls { display:flex; gap:8px; justify-content:center; flex-wrap:wrap; margin-top:16px; }
+
+        .score-bar { display:flex; justify-content:center; gap:25px; margin-bottom:18px; padding:10px; background:var(--navy); border-radius:8px; border:1px solid rgba(251,191,36,0.12); }
+        .sc-num { font-size:1.3em; font-weight:700; text-align:center; }
+        .sc-num.g { color:var(--correct-green); }
+        .sc-num.r { color:var(--wrong-red); }
+        .sc-num.y { color:var(--accent-gold); }
+        .sc-lbl { font-size:0.7em; color:var(--mid-gray); text-transform:uppercase; text-align:center; }
+
+        .hidden { display:none; }
+        @media(max-width:600px) { .container{padding:10px;} .challenge-area{padding:14px;} .step-sel{gap:3px;} .step-btn{padding:5px 8px;font-size:0.75em;} }
+    </style>
+
+    <style>
+    .hub-nav {
+        position: fixed;
+        top: 0; left: 0; right: 0;
+        z-index: 9999;
+        background: rgba(10,10,46,0.96);
+        backdrop-filter: blur(10px);
+        border-bottom: 1px solid rgba(255,255,255,0.08);
+        padding: 0.55rem 1.2rem;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1rem;
+        font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    }
+    .hub-nav a.hub-home {
+        color: #c4b5fd;
+        text-decoration: none;
+        font-weight: 700;
+        font-size: 0.85rem;
+        letter-spacing: 0.02em;
+        white-space: nowrap;
+    }
+    .hub-nav a.hub-home:hover { color: #fff; }
+    .hub-nav-links {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.4rem 0.8rem;
+        justify-content: flex-end;
+    }
+    .hub-nav-links a {
+        color: #a0a0c0;
+        text-decoration: none;
+        font-size: 0.75rem;
+        white-space: nowrap;
+        padding: 0.2rem 0.5rem;
+        border-radius: 6px;
+        transition: background 0.15s, color 0.15s;
+    }
+    .hub-nav-links a:hover { background: rgba(255,255,255,0.08); color: #fff; }
+    .hub-nav-links a.active { color: #fbbf24; font-weight: 600; }
+    body { padding-top: 42px !important; }
+    @media(max-width:600px){
+        .hub-nav-links { display: none; }
+    }
+    </style>
+
+</head>
+<body>
+<div class="hub-nav">
+        <a class="hub-home" href="index.html">i'yanna's no mountains ✦</a>
+        <div class="hub-nav-links">
+            <a href="index.html">🏠 Hub</a>
+            <a href="crim_law_quiz.html">Crim Quiz</a>
+            <a href="causation_quiz.html">Causation</a>
+            <a href="Rule-Flashcards.html">Crim Cards</a>
+            <a href="Exam-Writer-Simulator.html">Exam Writer</a>
+            <a href="herbert_language_guide.html">Herbert Guide</a>
+            <a href="crim_intoxication_causation_notes.html">Intox Notes</a>
+            <a href="contracts_study_tool.html">Contracts</a>
+            <a href="Contracts-Rule-Order.html" class="active">Rule Order</a>
+            <a href="contracts_reverse_quiz.html">Reverse Quiz</a>
+            <a href="property_quiz.html">Property Quiz</a>
+            <a href="property_mc.html">PROPERTY MC</a>
+            <a href="conlaw_quiz.html">Con Law Quiz</a>
+            <a href="conlaw_flashcards.html">Con Law Cards</a>
+            <a href="conlaw_rules.html">Con Law Rules</a>
+            <a href="exam_prep_checklists.html">Checklists</a>
+            <a href="exam_study_plan.html">Study Plan</a>
+            <a href="Mastery-Analytics.html">Mastery</a>
+        </div>
+    </div>
+<div class="container">
+    
+    <header>
+        <h1>Contracts Rule Sequence Trainer</h1>
+        <p><strong>Prof. Thomas | UCC Article 2</strong> — Know the rules and the order they live in</p>
+        <p style="font-size:0.8em;margin-top:6px;">Place the rules in the exact analytical sequence Thomas expects on the exam</p>
+    </header>
+
+    <div class="tab-bar">
+        <button class="tab-btn active" onclick="switchTab('order')">Rule Ordering</button>
+        <button class="tab-btn" onclick="switchTab('blank')">Fill in the Blank</button>
+    </div>
+
+    <div class="score-bar">
+        <div><div class="sc-num g" id="sC">0</div><div class="sc-lbl">Correct</div></div>
+        <div><div class="sc-num r" id="sW">0</div><div class="sc-lbl">Wrong</div></div>
+        <div><div class="sc-num y" id="sS">0</div><div class="sc-lbl">Streak</div></div>
+    </div>
+
+    <div class="step-sel" id="stepSel"></div>
+
+    <div id="orderTab">
+        <div class="challenge-area" id="orderArea"></div>
+        <div class="controls">
+            <button class="btn btn-gold" onclick="checkOrder()">Check Order</button>
+            <button class="btn btn-outline" onclick="shuffleItems()">Shuffle</button>
+            <button class="btn btn-outline" onclick="nextChallenge()">Next →</button>
+        </div>
+    </div>
+
+    <div id="blankTab" class="hidden">
+        <div class="challenge-area" id="blankArea"></div>
+        <div class="controls">
+            <button class="btn btn-gold" onclick="checkBlanks()">Check Answers</button>
+            <button class="btn btn-outline" onclick="revealBlanks()">Reveal All</button>
+            <button class="btn btn-outline" onclick="nextChallenge()">Next →</button>
+        </div>
+    </div>
+</div>
+
+<script>
+// ============================================================
+// DATA: The RULES in analytical sequence per Prof. Thomas
+// Each challenge = a step where you order the RULES (not elements)
+// ============================================================
+const data = [
+{
+    step: 0, label: "The 8 Steps",
+    challenges: [{
+        title: "Prof. Thomas's 8-Step Analytical Framework",
+        sub: "Place the 8 steps in the order Thomas expects you to analyze them on the exam",
+        context: "After the CIAC roadmap (Step 0), your analysis proceeds through 8 steps. This is the backbone of every Contracts exam answer.",
+        rules: [
+            "What Law Governs? — Determine UCC Article 2 vs. Common Law via §2-102 scope analysis",
+            "Was a Contract Formed? — Mutual assent (Offer + Acceptance) + Consideration",
+            "Are There Any Legal Defenses? — Behavior at formation allowing parties to disavow (focus: Statute of Frauds §2-201)",
+            "What Are the Terms? — Express terms, integration, parol evidence, implied terms, gap fillers",
+            "Was There a Breach? — Perfect tender rule, cure, rejection, adequate assurance, anticipatory repudiation",
+            "Are There Legal Excuses? — Impracticability §2-615, frustration of purpose, impossibility",
+            "What Remedies Are Available? — Buyer's remedies (§§2-711 to 2-715), seller's remedies (§§2-703 to 2-710)",
+            "Are There Alternative Theories? — Gratuitous promise, promissory estoppel §90, unjust enrichment, promises for past benefit §86"
+        ],
+        blanks: [
+            {hint: "Step I — First determine which body of law applies: UCC Article 2 or Common Law", answer: "What Law Governs"},
+            {hint: "Step II — Look for mutual assent (offer + acceptance) and consideration", answer: "Was a Contract Formed"},
+            {hint: "Step III — Check if behavior at formation allows parties to disavow (focus on Statute of Frauds §2-201)", answer: "Legal Defenses"},
+            {hint: "Step IV — Express terms → integration → parol evidence → implied terms → gap fillers (HEAVIEST points)", answer: "What Are the Terms"},
+            {hint: "Step V — Perfect tender, cure, rejection, adequate assurance, anticipatory repudiation", answer: "Breach"},
+            {hint: "Step VI — Impracticability §2-615, frustration of purpose, impossibility", answer: "Legal Excuses"},
+            {hint: "Step VII — Buyer's remedies §§2-711–2-715, Seller's remedies §§2-703–2-710", answer: "Remedies"},
+            {hint: "Step VIII — Gratuitous promise, promissory estoppel §90, unjust enrichment, past benefit §86", answer: "Alternative Theories"}
+        ]
+    }]
+},
+{
+    step: 1, label: "I: Law Governs",
+    challenges: [{
+        title: "Step I: What Law Governs — Rule Sequence",
+        sub: "Place the rules in the order Thomas expects you to walk through them",
+        context: "Common law governs by default unless governed by statute. The most efficient way is to do an Article 2 statutory scope analysis. If you find both a transaction AND a good, Article 2 potentially governs — but check for mixed transactions first.",
+        rules: [
+            "Default Rule — Common law governs all contract disputes by default unless otherwise governed by statute",
+            "Article 2 Scope §2-102 — Article 2 governs '(1) transactions in (2) goods.' Two elements, both necessary",
+            "Transaction §2-106(1) — 'Contract for sale' = 'present sale' = 'passing of title from seller to buyer for a price.' Four sub-elements, all necessary",
+            "Good §2-105(1) — '(1) Things which are (2) moveable at the (3) time of identification to the contract.' Three sub-elements, all necessary",
+            "§2-107(1) Goods Attached to Land — If applicable, 4th sub-element: severance by the seller",
+            "Preliminary Conclusion — If both transaction and good found, Article 2 potentially governs. Check for non-goods in the fact pattern",
+            "Predominate Purpose Test — If mixed transaction: totality of circumstances, 5 factors, none dispositive. Lean determines UCC or Common Law",
+            "Final Conclusion — State conclusively which law governs and transition to Step II"
+        ],
+        blanks: [
+            {hint: "Start here: what governs by default before you even do the statutory analysis?", answer: "Common law governs by default"},
+            {hint: "The statutory provision that sets the scope of Article 2: '(1) transactions in (2) goods'", answer: "Article 2 Scope §2-102"},
+            {hint: "First element of §2-102: 'contract for sale' = 'present sale' = 'passing of title from seller to buyer for a price'", answer: "Transaction §2-106(1)"},
+            {hint: "Second element of §2-102: '(1) things which are (2) moveable at the (3) time of identification to the contract'", answer: "Good §2-105(1)"},
+            {hint: "After finding transaction + good, what do you state before checking for mixed transactions?", answer: "Preliminary Conclusion — Article 2 potentially governs"},
+            {hint: "If there are non-goods in the fact pattern, apply this 5-factor totality test", answer: "Predominate Purpose Test"},
+            {hint: "End of Step I: state which law governs and move on", answer: "Final Conclusion — transition to Step II"}
+        ]
+    }]
+},
+{
+    step: 2, label: "II: Formation",
+    challenges: [
+    {
+        title: "Step II: Contract Formation — Full Rule Sequence",
+        sub: "The complete analytical sequence for determining if a contract was formed",
+        context: "Courts look for mutual assent (offer + acceptance) + consideration. Use the objective theory of interpretation: analyze words, conduct, from the perspective of the reasonable person in the position of the hearer.",
+        rules: [
+            "Contract Definition (UCC) — §1-201(b)(12): total legal obligation from parties' agreement. §2-204(1): may be made 'in any manner sufficient to show agreement'",
+            "Contract Definition (Both) — Mutual assent (meeting of minds) = Offer + Acceptance + Consideration. Objective theory of interpretation applies",
+            "Analyze Each Communicative Event — Apply objective theory test to each communication in the fact pattern",
+            "Offer (R2d §24) — 7 elements, all necessary: manifestation, willingness, enter bargain, justify, another person, assent invited, conclude the deal",
+            "Offer Communicated — Upon receipt: actual (offeree aware) or constructive (evidence of receipt)",
+            "Check: Is the Offer Irrevocable? — Firm Offer §2-205, Express Option §87(1)(a), Performance Option §45(1), or Detrimental Reliance §87(2)",
+            "Check: Has Power of Acceptance Been Terminated? — Direct revocation, indirect revocation, lapse of time, death/incapacity, rejection, counteroffer",
+            "Acceptance — 5 elements, all necessary: manifestation, unequivocal assent, by offeree, to the terms, in manner invited",
+            "Acceptance Communicated — Upon receipt: actual (offeror aware) or constructive (evidence of receipt)",
+            "Battle of the Forms §2-207 — If mismatch between offer and acceptance terms: definite & seasonable expression operates as acceptance unless expressly conditional",
+            "Mutual Assent Conclusion — If offer + acceptance found, mutual assent established. Now look for consideration",
+            "Consideration — (1) Bargained for + (2) Legal detriment. Both necessary. Evaluate in BOTH parties (mutuality of obligation)",
+            "Bargained-For — (1) Inducement + (2) Awareness. The returned promise was induced by the original promise",
+            "Legal Detriment (Hamer v. Sidway) — 3-step test: (1) offeror seek detriment? (2) offeror seek selfish benefit? (3) action or forbearance?",
+            "Formation Conclusion — If mutual assent + consideration found → contract formed. Proceed to Step III"
+        ],
+        blanks: [
+            {hint: "UCC §1-201(b)(12): 'total legal obligation that results from the parties' agreement.' §2-204(1): 'any manner sufficient to show agreement'", answer: "Contract Definition (UCC)"},
+            {hint: "Mutual assent = meeting of minds = Offer + Acceptance. Also requires Consideration. Courts use the objective theory of interpretation.", answer: "Contract Definition (Both)"},
+            {hint: "R2d §24: 7 elements, all necessary — manifestation, willingness, enter bargain, justify, another person, assent invited, conclude the deal", answer: "Offer"},
+            {hint: "Upon receipt — actual (offeree aware) or constructive (evidence of receipt)", answer: "Offer Communicated"},
+            {hint: "§2-205 (Firm Offer), §87(1)(a) (Express Option), §45(1) (Performance Option), §87(2) (Detrimental Reliance)", answer: "Is the Offer Irrevocable?"},
+            {hint: "Direct revocation, indirect revocation, lapse of time, death/incapacity, rejection, counteroffer", answer: "Power of Acceptance Terminated?"},
+            {hint: "5 elements, all necessary: manifestation, unequivocal assent, by offeree, to the terms, in manner invited", answer: "Acceptance"},
+            {hint: "Upon receipt — actual (offeror aware) or constructive (evidence of receipt)", answer: "Acceptance Communicated"},
+            {hint: "§2-207: if mismatch between offer and acceptance terms, definite & seasonable expression operates as acceptance unless expressly conditional", answer: "Battle of the Forms"},
+            {hint: "(1) Bargained for + (2) Legal detriment. Both necessary. Evaluate in BOTH parties for mutuality.", answer: "Consideration"},
+            {hint: "If mutual assent + consideration → contract formed. Move to Step III.", answer: "Formation Conclusion"}
+        ]
+    }]
+},
+{
+    step: 3, label: "III: Defenses",
+    challenges: [{
+        title: "Step III: Statute of Frauds §2-201 — Rule Sequence",
+        sub: "Thomas focuses on Statute of Frauds. Know the main rule, merchant exception, and exceptions.",
+        context: "A defense is behavior at the time of forming the contract that allows parties to disavow. Of the 14 recognized defenses, focus analysis on those that apply — but Statute of Frauds is the one Thomas tests.",
+        rules: [
+            "Defense Definition — Behavior at the time of forming the contract that allows parties to disavow. 14 recognized defenses; analyze only those on the facts",
+            "Statute of Frauds §2-201(1) — Contract for sale of goods (1) $500+ (2) not enforceable unless (3) sufficient writing to (4) indicate contract for sale (5) signed by party against whom enforcement sought. Only required term: quantity",
+            "Merchant Exception §2-201(2) — (1) Between merchants, (2) written confirmation, (3) returned to sender, (4) sufficient, (5) reason to know contents, (6) failed to object within 10 days",
+            "§2-201(3) Exceptions — (a) Specially manufactured goods, (b) Admission in court, (c) Payment or acceptance of goods",
+            "Defense Conclusion — State whether any defense blocks enforcement, then transition to Step IV: Terms"
+        ],
+        blanks: [
+            {hint: "What IS a defense? Behavior at the time of forming that allows parties to disavow.", answer: "Defense Definition"},
+            {hint: "§2-201(1): goods $500+, sufficient writing, indicates contract, signed by party against whom enforcement sought. Only required term is quantity.", answer: "Statute of Frauds"},
+            {hint: "§2-201(2): between merchants, written confirmation returned, sufficient, reason to know, no objection within 10 days", answer: "Merchant Exception"},
+            {hint: "§2-201(3): specially manufactured goods, admission in court, payment/acceptance of goods", answer: "Exceptions to Statute of Frauds"},
+            {hint: "State whether defense blocks enforcement → move to Step IV", answer: "Defense Conclusion"}
+        ]
+    }]
+},
+{
+    step: 4, label: "IV: Terms",
+    challenges: [{
+        title: "Step IV: Terms — Full Rule Sequence (HEAVIEST POINTS)",
+        sub: "The complete analytical sequence for determining the terms. This is where the most points are.",
+        context: "When interpreting a contract, look at the document as a whole from the perspective of an objectively reasonable person. Courts examine: (1) express terms, (2) implied terms, (3) court supplied terms, (4) statutorily supplied terms.",
+        rules: [
+            "General Rule — Courts look at: (1) express terms, (2) implied terms, (3) court supplied terms, (4) statutorily supplied terms",
+            "A. Express Terms — Articulated orally or in writing as the final expression of the agreement. First determine if integrated",
+            "Integration (R2d §209) — (1) Final written expression, (2) one or more terms, (3) intended by parties as final agreement. 3 elements, all necessary",
+            "What Are the Integrated Terms? — Identify the promises/conditions included in the final written agreement",
+            "Is There a Term Outside the Integration? — Any term introduced prior to or during formation: (1) written or oral, (2) negotiated, (3) not in final writing",
+            "When Was the Outside Term Agreed? — (1) Before mutual assent, (2) during formation, or (3) after integration. Determines if it is parol evidence",
+            "What Is the Effect of the Outside Term? — (1) Contradicts (replaces existing term), (2) Adds (supplements), (3) Explains (clarifies)",
+            "Parol Evidence Rule §2-202 — Cannot contradict prior/contemporaneous oral agreements. Can explain/supplement by: (a) COP/COD/UOT, (b) consistent additional terms unless fully integrated",
+            "Degree of Integration — 7 factors, none dispositive: merger clauses, extent of negotiations, sophistication, disclaimers, fine print, lawyer involvement, whether term normally included",
+            "Add/Supplement Analysis — COP/COD/UOT always supplementable §2-202(a). Consistent additional term: partial integration yes, full integration no §2-202(b)",
+            "B. Implied Terms (COP/COD/UOT) — Unspoken terms inferred from circumstances. §1-303(a) COP, §1-303(b) COD, §1-303(c) UOT",
+            "C. Statutory Gap Fillers — §1-304 Good Faith, §2-301 General Obligations, §2-307 Single Lot, §2-308(a) Place, §2-309(1) Time, §2-310(a) Payment, §2-314(1) Merchantability",
+            "Terms Conclusion — Summarize all terms found, transition to Step V: Breach"
+        ],
+        blanks: [
+            {hint: "The 4 categories courts examine: express, implied, court supplied, statutorily supplied", answer: "General Rule — four types of terms"},
+            {hint: "Articulated orally or in writing as the final expression. First ask: were they integrated?", answer: "Express Terms"},
+            {hint: "R2d §209: final written expression + one or more terms + intended as final. 3 elements, all necessary", answer: "Integration"},
+            {hint: "Any term prior to or during formation: written or oral, negotiated, not in final writing", answer: "Term Outside the Integration"},
+            {hint: "Before mutual assent, during formation, or after integration — determines if it's parol evidence", answer: "When Was the Outside Term Agreed"},
+            {hint: "Three possible effects: contradicts, adds/supplements, or explains/clarifies", answer: "Effect of the Outside Term"},
+            {hint: "§2-202: cannot contradict. Can explain/supplement by (a) COP/COD/UOT or (b) consistent additional terms unless fully integrated", answer: "Parol Evidence Rule"},
+            {hint: "7 factors, none dispositive: merger clauses, negotiations, sophistication, disclaimers, fine print, lawyers, normally included term", answer: "Degree of Integration"},
+            {hint: "COP/COD/UOT always OK §2-202(a). CAT: partial yes, full no §2-202(b)", answer: "Add/Supplement Analysis"},
+            {hint: "§1-304 Good Faith, §2-301 Obligations, §2-307 Single Lot, §2-308(a) Place, §2-309(1) Time, §2-310(a) Payment, §2-314(1) Merchantability", answer: "Statutory Gap Fillers"}
+        ]
+    }]
+},
+{
+    step: 5, label: "V: Breach",
+    challenges: [{
+        title: "Step V: Breach — Rule Sequence",
+        sub: "Place the breach rules in the order they appear in analysis",
+        context: "A breach occurs when a party fails to perform as promised. Consequences depend on timing and magnitude. Two types: actual and anticipatory.",
+        rules: [
+            "Breach Definition — Failure to perform as promised. Two types: (1) actual (fails when due) and (2) anticipatory (indicates in advance won't perform)",
+            "Perfect Tender Rule §2-601 — If goods/tender fail to conform in ANY respect: buyer may (1) reject whole, (2) accept whole, (3) accept some/reject rest",
+            "Cure §2-508 — If time for performance not expired, seller may seasonably notify buyer and cure nonconforming tender",
+            "Rejection §2-602 — Must be within reasonable time; buyer must seasonably notify seller",
+            "Adequate Assurance §2-609 — When reasonable grounds for insecurity arise, may demand adequate assurance; 30 days to respond",
+            "Anticipatory Repudiation §2-610 — Before performance is due, party repudiates with respect to performance not yet due",
+            "Breach Conclusion — State whether breach occurred, then proceed to Step VI: Legal Excuses"
+        ],
+        blanks: [
+            {hint: "Two types: (1) actual — fails when performance is due, (2) anticipatory — indicates in advance they won't perform", answer: "Breach Definition"},
+            {hint: "§2-601: if goods fail to conform in ANY respect, buyer may reject whole, accept whole, or accept some/reject rest", answer: "Perfect Tender Rule"},
+            {hint: "§2-508: if time not expired, seller may seasonably notify and cure", answer: "Cure"},
+            {hint: "§2-602: within reasonable time, seasonably notify seller", answer: "Rejection"},
+            {hint: "§2-609: reasonable grounds for insecurity → demand assurance → 30 days to respond", answer: "Adequate Assurance"},
+            {hint: "§2-610: before due date, party repudiates re performance not yet due", answer: "Anticipatory Repudiation"}
+        ]
+    }]
+},
+{
+    step: 6, label: "VI: Excuses",
+    challenges: [{
+        title: "Step VI: Legal Excuses — Rule Sequence",
+        sub: "Place the excuse doctrines in order",
+        context: "Changed circumstances may make performance impossible/impracticable or frustrate the purpose. Where nonoccurrence was a basic assumption and neither party assumed risk, duties may be excused.",
+        rules: [
+            "Excuse General Rule — Changed circumstances may excuse contractual duties where nonoccurrence was a basic assumption and neither party assumed risk",
+            "Impracticability §2-615 — Unforeseen event makes performance impracticable; nonoccurrence was basic assumption",
+            "Frustration of Purpose (R2d §265) — External event frustrates the underlying purpose of the contract",
+            "Impossibility — Performance becomes objectively impossible (destruction of subject matter, death, illegality)",
+            "Excuse Conclusion — State whether any excuse applies, then proceed to Step VII: Remedies"
+        ],
+        blanks: [
+            {hint: "The general principle: changed circumstances + basic assumption + no assumed risk = duties may be excused", answer: "Excuse General Rule"},
+            {hint: "§2-615: unforeseen event, performance impracticable, nonoccurrence was basic assumption", answer: "Impracticability"},
+            {hint: "R2d §265: external event frustrates the underlying purpose", answer: "Frustration of Purpose"},
+            {hint: "Performance objectively impossible — destruction, death, illegality", answer: "Impossibility"}
+        ]
+    }]
+},
+{
+    step: 7, label: "VII: Remedies",
+    challenges: [{
+        title: "Step VII: Remedies — Rule Sequence",
+        sub: "Place the remedy rules in the order they're analyzed",
+        context: "Compensatory (make whole), incidental (relied on trust to detriment), and consequential (indirect damages flowing from breach). Expectation = promised minus received.",
+        rules: [
+            "Damages General Rule — Compensatory, incidental, and consequential. Expectation damages = what was promised minus what was received. Or reliance damages.",
+            "Buyer's Remedies Overview §2-711 — Buyer's remedies in general upon seller's breach",
+            "Cover §2-712 — Buyer may make reasonable purchase of substitute goods",
+            "Market Damages §2-713 — Market price at time of breach minus contract price",
+            "Incidental Damages §2-715(1) — Expenses reasonably incurred in inspection, receipt, transportation, care of goods",
+            "Consequential Damages §2-715(2) — Losses from buyer's particular needs seller had reason to know",
+            "Seller's Remedies Overview §2-703 — Seller's remedies in general upon buyer's breach",
+            "Resale §2-706 — Seller may resell goods and recover the difference",
+            "Market Damages §2-708(1) — Contract price minus market price at time of tender",
+            "Lost Profits §2-708(2) — Profit seller would have made from full performance",
+            "Incidental Damages §2-710 — Commercially reasonable charges, expenses, commissions from stopping delivery or resale"
+        ],
+        blanks: [
+            {hint: "Three damage types: compensatory, incidental, consequential. Expectation = promised minus received.", answer: "Damages General Rule"},
+            {hint: "§2-711: buyer's general remedies upon seller's breach", answer: "Buyer's Remedies Overview"},
+            {hint: "§2-712: buyer may purchase substitute goods", answer: "Cover"},
+            {hint: "§2-713: market price at breach minus contract price", answer: "Market Damages (Buyer)"},
+            {hint: "§2-715(1): expenses reasonably incurred in inspection, receipt, transportation", answer: "Incidental Damages (Buyer)"},
+            {hint: "§2-715(2): losses from buyer's particular needs seller had reason to know", answer: "Consequential Damages"},
+            {hint: "§2-703: seller's general remedies upon buyer's breach", answer: "Seller's Remedies Overview"},
+            {hint: "§2-706: resell goods and recover the difference", answer: "Resale"},
+            {hint: "§2-708(1): contract price minus market price at tender", answer: "Market Damages (Seller)"},
+            {hint: "§2-708(2): profit from full performance", answer: "Lost Profits"}
+        ]
+    }]
+},
+{
+    step: 8, label: "VIII: Alt. Theories",
+    challenges: [{
+        title: "Step VIII: Alternative Theories — Rule Sequence",
+        sub: "If no contract formed, or as supplemental theories — place them in order",
+        context: "When no contract is found, or as supplemental recovery theories. These apply when traditional contract elements (mutual assent + consideration) are missing.",
+        rules: [
+            "Gratuitous Promise — (1) Merely gratuitous (2) gift promises (3) cannot be consideration (4) unless delivered. 4 elements",
+            "Promissory Estoppel (R2d §90) — (1) Promise (2) by promisor (3) reasonably expect action (4) which induced action/forbearance (5) resulting in detriment (6) enforced to avoid injustice. 6 elements. Remedy limited as justice requires",
+            "Unjust Enrichment — (1) Benefit conferred prior to contract (2) other party knows and retains (3) unfair to keep (4) without compensating. 4 elements",
+            "Promises for Past Benefit (R2d §86) — Promise for past benefit lacks consideration (not bargained-for), but courts may enforce to prevent injustice"
+        ],
+        blanks: [
+            {hint: "Merely gratuitous gift promises cannot be consideration unless delivered. 4 elements", answer: "Gratuitous Promise"},
+            {hint: "R2d §90: promise → promisor → reasonably expect action → induced action → detriment → enforce to avoid injustice. 6 elements", answer: "Promissory Estoppel"},
+            {hint: "Benefit conferred, other party knows and retains, unfair without compensating. 4 elements", answer: "Unjust Enrichment"},
+            {hint: "R2d §86: past benefit lacks consideration, but courts may enforce to prevent injustice", answer: "Promises for Past Benefit"}
+        ]
+    }]
+}
+];
+
+// ============================================================
+// STATE
+// ============================================================
+let st = { tab:'order', step:0, chIdx:0, score:{c:0,w:0,s:0}, checked:false, sel:null };
+
+function switchTab(t) { st.tab=t; st.checked=false; document.querySelectorAll('.tab-btn').forEach((b,i)=>b.classList.toggle('active',(i===0&&t==='order')||(i===1&&t==='blank'))); document.getElementById('orderTab').classList.toggle('hidden',t!=='order'); document.getElementById('blankTab').classList.toggle('hidden',t!=='blank'); render(); }
+
+function buildSteps() {
+    const s=document.getElementById('stepSel'); s.innerHTML='';
+    data.forEach((d,i)=>{const b=document.createElement('button');b.className='step-btn'+(i===st.step?' active':'');b.textContent=d.label;b.onclick=()=>{st.step=i;st.chIdx=0;st.checked=false;buildSteps();render();};s.appendChild(b);});
+}
+
+function getCh() { const d=data[st.step]; return d&&d.challenges[st.chIdx]?d.challenges[st.chIdx]:null; }
+
+function render() { const ch=getCh(); if(!ch)return; st.tab==='order'?renderOrder(ch):renderBlank(ch); }
+
+// ============================================================
+// ORDER TAB
+// ============================================================
+function renderOrder(ch) {
+    const a=document.getElementById('orderArea');
+    let items=ch.rules.map((t,i)=>({text:t,ci:i}));
+    if(!st.checked) items=shuffle([...items]);
+    a.innerHTML=`<div class="ch-title">${ch.title}</div><div class="ch-sub">${ch.sub}</div><div class="ch-context">${ch.context}</div><p style="font-size:0.8em;color:var(--mid-gray);margin-bottom:10px;">Drag to reorder or click two items to swap</p><ul class="sort-list" id="sL">${items.map((it,i)=>`<li class="sort-item" draggable="true" data-ci="${it.ci}"><span class="drag-h">⠿</span><span class="pos-num">${i+1}</span><span class="item-txt">${it.text}</span><span class="correct-pos"></span></li>`).join('')}</ul>`;
+    a._items=items;
+    st.sel=null;
+    initDrag();
+    initClick();
+}
+
+function initDrag() {
+    const l=document.getElementById('sL'); if(!l)return; let di=null;
+    l.querySelectorAll('.sort-item').forEach(it=>{
+        it.addEventListener('dragstart',e=>{di=it;setTimeout(()=>it.classList.add('dragging'),0);e.dataTransfer.effectAllowed='move';e.dataTransfer.setData('text/plain','');});
+        it.addEventListener('dragend',()=>{it.classList.remove('dragging');di=null;updNums();});
+        it.addEventListener('dragover',e=>{e.preventDefault();if(it!==di&&di){const all=[...l.querySelectorAll('.sort-item')];const dIdx=all.indexOf(di),tIdx=all.indexOf(it);if(dIdx<tIdx)it.after(di);else it.before(di);}});
+        it.addEventListener('drop',e=>{e.preventDefault();updNums();});
+    });
+}
+
+function initClick() {
+    const l=document.getElementById('sL'); if(!l)return;
+    l.querySelectorAll('.sort-item').forEach(it=>{
+        it.addEventListener('click',()=>{
+            if(st.checked)return;
+            if(!st.sel){l.querySelectorAll('.sort-item').forEach(e=>e.classList.remove('selected'));it.classList.add('selected');st.sel=it;}
+            else if(st.sel===it){it.classList.remove('selected');st.sel=null;}
+            else {
+                const s=st.sel,p=l;
+                const sn=s.nextElementSibling,in2=it.nextElementSibling;
+                if(sn===it)p.insertBefore(it,s);
+                else if(in2===s)p.insertBefore(s,it);
+                else{const ph=document.createElement('li');p.insertBefore(ph,s);p.insertBefore(s,in2);p.insertBefore(it,ph);p.removeChild(ph);}
+                s.classList.remove('selected');st.sel=null;updNums();
+            }
+        });
+    });
+}
+
+function updNums(){document.querySelectorAll('#sL .sort-item').forEach((it,i)=>{const p=it.querySelector('.pos-num');p.textContent=i+1;});}
+
+function checkOrder() {
+    if(st.checked)return; st.checked=true; st.sel=null;
+    document.querySelectorAll('.sort-item.selected').forEach(e=>e.classList.remove('selected'));
+    const items=document.querySelectorAll('#sL .sort-item');
+    let allOk=true, correctCount=0;
+    items.forEach((it,i)=>{
+        const ci=parseInt(it.getAttribute('data-ci'));
+        it.setAttribute('draggable','false');it.style.cursor='default';
+        it.querySelector('.pos-num').classList.add('revealed');
+        if(ci===i){it.classList.add('correct');correctCount++;}
+        else{it.classList.add('incorrect');allOk=false;it.querySelector('.correct-pos').textContent='→ should be #'+(ci+1);}
+    });
+    if(allOk){st.score.c++;st.score.s++;}else{st.score.w++;st.score.s=0;}
+    updScore();
+    const stepLbl=data[st.step]?data[st.step].label:'';
+    reportToMastery('Rule Ordering',correctCount,items.length,[stepLbl]);
+}
+
+function shuffleItems(){st.checked=false;render();}
+
+// ============================================================
+// BLANK TAB
+// ============================================================
+function renderBlank(ch) {
+    const a=document.getElementById('blankArea');
+    const blanks=ch.blanks||[];
+    a.innerHTML=`<div class="ch-title">${ch.title}</div><div class="ch-sub">Read the hint — type the rule name or concept</div><div class="ch-context">${ch.context}</div>${blanks.map((b,i)=>`<div class="blank-item" data-ans="${esc(b.answer)}"><div class="bl-num">Rule ${i+1}</div><div class="bl-hint">${b.hint}</div><input class="bl-input" type="text" placeholder="Type the rule..." autocomplete="off"><div class="bl-ans" id="ba${i}"></div></div>`).join('')}`;
+    a._blanks=blanks;
+}
+
+function esc(s){return s.replace(/"/g,'&quot;');}
+function norm(s){return s.toLowerCase().replace(/[^a-z0-9\s]/g,'').replace(/\s+/g,' ').trim();}
+
+function checkBlanks(){
+    if(st.checked)return;st.checked=true;
+    const a=document.getElementById('blankArea'),blanks=a._blanks;
+    let allOk=true,cc=0;
+    a.querySelectorAll('.blank-item').forEach((it,i)=>{
+        const inp=it.querySelector('.bl-input'),ad=document.getElementById('ba'+i);
+        const uv=norm(inp.value),cv=norm(blanks[i].answer);
+        const cw=cv.split(' ').filter(w=>w.length>2),uw=uv.split(' ').filter(w=>w.length>2);
+        const mc=cw.filter(w=>uw.includes(w)).length,mr=cw.length>0?mc/cw.length:0;
+        if(mr>=0.5||uv===cv){inp.classList.add('correct');ad.className='bl-ans show right';ad.textContent='✓ '+blanks[i].answer;cc++;}
+        else{inp.classList.add('incorrect');ad.className='bl-ans show wrong';ad.textContent='✗ '+blanks[i].answer;allOk=false;}
+    });
+    if(allOk){st.score.c++;st.score.s++;}else{st.score.w++;st.score.s=0;}
+    updScore();
+    reportToMastery('Fill-in-Blank',cc,blanks.length,[data[st.step]?data[st.step].label:'']);
+}
+
+function revealBlanks(){
+    const a=document.getElementById('blankArea'),blanks=a._blanks;
+    a.querySelectorAll('.blank-item').forEach((it,i)=>{const inp=it.querySelector('.bl-input'),ad=document.getElementById('ba'+i);inp.value=blanks[i].answer;inp.classList.add('correct');ad.className='bl-ans show right';ad.textContent=blanks[i].answer;});
+    st.checked=true;
+}
+
+// ============================================================
+// NAV
+// ============================================================
+function nextChallenge(){
+    const d=data[st.step];st.checked=false;
+    if(st.chIdx<d.challenges.length-1)st.chIdx++;
+    else{if(st.step<data.length-1){st.step++;st.chIdx=0;}else{st.step=0;st.chIdx=0;}}
+    buildSteps();render();
+}
+
+// ============================================================
+// UTILS
+// ============================================================
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+function updScore(){document.getElementById('sC').textContent=st.score.c;document.getElementById('sW').textContent=st.score.w;document.getElementById('sS').textContent=st.score.s;}
+
+// ============================================================
+// MASTERY TRACKER
+// ============================================================
+function reportToMastery(tool,correct,total,topics){
+    try{const raw=localStorage.getItem('masteryTracker');const d=raw?JSON.parse(raw):{sessions:[],topicScores:{}};
+    d.sessions.push({date:new Date().toISOString().split('T')[0],time:new Date().toISOString(),subject:'contracts',tool:tool,correct:correct,total:total,topics:topics||[]});
+    if(!d.topicScores['contracts'])d.topicScores['contracts']={};
+    (topics||['General']).forEach(t=>{if(!d.topicScores['contracts'][t])d.topicScores['contracts'][t]={correct:0,total:0};d.topicScores['contracts'][t].correct+=correct;d.topicScores['contracts'][t].total+=total;});
+    localStorage.setItem('masteryTracker',JSON.stringify(d));}catch(e){}
+}
+
+buildSteps();render();
+</script>
+</body>
+</html>

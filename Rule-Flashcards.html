@@ -1,0 +1,1284 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Criminal Law Rule Mastery</title>
+    <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+    <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            background-color: #0f172a;
+            color: white;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen', 'Ubuntu', 'Cantarell', 'Fira Sans', 'Droid Sans', 'Helvetica Neue', sans-serif;
+            margin: 0;
+            padding: 0;
+        }
+
+        .flip-card {
+            perspective: 1000px;
+        }
+
+        .flip-card-inner {
+            transition: transform 0.6s;
+            transform-style: preserve-3d;
+            width: 100%;
+            height: 100%;
+        }
+
+        .flip-card-inner.flipped {
+            transform: rotateY(180deg);
+        }
+
+        .flip-card-front, .flip-card-back {
+            backface-visibility: hidden;
+            width: 100%;
+            height: 100%;
+        }
+
+        .flip-card-back {
+            transform: rotateY(180deg);
+        }
+
+        .rule-text {
+            font-size: 16px;
+            line-height: 1.6;
+        }
+
+        .sub-element {
+            font-size: 14px;
+            line-height: 1.5;
+        }
+    </style>
+
+    <style>
+    .hub-nav {
+        position: fixed;
+        top: 0; left: 0; right: 0;
+        z-index: 9999;
+        background: rgba(10,10,46,0.96);
+        backdrop-filter: blur(10px);
+        border-bottom: 1px solid rgba(255,255,255,0.08);
+        padding: 0.55rem 1.2rem;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1rem;
+        font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    }
+    .hub-nav a.hub-home {
+        color: #c4b5fd;
+        text-decoration: none;
+        font-weight: 700;
+        font-size: 0.85rem;
+        letter-spacing: 0.02em;
+        white-space: nowrap;
+    }
+    .hub-nav a.hub-home:hover { color: #fff; }
+    .hub-nav-links {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.4rem 0.8rem;
+        justify-content: flex-end;
+    }
+    .hub-nav-links a {
+        color: #a0a0c0;
+        text-decoration: none;
+        font-size: 0.75rem;
+        white-space: nowrap;
+        padding: 0.2rem 0.5rem;
+        border-radius: 6px;
+        transition: background 0.15s, color 0.15s;
+    }
+    .hub-nav-links a:hover { background: rgba(255,255,255,0.08); color: #fff; }
+    .hub-nav-links a.active { color: #fbbf24; font-weight: 600; }
+    body { padding-top: 42px !important; }
+    @media(max-width:600px){
+        .hub-nav-links { display: none; }
+    }
+    </style>
+
+</head>
+<body>
+<div class="hub-nav">
+        <a class="hub-home" href="index.html">i'yanna's no mountains ✦</a>
+        <div class="hub-nav-links">
+            <a href="index.html">🏠 Hub</a>
+            <a href="crim_law_quiz.html">Crim Quiz</a>
+            <a href="causation_quiz.html">Causation</a>
+            <a href="Rule-Flashcards.html" class="active">Crim Cards</a>
+            <a href="Exam-Writer-Simulator.html">Exam Writer</a>
+            <a href="herbert_language_guide.html">Herbert Guide</a>
+            <a href="crim_intoxication_causation_notes.html">Intox Notes</a>
+            <a href="contracts_study_tool.html">Contracts</a>
+            <a href="Contracts-Rule-Order.html">Rule Order</a>
+            <a href="contracts_reverse_quiz.html">Reverse Quiz</a>
+            <a href="property_quiz.html">Property Quiz</a>
+            <a href="property_mc.html">PROPERTY MC</a>
+            <a href="conlaw_quiz.html">Con Law Quiz</a>
+            <a href="conlaw_flashcards.html">Con Law Cards</a>
+            <a href="conlaw_rules.html">Con Law Rules</a>
+            <a href="exam_prep_checklists.html">Checklists</a>
+            <a href="exam_study_plan.html">Study Plan</a>
+            <a href="Mastery-Analytics.html">Mastery</a>
+        </div>
+    </div>
+<div style="max-width:960px;margin:0 auto;padding:10px 20px 0;"><a href="index.html" style="color:#fbbf24;text-decoration:none;font-size:0.9em;font-family:Segoe UI,sans-serif;">← Back to Study Hub</a></div>
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const { useState } = React;
+
+        // All flashcard data organized by category with COMPLETE substantive rule language
+        const FLASHCARD_DATA = {
+          'Actus Reus': [
+            {
+              id: 'ar1',
+              term: 'Actus Reus (General)',
+              version: 'Both',
+              rule: 'Actus reus is the physical element of a crime and is satisfied by: (1) a voluntary act, (2) an omission where a legal duty exists, or (3) knowing possession. A legal duty may arise from statute, status, contract, voluntary assumption of care, or risk creation. Possession requires knowledge and control.',
+              subElements: ['Voluntary act', 'Omission with legal duty', 'Knowing possession', 'Legal duty sources'],
+            },
+            {
+              id: 'ar2',
+              term: 'Voluntary Act',
+              version: 'Both',
+              rule: 'A voluntary act is a conscious bodily movement. Under MPC §2.01(2), acts are not voluntary if they result from reflex, convulsion, unconsciousness, or other non-volitional states. Common law lacks categorical exclusions but typically treats involuntary acts the same way.',
+              subElements: ['Conscious bodily movement', 'Not reflex or convulsion', 'Not unconsciousness', 'Volitional requirement'],
+            },
+            {
+              id: 'ar3',
+              term: 'Omission',
+              version: 'Both',
+              rule: 'An omission is the failure to perform an act when one is capable of acting. There is no general criminal legal duty to act; however, an omission may substitute for a physical act only if the defendant was legally obligated to act. A legal duty may arise from: (1) statute, (2) status/relationship, (3) contract, (4) voluntary assumption of care, or (5) creation of risk.',
+              subElements: ['Failure to perform act', 'Capable of acting', 'Legal duty must exist', 'Five sources of duty'],
+            },
+            {
+              id: 'ar4',
+              term: 'Strict Liability (CL)',
+              version: 'Common Law',
+              rule: 'Crimes that do not contain a mens rea requirement regarding one or more elements of the actus reus.',
+              subElements: ['No mens rea required', 'For specific element(s)', 'Actus reus still required'],
+            },
+            {
+              id: 'ar5',
+              term: 'Strict Liability (MPC)',
+              version: 'MPC',
+              rule: 'Under the Model Penal Code, no conviction may be obtained unless the prosecution proves some form of culpability regarding each material element of an offense, with the exception of violations, which are offenses that cannot result in imprisonment or probation, but may result in fines. §1.04(5).',
+              subElements: ['Culpability required', 'For each material element', 'Violations excepted', 'Violations = fines only'],
+            },
+          ],
+          'Mens Rea (MPC)': [
+            {
+              id: 'mpc1',
+              term: 'Purposely §2.02(2)(a)',
+              version: 'MPC',
+              rule: 'Under MPC §2.02(2)(a), a person acts purposely with respect to a material element of an offense when: (i) if the element involves the nature of his conduct or a result thereof, it is his conscious object to engage in conduct of that nature or to cause such a result; and (ii) if the element involves the attendant circumstances, he is aware of the existence of such circumstances or he believes or hopes that they exist.',
+              subElements: ['Conscious object', 'Conduct element', 'Result element', 'Awareness or belief of circumstances'],
+            },
+            {
+              id: 'mpc2',
+              term: 'Knowingly §2.02(2)(b)',
+              version: 'MPC',
+              rule: 'Under MPC §2.02(2)(b), a person acts knowingly with respect to a material element of an offense when: (i) if the element involves the nature of his conduct or the attendant circumstances, he is aware that his conduct is of that nature or that such circumstances exist; and (ii) if the element involves a result of his conduct, he is aware that it is practically certain that his conduct will cause such a result. This includes willful blindness.',
+              subElements: ['Aware of conduct nature', 'Aware of circumstances', 'Practically certain of result', 'Willful blindness included'],
+            },
+            {
+              id: 'mpc3',
+              term: 'Recklessly §2.02(2)(c)',
+              version: 'MPC',
+              rule: 'Under MPC §2.02(2)(c), a person acts recklessly with respect to a material element of an offense when he consciously disregards a substantial and unjustifiable risk that the material element exists or will result from his conduct. The risk must be of such a nature and degree that, considering the nature and purpose of the actor\'s conduct and the circumstances known to him, its disregard involves a gross deviation from the standard of conduct that a law-abiding person would observe in the actor\'s situation. Default for unspecified MPC mens rea.',
+              subElements: ['Conscious disregard', 'Substantial and unjustifiable risk', 'Gross deviation standard', 'Law-abiding person test', 'Default mens rea'],
+            },
+            {
+              id: 'mpc4',
+              term: 'Negligently §2.02(2)(d)',
+              version: 'MPC',
+              rule: 'Under MPC §2.02(2)(d), a person acts negligently with respect to a material element of an offense when he should be aware of a substantial and unjustifiable risk that the material element exists or will result from his conduct. The risk must be of such a nature and degree that the actor\'s failure to perceive it, considering the nature and purpose of his conduct and the circumstances known to him, involves a gross deviation from the standard of care that a reasonable person would observe in the actor\'s situation.',
+              subElements: ['Should be aware', 'Substantial and unjustifiable risk', 'Gross deviation from reasonable person standard', 'Failure to perceive'],
+            },
+            {
+              id: 'mpc5',
+              term: 'Reckless vs. Negligent',
+              version: 'MPC',
+              rule: 'A reckless actor consciously disregards the risk. A negligent actor inadvertently takes risk.',
+              subElements: ['Reckless = conscious disregard', 'Negligent = inadvertent', 'Key distinction: awareness'],
+            },
+            {
+              id: 'mpc6',
+              term: 'MPC §2.02(4) - Mens Rea Application',
+              version: 'MPC',
+              rule: 'If a law defining an offense prescribes the required mens rea without distinguishing among the statute\'s material elements, the mens rea applies to all of the material elements of the offense, unless it is clear that the mens rea element was not intended to apply to all material elements of the offense.',
+              subElements: ['Uniform mens rea application', 'Applies to all material elements', 'Unless clear exception', 'No selective application'],
+            },
+          ],
+          'Mens Rea (Common Law)': [
+            {
+              id: 'cl1',
+              term: 'Intentionally',
+              version: 'Common Law',
+              rule: 'A person acts intentionally if: (1) it is his conscious object or will to cause the social harm; or (2) he acts with knowledge that the social harm is virtually certain to occur.',
+              subElements: ['Conscious object or will', 'Virtually certain knowledge', 'To cause social harm'],
+            },
+            {
+              id: 'cl2',
+              term: 'Specific Intent',
+              version: 'Common Law',
+              rule: 'Specific intent is the intent to do some future act or to achieve some additional consequence. It requires proof of a specific motive.',
+              subElements: ['Intent for future act', 'Additional consequence', 'Beyond immediate actus reus', 'Specific motive required'],
+            },
+            {
+              id: 'cl3',
+              term: 'General Intent',
+              version: 'Common Law',
+              rule: 'Any offense for which the only mens rea required is a blameworthy state of mind.',
+              subElements: ['Blameworthy state of mind', 'No additional future intent', 'Less culpability than specific intent'],
+            },
+            {
+              id: 'cl4',
+              term: 'Transferred Intent',
+              version: 'Common Law',
+              rule: 'Transferred intent transfers the intent from the intended victim to an unintended one, but it does not transfer the intent to cause one type of social harm to another.',
+              subElements: ['Transfers between victims', 'Does not transfer harm types', 'Same crime category only'],
+            },
+            {
+              id: 'cl5',
+              term: 'Willfully',
+              version: 'Common Law',
+              rule: 'An act done with a bad purpose or with evil motive; or an intentional violation of a known legal duty or a purpose to disobey the law. Default for unspecified federal law mens rea.',
+              subElements: ['Bad purpose or evil motive', 'Intentional violation', 'Known legal duty', 'Purpose to disobey law'],
+            },
+            {
+              id: 'cl6',
+              term: 'Knowingly (CL)',
+              version: 'Common Law',
+              rule: 'A person has knowledge of a material fact if she: (1) is aware of the fact; or (2) correctly believes that the fact exists. Willful Blindness/Deliberate Ignorance: If the actor (1) believes that there is a high probability that the fact exists; and (2a) takes deliberate action to avoid confirming the fact or (2b) purposely fails to investigate to avoid confirmation of the fact.',
+              subElements: ['Aware of fact', 'Correct belief', 'Willful blindness doctrine', 'High probability belief', 'Deliberate avoidance or failure to investigate'],
+            },
+            {
+              id: 'cl7',
+              term: 'Malice Aforethought',
+              version: 'Common Law',
+              rule: 'Under common law, malice aforethought may be established by proving one of four mental states: (1) intent to kill, (2) intent to inflict grievous bodily injury, (3) depraved heart, or (4) intent to commit a felony. Only one form of malice is required to satisfy the mens rea for murder. Malice is motivated by ill will, and aforethought is premeditation.',
+              subElements: ['Intent to kill', 'Intent for grievous bodily injury', 'Depraved heart', 'Intent to commit felony', 'Only one required'],
+            },
+          ],
+          'Causation': [
+            {
+              id: 'caus1',
+              term: 'Actual Cause',
+              version: 'Both',
+              rule: 'For criminal liability, a defendant\'s act must be an actual cause (cause in fact), meaning the result would not have occurred when it did "but for" the defendant\'s conduct.',
+              subElements: ['But-for test', 'Result contingent on conduct', 'Temporal element'],
+            },
+            {
+              id: 'caus2',
+              term: 'Proximate Cause (CL)',
+              version: 'Common Law',
+              rule: 'The defendant must also be the proximate cause (legal cause) meaning the result must be a direct and natural result of the defendant\'s actions.',
+              subElements: ['Direct result', 'Natural result', 'Foreseeability considered'],
+            },
+            {
+              id: 'caus3',
+              term: 'Proximate Cause (MPC)',
+              version: 'MPC',
+              rule: 'Cause is defined under the Code as an antecedent but for which the result in question would not have occurred. §2.03(1)(a). "Was it too remote or accidental to have a just bearing on the defendant\'s guilt?" If there are two actors each person would be the but-for-cause. No need to apply the substantial factor test.',
+              subElements: ['But-for antecedent', 'Not too remote', 'Not too accidental', 'Just bearing on guilt'],
+            },
+            {
+              id: 'caus4',
+              term: 'Intervening Cause',
+              version: 'Both',
+              rule: 'An intervening cause is an independent force—another "but for" cause—that operates in producing social harm but which only comes into play after the defendant\'s voluntary act has been committed or his omission has occurred. If the intervening cause is also a "superseding cause" meaning an independent, intervening cause that was unforeseeable, the chain of causation would be broken and the defendant will escape liability.',
+              subElements: ['Independent force', 'After defendant\'s act', 'Superseding if unforeseeable', 'Responsive if foreseeable', 'Breaks chain if superseding'],
+            },
+            {
+              id: 'caus5',
+              term: 'Omissions as Intervening Causes',
+              version: 'Both',
+              rule: 'An omission will rarely supersede an earlier, operative wrongful act. This principle operates even if the intervening actor has a duty to act.',
+              subElements: ['Omission rarely supersedes', 'Even with duty to act', 'Protects original wrongdoer'],
+            },
+          ],
+          'Homicide (Common Law)': [
+            {
+              id: 'hom_cl1',
+              term: '1st Degree Murder',
+              version: 'Common Law',
+              rule: 'An actor is guilty of 1st degree murder when there is a willful, deliberate, and premeditated killing. A killing is willful if there was a specific intent to kill, it is deliberate when the consequences have been considered, and it is premeditated if it was planned. (i) Deliberate = weighing the reasons for and against the action and considering the consequences of the action. (ii) Premeditate = the mental process of thinking beforehand. (iii) Willful = the intent to kill.',
+              subElements: ['Willful killing', 'Specific intent to kill', 'Deliberate (weighing)', 'Premeditated (thought beforehand)'],
+            },
+            {
+              id: 'hom_cl2',
+              term: '2nd Degree Murder',
+              version: 'Common Law',
+              rule: 'An actor is guilty of 2nd degree murder when there is: (1) an intentional killing with no premeditation and deliberation, (2) an intent-to-inflict-grievous-bodily-injury which results in death, (3) a depraved heart killing (extreme recklessness), or (4) a death that occurs during the commission of any felony not listed in the first-degree section of the murder statute.',
+              subElements: ['Intentional without premeditation/deliberation', 'Or intent for grievous bodily injury', 'Or depraved heart', 'Or non-enumerated felony murder'],
+            },
+            {
+              id: 'hom_cl3',
+              term: 'Felony Murder',
+              version: 'Common Law',
+              rule: 'An actor is guilty of felony murder if a death results from conduct during the commission or attempted commission of an enumerated felony. It allows a killing to be considered murder without malice aforethought. Steps: (i) Determine if the death occurred "during" a felony. (ii) Determine if felony was "inherently dangerous." (iii) Does it merge? The doctrine of merger provides that a felony cannot be a predicate for felony-murder unless the predicate felony is legally distinct from the act of killing. (iv) Was death perpetrated by an "agent" (in furtherance of the predicate felony); "proximate cause" of the felony.',
+              subElements: ['Death during felony', 'Enumerated felony', 'No malice needed', 'Inherently dangerous requirement', 'Merger doctrine', 'Proximate cause requirement'],
+            },
+            {
+              id: 'hom_cl4',
+              term: 'Voluntary Manslaughter',
+              version: 'Common Law',
+              rule: 'Manslaughter is the unlawful killing of another without malice aforethought. Voluntary manslaughter occurs when an actor commits an intentional killing in a "sudden heat of passion" before a reasonable cooling off period has elapsed as a result of adequate provocation. To mitigate murder to voluntary manslaughter: (1) the actor must have acted in the heat of passion, (2) the passion must be the result of adequate provocation, (3) must not have had a reasonable opportunity to cool off, and (4) there must be a causal link between the provocation, the passion, and the homicide. Words alone do not constitute adequate provocation.',
+              subElements: ['Unlawful killing', 'No malice', 'Heat of passion', 'Adequate provocation', 'No cooling off period', 'Causal link', 'Words insufficient'],
+            },
+            {
+              id: 'hom_cl5',
+              term: 'Involuntary Manslaughter',
+              version: 'Common Law',
+              rule: 'An actor is guilty of involuntary manslaughter if the killing involves a gross deviation from the standard of care that reasonable people would exercise in the same situation.',
+              subElements: ['Killing without intent', 'Gross deviation', 'Reasonable person standard', 'Reckless or negligent conduct'],
+            },
+          ],
+          'Homicide (MPC)': [
+            {
+              id: 'hom_mpc1',
+              term: 'Murder §210.2',
+              version: 'MPC',
+              rule: 'Criminal homicide constitutes murder when: (a) it is committed purposely or knowingly; or (b) it is committed recklessly under circumstances manifesting extreme indifference to the value of human life. Such recklessness and indifference are presumed if the actor is engaged or is an accomplice in the commission of, or an attempt to commit, or flight after committing or attempting to commit robbery, rape or deviate sexual intercourse by force or threat of force, arson, burglary, kidnapping or felonious escape.',
+              subElements: ['Purposely or knowingly', 'Or extreme recklessness', 'Extreme indifference to human life', 'Presumed in enumerated felonies'],
+            },
+            {
+              id: 'hom_mpc2',
+              term: 'Manslaughter §210.3',
+              version: 'MPC',
+              rule: 'Criminal homicide constitutes manslaughter when: (a) it is committed recklessly; or (b) a homicide which would otherwise be murder is committed under the influence of extreme mental or emotional disturbance for which there is reasonable explanation or excuse. The reasonableness of such explanation or excuse shall be determined from the viewpoint of a person in the actor\'s situation under the circumstances as he believes them to be.',
+              subElements: ['Recklessly causing death', 'Or extreme mental/emotional disturbance', 'Reasonable explanation or excuse', 'Subjective circumstances test'],
+            },
+            {
+              id: 'hom_mpc3',
+              term: 'Negligent Homicide §210.4',
+              version: 'MPC',
+              rule: 'Criminal homicide constitutes negligent homicide when it is committed negligently.',
+              subElements: ['Negligent conduct', 'Results in death', 'Failure to perceive risk'],
+            },
+          ],
+          'Property Crimes': [
+            {
+              id: 'prop1',
+              term: 'Larceny',
+              version: 'Common Law',
+              rule: 'Larceny is a trespassorial taking and carrying away of another\'s personal property with the intent to permanently deprive (animus furandi) the owner of the property. It is a conduct crime, so destruction or conversion is not necessary. Claim of right is a defense to larceny. Any belief, however unreasonable, can negate the specific intent requirement of larceny.',
+              subElements: ['Trespassorial taking', 'Carrying away', 'Another\'s property', 'Intent to permanently deprive', 'Animus furandi', 'Claim of right defense'],
+            },
+            {
+              id: 'prop2',
+              term: 'Theft (MPC) §223.2',
+              version: 'MPC',
+              rule: 'A person is guilty of theft if he unlawfully takes, or exercises unlawful control over, movable property of another with purpose to deprive him thereof. Claim of right is a defense if defendant must have an "honest claim of right to the property or services involved."',
+              subElements: ['Unlawful taking', 'Unlawful control', 'Movable property', 'Purpose to deprive', 'Claim of right defense'],
+            },
+            {
+              id: 'prop3',
+              term: 'Robbery (CL)',
+              version: 'Common Law',
+              rule: 'A person commits robbery when, in the course of committing a larceny, he uses or threatens the immediate use of physical force.',
+              subElements: ['Larceny elements required', 'Use of force', 'Threat of immediate force', 'Force during taking'],
+            },
+            {
+              id: 'prop4',
+              term: 'Robbery (MPC)',
+              version: 'MPC',
+              rule: 'A person commits robbery when in the course of committing a theft he: (1) inflicts serious bodily injury upon another, (2) threatens a person or puts them in fear of immediate serious bodily injury; (3) or commits or threatens to immediately commit any felony of the 1st or 2nd degree.',
+              subElements: ['During theft', 'Inflict serious bodily injury', 'Threat of serious bodily injury', 'Or commit/threaten 1st/2nd degree felony'],
+            },
+            {
+              id: 'prop5',
+              term: 'Burglary',
+              version: 'Both',
+              rule: 'The unlawful entry into a structure with the intent to commit a felony or theft within.',
+              subElements: ['Unlawful entry', 'Into structure', 'Intent to commit felony', 'Or intent to commit theft'],
+            },
+            {
+              id: 'prop6',
+              term: 'Embezzlement',
+              version: 'Both',
+              rule: 'Defendant came into possession of personal property of another in a lawful manner, (2) as the result of entrustment by or for the owner of the property, and (3) thereafter fraudulently or unlawfully converts or appropriates the property.',
+              subElements: ['Lawful possession', 'By entrustment', 'Fraudulent conversion', 'Or fraudulent appropriation'],
+            },
+            {
+              id: 'prop7',
+              term: 'False Pretenses (CL)',
+              version: 'Common Law',
+              rule: 'A person who knowingly and designedly by a (1) false representation of an existing fact (2) obtains title to the personal property from another person (3) with the intent to cheat or defraud the other person.',
+              subElements: ['False representation', 'Of existing fact', 'Obtains title', 'Intent to cheat/defraud'],
+            },
+            {
+              id: 'prop8',
+              term: 'False Pretenses (MPC)',
+              version: 'MPC',
+              rule: 'A person is guilty of theft if he purposely obtains property of another by deception. A person deceives if he purposely: (1) creates or reinforces a false impression, (2) prevents another from acquiring information which would affect his judgment of a transaction; or (3) fails to correct a false impression which the deceiver previously created or reinforced.',
+              subElements: ['Purposely deceives', 'Creates/reinforces false impression', 'Prevents information acquisition', 'Fails to correct false impression'],
+            },
+            {
+              id: 'prop9',
+              term: 'Extortion (CL)',
+              version: 'Common Law',
+              rule: 'Criminal offense of seeking to obtain another\'s property by threat of future harm with the intent to permanently deprive the owner of their property. Claim of right is not a defense.',
+              subElements: ['Threat of future harm', 'Obtaining property', 'Intent to permanently deprive', 'No claim of right defense'],
+            },
+          ],
+          'Inchoate Crimes': [
+            {
+              id: 'inch1',
+              term: 'Attempt (CL)',
+              version: 'Common Law',
+              rule: 'An actor is guilty of an attempt if the actor has (1) the specific intent to commit the crime; and (2) the intent to take actions which constitutes a substantial step, beyond mere preparation, towards commission of the offense.',
+              subElements: ['Specific intent', 'Substantial step', 'Beyond preparation', 'Toward commission'],
+            },
+            {
+              id: 'inch2',
+              term: 'Attempt (MPC)',
+              version: 'MPC',
+              rule: 'An actor is guilty of an attempt to commit a crime if he (1) has the purpose to commit the target offense; and (2) his conduct constitutes a substantial step towards the commission of the target offense.',
+              subElements: ['Purpose to commit', 'Substantial step', 'Toward commission', 'No preparation threshold'],
+            },
+            {
+              id: 'inch3',
+              term: 'Abandonment (CL)',
+              version: 'Common Law',
+              rule: 'Defendant must voluntarily and completely renounce her criminal purpose. Abandonment by the defendant is voluntary when it is the result of repentance or a genuine change of heart.',
+              subElements: ['Voluntary renunciation', 'Complete renunciation', 'Genuine change of heart', 'Affirmative action required'],
+            },
+            {
+              id: 'inch4',
+              term: 'Renunciation (MPC)',
+              version: 'MPC',
+              rule: '(1) Actor abandons her effort to commit the crime or prevents it from being committed; and (2) her conduct manifests a complete and voluntary renunciation of her criminal purpose.',
+              subElements: ['Abandons effort', 'Prevents commission', 'Complete renunciation', 'Voluntary renunciation', 'Manifests renunciation'],
+            },
+            {
+              id: 'inch5',
+              term: 'Legal Impossibility',
+              version: 'Both',
+              rule: 'Arises when the law does not proscribe the goal that the defendant sought to achieve. Simplest case occurs when a person performs a lawful act with a guilty conscience.',
+              subElements: ['Goal not unlawful', 'Act itself lawful', 'Guilty mind only'],
+            },
+            {
+              id: 'inch6',
+              term: 'Solicitation (CL)',
+              version: 'Common Law',
+              rule: 'Solicitation occurs when a person intentionally invites, requests, commands, hires, or encourages another to engage in conduct constituting any felony, or a misdemeanor relating to obstruction of justice or a breach of the peace. The solicitor must have the specific intent to invite, request, command, hire, or encourage; and the intent that the other person commit the solicited crime. Solicitation is complete when the solicitation is communicated to the other person. A person is guilty of solicitation even if the person rejects the offer. Legal impossibility is not a defense!',
+              subElements: ['Intentional solicitation', 'Invite/command/encourage', 'For felony or certain misdemeanor', 'Communicated to complete', 'Guilty if rejected', 'Legal impossibility not a defense'],
+            },
+            {
+              id: 'inch7',
+              term: 'Solicitation (MPC)',
+              version: 'MPC',
+              rule: 'A person is guilty of solicitation if: (1) the actor\'s purpose is to promote or facilitate the commission of a substantive offense; and (2) with such purpose, he commands, encourages, or requests another person to engage in conduct that would constitute the crime, an attempt to commit it, or would establish the other person\'s complicity in its commission or attempted commission. Applicable to all crimes.',
+              subElements: ['Purpose to promote/facilitate', 'Commands/encourages/requests', 'To any crime', 'Or attempt', 'Applies to all crimes'],
+            },
+            {
+              id: 'inch8',
+              term: 'Conspiracy (CL)',
+              version: 'Common Law',
+              rule: 'A person is guilty of conspiracy when he enters a bilateral agreement, expressed or implied, with another to commit a criminal act and commits an overt act in pursuance of such an agreement. Must have two persons who (1) intend to agree and (2) intend that the object of their agreement be achieved. The crime of conspiracy is complete the moment the agreement is formed. Some judges require an overt act in furtherance of a criminal objective.',
+              subElements: ['Bilateral agreement', 'Express or implied', 'To commit crime', 'Intent to agree', 'Intent to achieve object', 'Overt act required (some)'],
+            },
+            {
+              id: 'inch9',
+              term: 'Conspiracy (MPC)',
+              version: 'MPC',
+              rule: 'A person is guilty of conspiracy if with the purpose of promoting or facilitating its commission he: (a) agrees that they will engage in conduct that constitutes such a crime or attempt or (b) he agrees to aid in the planning or commission of such crime or an attempt. Must have overt act for all felonies except 1st and 2nd degree. Minority view + MPC: only one party needs to have the mens rea.',
+              subElements: ['Purpose to promote/facilitate', 'Agreement to engage', 'Or aid in planning', 'Overt act (with exceptions)', 'One party mens rea sufficient'],
+            },
+            {
+              id: 'inch10',
+              term: 'Wharton\'s Law',
+              version: 'Both',
+              rule: 'An agreement by two persons to commit an offense that by definition requires the voluntary concerted criminal participation of two persons, cannot be prosecuted as a conspiracy. Exceptions: (1) Third Party Exception—if more than the minimum number of persons necessary to commit an offense agree to commit the crime; (2) Rule does not apply if the two persons involved in the conspiracy are not the two people necessarily involved in committing the substantive offense.',
+              subElements: ['Minimum persons rule', 'Exception: more than minimum', 'Exception: non-necessary conspirators'],
+            },
+            {
+              id: 'inch11',
+              term: 'Pinkerton Liability',
+              version: 'Common Law',
+              rule: 'If you are a conspirator, you are liable for: (1) conspiracy, (2) the target crime, (3) all other foreseeable crimes in furtherance of the conspiracy.',
+              subElements: ['Liable for conspiracy', 'Liable for target crime', 'Liable for foreseeable crimes', 'In furtherance of conspiracy'],
+            },
+          ],
+          'Complicity': [
+            {
+              id: 'comp1',
+              term: 'Complicity (CL)',
+              version: 'Common Law',
+              rule: 'Defendant undertook some conduct—verbal or overt—that as a matter of objective fact aided another person in the execution of a crime; and (2) the defendant had a conscious desire or intent that the conduct would in fact assist another in the execution of a crime. (1) Principal in the 1st degree—present at the scene and commits one actus reus of the crime. (2) Principal in the 2nd degree—present at the scene but does not commit a material element of the crime; liable for the crime committed by the principal and any reasonably foreseeable crimes committed. (3) Accessory before the fact—planner/supplier but not present at the scene; liable for the crime committed by the principal and any reasonably foreseeable crimes committed. (4) Accessory after the fact—not present at the scene; assists after the fact; not liable for the crime committed but liable for something else.',
+              subElements: ['Aiding conduct', 'Conscious desire to aid', 'Principal 1st degree', 'Principal 2nd degree', 'Accessory before fact', 'Accessory after fact'],
+            },
+            {
+              id: 'comp2',
+              term: 'Complicity (MPC)',
+              version: 'MPC',
+              rule: 'A person is guilty of an offense if it is committed by the conduct of another for which he is legally accountable. A person is legally accountable for the conduct of another person when acting with the culpability of the offense he: (1) uses an innocent instrumentality to commit the crime or (2) he is an accomplice in the commission of the offense. A person is an accomplice of another when: (a) with the purpose of promoting or facilitating the commission of the offense; (b) he aids or agrees to attempt to aid in planning or committing the offense. Natural-and-Probable-Consequences Doctrine: A person encouraging or facilitating the commission of a crime may be held criminally liable not only for that crime, but for any other offense that was a "natural and probable consequence of the crime aided and abetted." Abandonment: The accomplice must communicate his withdrawal to the principal and make bona fide efforts to neutralize the effect of his prior assistance.',
+              subElements: ['Innocent instrumentality', 'Accomplice liability', 'Purpose to promote/facilitate', 'Aids or agrees to aid', 'Natural and probable consequences', 'Abandonment with communication'],
+            },
+          ],
+          'Affirmative Defenses': [
+            {
+              id: 'def1',
+              term: 'Self-Defense (CL)',
+              version: 'Common Law',
+              rule: 'Self-defense can be used when a person reasonably believes such force is necessary to protect himself from imminent use of unlawful force by the other person. Deadly force is only justified in self-protection if the actor reasonably believes that its use is necessary to prevent imminent and unlawful use of deadly force by the aggressor. Reasonable Belief: Subjective—the jury must determine that the defendant subjectively believed that he needed to use deadly force to repel an imminent unlawful attack. Objective—the defendant\'s belief must be one that a reasonable person in the same situation would have possessed. Imperfect/incomplete claim of self-defense may mitigate murder to manslaughter. Retreat Majority View: "No Retreat" Rule—a non-aggressor is permitted to use deadly force to repel an unlawful deadly attack, even if he is aware of a place to which he can retreat in complete safety.',
+              subElements: ['Reasonable belief', 'Necessary force', 'Imminent unlawful force', 'Deadly force against deadly force', 'Subjective + Objective test', 'Imperfect mitigation', 'No retreat rule (majority)'],
+            },
+            {
+              id: 'def2',
+              term: 'Self-Defense (MPC) §3.04',
+              version: 'MPC',
+              rule: 'A person is justified in using force upon another person if he believes that such force is immediately necessary to protect himself against the use of unlawful force by the other. Subjective intent only.',
+              subElements: ['Actor\'s belief', 'Immediately necessary', 'Against unlawful force', 'Subjective test only'],
+            },
+            {
+              id: 'def3',
+              term: 'Defense of Others (CL)',
+              version: 'Common Law',
+              rule: 'A person is justified in using force to protect a third party from unlawful use of force by an aggressor. The intervenor may use force when, and to the extent that, the third party would apparently be justified in using force to protect herself.',
+              subElements: ['Apparent justification', 'For third party', 'Self-defense standards', 'Apparent, not actual'],
+            },
+            {
+              id: 'def4',
+              term: 'Defense of Others (MPC)',
+              version: 'MPC',
+              rule: 'An intervenor (D) is justified in using force upon another person in order to protect a third party (X) if three conditions are met: (1) D uses no more force to protect X than D would be entitled to use in self-protection, based on the circumstances as D believes them to be; (2) under the circumstances as D believes them to be, X would be justified in using such force in her self-defense; and (3) D believes that intervention is necessary for X\'s protection. Based on the intervenor\'s subjective beliefs.',
+              subElements: ['Same force limit', 'As self-defense', 'Third party justified', 'D\'s belief necessary', 'Subjective standard'],
+            },
+            {
+              id: 'def5',
+              term: 'Consent (CL)',
+              version: 'Common Law',
+              rule: 'Consent is not a defense to assault or battery, except in a situation involving ordinary physical contact or blows incident to sports. The apparent consent of a person without legal capacity to give consent, such as a child or insane person, is ineffective.',
+              subElements: ['Limited to sports', 'Not for assault/battery', 'No consent from incapacity', 'Limited availability'],
+            },
+            {
+              id: 'def6',
+              term: 'Consent (MPC)',
+              version: 'MPC',
+              rule: 'The consent of a victim to conduct charged to constitute an offense or to the result thereof is a defense if such consent negates an element of the offense or precludes the infliction of the harm or evil sought to be prevented by the law defining the offense.',
+              subElements: ['Negates element', 'Precludes legal harm', 'Broader than CL'],
+            },
+            {
+              id: 'def7',
+              term: 'Duress (CL)',
+              version: 'Common Law',
+              rule: 'A person will be acquitted of any offense, except murder, if there is (1) an imminent threat of death or serious bodily injury, (2) a reasonable fear that the threat will be carried out, and (3) no reasonable opportunity to escape the threatened harm. Some jurisdictions include (4) the defendant must submit to the proper authorities. Defense is not available if the actor was at fault in exposing herself to the threat.',
+              subElements: ['Imminent threat', 'Death or serious bodily injury', 'Reasonable fear', 'No reasonable escape', 'Submit to authorities (some)', 'Not for murder', 'Not if self-created'],
+            },
+            {
+              id: 'def8',
+              term: 'Duress (MPC)',
+              version: 'MPC',
+              rule: 'Duress is an affirmative defense if the actor was compelled to commit an offense by the use, or threatened use, of unlawful force by the coercer upon her or another person; and a person of reasonable firmness in her situation would have been unable to resist the coercion. Defense is unavailable if the actor recklessly placed himself in a situation in which it was probable that he would be subject to duress.',
+              subElements: ['Unlawful compulsion', 'Reasonable firmness standard', 'Couldn\'t resist', 'Not if recklessly exposed', 'Not if negligently exposed'],
+            },
+            {
+              id: 'def9',
+              term: 'Necessity (CL)',
+              version: 'Common Law',
+              rule: 'When natural forces beyond the actor\'s control compels one to choose the lesser of two evils. Defendant must show: (1) choice of evils and chose the lesser evil; (2) imminent harm; (3) direct causal relationship between their conduct and the harm to be averted; (4) no legal alternatives to violating the law.',
+              subElements: ['Choice of evils', 'Lesser harm chosen', 'Imminent harm', 'Direct causation', 'No legal alternatives'],
+            },
+            {
+              id: 'def10',
+              term: 'Necessity (MPC)',
+              version: 'MPC',
+              rule: 'A person\'s conduct is justified if: (1) he believes that his conduct is necessary to prevent harm to himself or another; (2) the harm to be avoided is greater than the harm sought to be proscribed by the law; (3) and no legislative intent to exclude the conduct in such circumstances plainly exists.',
+              subElements: ['Belief in necessity', 'Prevent harm', 'Greater harm avoided', 'No legislative exclusion'],
+            },
+            {
+              id: 'def11',
+              term: 'Voluntary Intoxication (CL)',
+              version: 'Common Law',
+              rule: 'Voluntary intoxication is not a defense to general-intent crimes. Voluntary intoxication is a defense to specific-intent crimes. A person is not guilty of an offense if, as the result of his intoxication at the time of the crime, he was incapable of forming or did not in fact form, the specific intent required in the definition of the offense.',
+              subElements: ['Specific intent only', 'Not general intent', 'Incapable of forming intent', 'Did not form intent'],
+            },
+            {
+              id: 'def12',
+              term: 'Intoxication (MPC) §2.08',
+              version: 'MPC',
+              rule: 'Any form of intoxication is a defense to criminal conduct if it negates an element of the offense. One must be acquitted if he lacked the state of mind required in respect to an element of the crime, regardless of whether it was self-induced or not. Exception: Where recklessness establishes criminal liability, if the actor, due to self-induced intoxication is unaware of a risk of which he would have been aware had he been sober, such unawareness is immaterial.',
+              subElements: ['Negates element', 'Self-induced irrelevant', 'Any form of intoxication', 'Recklessness exception', 'Would-be-aware rule'],
+            },
+            {
+              id: 'def13',
+              term: 'Involuntary Intoxication (CL)',
+              version: 'Common Law',
+              rule: 'A person who is involuntarily intoxicated is entitled to acquittal in all circumstances in which voluntary intoxication is a defense. He should also be acquitted of any general-intent offense. Involuntary intoxication only occurs under four circumstances: (1) coerced to ingest, (2) innocent mistake, (3) prescribed medication in prescribed dosages, or (4) pathological intoxication.',
+              subElements: ['Everywhere voluntary works', 'Plus general intent', 'Coercion', 'Innocent mistake', 'Prescribed medication', 'Pathological intoxication'],
+            },
+            {
+              id: 'def14',
+              term: 'Mistake of Fact (CL)',
+              version: 'Common Law',
+              rule: 'Any mistake of fact, whether reasonable or unreasonable, is a defense to a specific intent crime. For a general intent crime, a mistake of fact excuses only (1) if it was reasonable and (2) if the defendant\'s conduct would have been lawful had the facts been as he believed them to be.',
+              subElements: ['Any mistake specific intent', 'Reasonable mistake general intent', 'Lawful if facts as believed'],
+            },
+            {
+              id: 'def15',
+              term: 'Mistake of Fact (MPC) §2.04',
+              version: 'MPC',
+              rule: 'Mistake as to a matter of fact is a defense if: (a) the mistake negatives the purpose, knowledge, recklessness, or negligence required to establish a material element of the offense; or (b) the law provides that the state of mind established by such ignorance or mistake constitutes a defense.',
+              subElements: ['Negates purpose', 'Negates knowledge', 'Negates recklessness', 'Negates negligence', 'Material element'],
+            },
+            {
+              id: 'def16',
+              term: 'Mistake of Law (CL)',
+              version: 'Common Law',
+              rule: 'Ignorance of the law is not an excusing defense unless: (1) Reasonable Reliance/Entrapment by Estoppel—government provides legal misinformation; (2) Nature of Criminal Statute—prevents fair notice of the statute\'s existence; (3) Different-Law Mistake—mistake regarding another law negates mens rea for the charged offense. For specific-intent offenses, a different-law mistake (reasonable or unreasonable) is a defense if it negates the specific intent. For general-intent offenses, a different-law mistake is not a defense.',
+              subElements: ['Generally no defense', 'Reasonable reliance exception', 'Fair notice exception', 'Different-law negates mens rea', 'Specific intent exception'],
+            },
+            {
+              id: 'def17',
+              term: 'Mistake of Law (MPC) §2.04',
+              version: 'MPC',
+              rule: 'Mistake as to a matter of law is a defense if: (a) the ignorance or mistake negatives the purpose, knowledge, recklessness, or negligence required to establish a material element of the offense; or (b) the law provides that the state of mind established by such ignorance or mistake constitutes a defense.',
+              subElements: ['Negates mental state', 'Law provides defense', 'Material element'],
+            },
+            {
+              id: 'def18',
+              term: 'Insanity - M\'Naghten',
+              version: 'Common Law',
+              rule: 'A person is insane if, at the time of her act, she was laboring under such a defect of reason, arising from a disease of the mind, that: (1) she did not know the nature and quality of the act that she was doing; or (2) if she did know it, she did not know the difference between right and wrong.',
+              subElements: ['Defect of reason', 'Disease of mind', 'Didn\'t know nature/quality', 'OR didn\'t know right/wrong'],
+            },
+            {
+              id: 'def19',
+              term: 'Insanity - Irresistible Impulse',
+              version: 'Common Law',
+              rule: 'A person is insane if, at the time of the offense: (1) she acted from an irresistible and uncontrollable impulse; (2) she lost the power to choose between the right and wrong, and to avoid doing the act in question, as that her free agency was at the time destroyed; or (3) the defendant\'s will has been otherwise than voluntarily so completely destroyed that her actions are not subject to it, but are beyond her control.',
+              subElements: ['Irresistible impulse', 'Uncontrollable impulse', 'Lost power to choose', 'Will destroyed'],
+            },
+            {
+              id: 'def20',
+              term: 'Insanity - Durham',
+              version: 'Common Law',
+              rule: 'A person should be excused if her unlawful act was the product of a mental disease or defect.',
+              subElements: ['Product of disease/defect', 'Causal connection', 'Broader test'],
+            },
+            {
+              id: 'def21',
+              term: 'Insanity (MPC)',
+              version: 'MPC',
+              rule: 'A person is not responsible for her criminal conduct if, at the time of the conduct, as the result of a mental disease or defect, she lacked substantial capacity to: (1) appreciate the "criminality" of her conduct; or (2) to conform her conduct to the requirements of the law.',
+              subElements: ['Mental disease/defect', 'Lacked substantial capacity', 'Appreciate criminality', 'OR conform to law'],
+            },
+            {
+              id: 'def22',
+              term: 'Diminished Capacity (CL)',
+              version: 'Common Law',
+              rule: 'Evidence of an abnormal mental condition may be introduced if it tends to show that the defendant could not, or did not, form a specific intent specified in the offense, but such evidence is inadmissible in the prosecution of a general intent crime.',
+              subElements: ['Mental condition evidence', 'Specific intent only', 'Not general intent', 'May negate specific intent'],
+            },
+            {
+              id: 'def23',
+              term: 'Diminished Capacity (MPC)',
+              version: 'MPC',
+              rule: 'Evidence that the defendant suffered from a mental disease or defect at the time of his conduct is admissible if it is relevant to prove that he lacked a mental state that is an element of the charged offense. Not available for recklessness.',
+              subElements: ['Mental disease evidence', 'Shows lack of mental state', 'Not for recklessness', 'Broader than CL'],
+            },
+            {
+              id: 'def24',
+              term: 'Entrapment (CL)',
+              version: 'Common Law',
+              rule: 'Defendant should be acquitted only where he did not previously have the intent or purpose to commit the offense and did so only because he was induced or persuaded by some officer or agent of the government. Where a person has the predisposition, the willingness and readiness to break the law, the mere fact that the government agent provides what appears to be a favorable opportunity is not entrapment.',
+              subElements: ['No prior intent', 'Government inducement', 'Only induced to commit', 'Predisposition defeats defense'],
+            },
+            {
+              id: 'def25',
+              term: 'Entrapment (MPC)',
+              version: 'MPC',
+              rule: 'A public law enforcement official perpetrates an entrapment if for the purpose of obtaining evidence, he induces or encourages another person to engage in criminal conduct by either: (a) making knowingly false representations designed to induce the belief that such conduct is not prohibited; or (b) employing methods of persuasion or inducement which create a substantial risk that such an offense will be committed by persons other than those who are ready to commit it. Test: Whether government acts would likely have induced the average law-abiding citizen to commit a crime.',
+              subElements: ['False representations', 'Substantial risk methods', 'Would law-abiding be induced', 'Objective test', 'Not predisposition-based'],
+            },
+          ],
+        };
+
+        // Quiz questions
+        const QUIZ_QUESTIONS = [
+          {
+            id: 'q1',
+            question: 'Under the MPC, what distinguishes recklessness from negligence?',
+            answer: 'A reckless actor consciously disregards the risk. A negligent actor inadvertently takes risk.',
+            hint: 'Think about whether the actor is aware of the risk.',
+          },
+          {
+            id: 'q2',
+            question: 'What are the four forms of malice aforethought?',
+            answer: '(1) Intent to kill, (2) Intent to inflict grievous bodily injury, (3) Depraved heart, (4) Intent to commit a felony.',
+            hint: 'Think about what kinds of intent can establish murder.',
+          },
+          {
+            id: 'q3',
+            question: 'What elements must be shown to mitigate murder to voluntary manslaughter at common law?',
+            answer: '(1) Heat of passion, (2) adequate provocation, (3) no reasonable cooling off, (4) causal link between provocation, passion, and killing.',
+            hint: 'Remember the HAPP formula.',
+          },
+          {
+            id: 'q4',
+            question: 'Under MPC §210.3(1)(b), what is the manslaughter mitigation called?',
+            answer: 'Extreme Mental or Emotional Disturbance (EMED) — no need for provocation.',
+            hint: 'It\'s broader than common law provocation.',
+          },
+          {
+            id: 'q5',
+            question: 'What is the MPC default mens rea when a statute doesn\'t specify one?',
+            answer: 'Recklessly (§2.02(2)(c)).',
+            hint: 'The MPC is more culpability-focused than common law.',
+          },
+          {
+            id: 'q6',
+            question: 'What is the federal/common law default mens rea?',
+            answer: 'Willfully.',
+            hint: 'Different from the MPC default.',
+          },
+          {
+            id: 'q7',
+            question: 'Name the five sources of legal duty for omission liability.',
+            answer: '(1) Statute, (2) Status/relationship, (3) Contract, (4) Voluntary assumption of care, (5) Creation of risk.',
+            hint: 'Think about when someone is required to act.',
+          },
+          {
+            id: 'q8',
+            question: 'Can voluntary intoxication be a defense to a general intent crime at common law?',
+            answer: 'No — it\'s only a defense to specific intent crimes.',
+            hint: 'This is a major limitation on the intoxication defense.',
+          },
+          {
+            id: 'q9',
+            question: 'Under the MPC intoxication exception (§2.08(2)), when is self-induced intoxication NOT a defense?',
+            answer: 'When recklessness establishes liability and the actor would have been aware of the risk had he been sober.',
+            hint: 'The "would-be-aware" rule.',
+          },
+          {
+            id: 'q10',
+            question: 'What are the four steps for analyzing felony murder?',
+            answer: '(i) Was the death during a felony? (ii) Was the felony inherently dangerous? (iii) Does it merge? (iv) Was death the proximate cause of the felony?',
+            hint: 'This is a structured test for analyzing FM liability.',
+          },
+          {
+            id: 'q11',
+            question: 'What is the difference between a principal in the 1st degree and a principal in the 2nd degree?',
+            answer: 'Principal 1st degree is present and commits an actus reus element; Principal 2nd degree is present but does not commit a material element.',
+            hint: 'Both are present, but what differs is what they do.',
+          },
+          {
+            id: 'q12',
+            question: 'What is Pinkerton Liability?',
+            answer: 'A conspirator is liable for (1) the conspiracy, (2) the target crime, and (3) all foreseeable crimes committed in furtherance of the conspiracy.',
+            hint: 'This expands conspiratorial liability beyond the target crime.',
+          },
+          {
+            id: 'q13',
+            question: 'What is the MPC test for self-defense?',
+            answer: 'Force is justified if the actor believes it is immediately necessary to protect against unlawful force. Subjective test only (§3.04).',
+            hint: 'The MPC is more actor-focused than common law.',
+          },
+          {
+            id: 'q14',
+            question: 'What distinguishes larceny from embezzlement?',
+            answer: 'Larceny = trespassorial taking (without permission). Embezzlement = lawful possession through entrustment, then fraudulent conversion.',
+            hint: 'The key difference is how the offender gained possession.',
+          },
+          {
+            id: 'q15',
+            question: 'Under M\'Naghten, what two things must the defendant prove for insanity?',
+            answer: 'Due to defect of reason from disease of mind: (1) didn\'t know nature/quality of the act, OR (2) didn\'t know the difference between right and wrong.',
+            hint: 'This is a cognitive test, not volitional.',
+          },
+        ];
+
+        function RuleFlashcards() {
+          // State management
+          const [mode, setMode] = useState('flashcards');
+          const [selectedCategory, setSelectedCategory] = useState('Actus Reus');
+          const [currentCardIndex, setCurrentCardIndex] = useState(0);
+          const [isFlipped, setIsFlipped] = useState(false);
+          const [studyAgain, setStudyAgain] = useState(new Set());
+          const [cards, setCards] = useState([...FLASHCARD_DATA[selectedCategory]]);
+          const [quizScore, setQuizScore] = useState(0);
+          const [quizAttempts, setQuizAttempts] = useState(0);
+          const [currentQuestion, setCurrentQuestion] = useState(0);
+          const [showQuizAnswer, setShowQuizAnswer] = useState(false);
+          const [showHint, setShowHint] = useState(false);
+          const [masteredTopics, setMasteredTopics] = useState(new Set());
+
+          const categories = Object.keys(FLASHCARD_DATA);
+
+          // Flashcard handlers
+          const handleCategoryChange = (category) => {
+            setSelectedCategory(category);
+            setCards(FLASHCARD_DATA[category]);
+            setCurrentCardIndex(0);
+            setIsFlipped(false);
+          };
+
+          const handleFlip = () => {
+            setIsFlipped(!isFlipped);
+          };
+
+          const handleNext = () => {
+            if (currentCardIndex < cards.length - 1) {
+              setCurrentCardIndex(currentCardIndex + 1);
+              setIsFlipped(false);
+            }
+          };
+
+          const handlePrev = () => {
+            if (currentCardIndex > 0) {
+              setCurrentCardIndex(currentCardIndex - 1);
+              setIsFlipped(false);
+            }
+          };
+
+          const handleShuffle = () => {
+            const shuffled = [...cards].sort(() => Math.random() - 0.5);
+            setCards(shuffled);
+            setCurrentCardIndex(0);
+            setIsFlipped(false);
+          };
+
+          const handleStudyAgain = (cardId) => {
+            const newStudyAgain = new Set(studyAgain);
+            newStudyAgain.add(cardId);
+            setStudyAgain(newStudyAgain);
+            handleNext();
+          };
+
+          const handleKnowIt = (cardId) => {
+            const newStudyAgain = new Set(studyAgain);
+            newStudyAgain.delete(cardId);
+            setStudyAgain(newStudyAgain);
+            handleNext();
+          };
+
+          // Quiz handlers
+          const handleQuizAnswer = (correct) => {
+            if (correct) {
+              setQuizScore(quizScore + 1);
+            }
+            setQuizAttempts(quizAttempts + 1);
+            setShowQuizAnswer(true);
+          };
+
+          const handleNextQuestion = () => {
+            if (currentQuestion < QUIZ_QUESTIONS.length - 1) {
+              setCurrentQuestion(currentQuestion + 1);
+              setShowQuizAnswer(false);
+              setShowHint(false);
+            }
+          };
+
+          const handleRestartQuiz = () => {
+            setCurrentQuestion(0);
+            setQuizScore(0);
+            setQuizAttempts(0);
+            setShowQuizAnswer(false);
+            setShowHint(false);
+          };
+
+          // Checklist handlers
+          const handleMasteryToggle = (topic) => {
+            const newMastered = new Set(masteredTopics);
+            if (newMastered.has(topic)) {
+              newMastered.delete(topic);
+            } else {
+              newMastered.add(topic);
+            }
+            setMasteredTopics(newMastered);
+          };
+
+          const currentCard = cards[currentCardIndex];
+          const currentQuizQuestion = QUIZ_QUESTIONS[currentQuestion];
+          const allTopics = categories;
+          const masteryPercent = (masteredTopics.size / allTopics.length) * 100;
+
+          return (
+            <div className="min-h-screen bg-slate-950 text-white p-6">
+              {/* Header */}
+              <div className="max-w-6xl mx-auto mb-8">
+                <div className="flex items-center gap-3 mb-4">
+                  <span className="text-4xl">📖</span>
+                  <h1 className="text-4xl font-bold">Criminal Law Rule Mastery</h1>
+                </div>
+                <p className="text-slate-400 text-base">Howard University 1L - Know the rules cold, apply them creatively</p>
+              </div>
+
+              {/* Mode Selector */}
+              <div className="max-w-6xl mx-auto mb-8">
+                <div className="flex gap-3 flex-wrap">
+                  <button
+                    onClick={() => setMode('flashcards')}
+                    className={`flex items-center gap-2 px-6 py-3 rounded-lg font-semibold transition-all ${
+                      mode === 'flashcards'
+                        ? 'bg-amber-500 text-slate-950'
+                        : 'bg-slate-800 text-white hover:bg-slate-700'
+                    }`}
+                  >
+                    <span>🧠</span>
+                    Flashcards
+                  </button>
+                  <button
+                    onClick={() => setMode('quiz')}
+                    className={`flex items-center gap-2 px-6 py-3 rounded-lg font-semibold transition-all ${
+                      mode === 'quiz'
+                        ? 'bg-amber-500 text-slate-950'
+                        : 'bg-slate-800 text-white hover:bg-slate-700'
+                    }`}
+                  >
+                    <span>📝</span>
+                    Quiz
+                  </button>
+                  <button
+                    onClick={() => setMode('checklist')}
+                    className={`flex items-center gap-2 px-6 py-3 rounded-lg font-semibold transition-all ${
+                      mode === 'checklist'
+                        ? 'bg-amber-500 text-slate-950'
+                        : 'bg-slate-800 text-white hover:bg-slate-700'
+                    }`}
+                  >
+                    <span>✅</span>
+                    Mastery Checklist
+                  </button>
+                </div>
+              </div>
+
+              {/* FLASHCARD MODE */}
+              {mode === 'flashcards' && (
+                <div className="max-w-5xl mx-auto">
+                  {/* Category Tabs */}
+                  <div className="flex gap-2 mb-8 overflow-x-auto pb-3">
+                    {categories.map((cat) => (
+                      <button
+                        key={cat}
+                        onClick={() => handleCategoryChange(cat)}
+                        className={`px-4 py-2 rounded-lg font-semibold whitespace-nowrap transition-all text-sm ${
+                          selectedCategory === cat
+                            ? 'bg-amber-500 text-slate-950'
+                            : 'bg-slate-800 text-slate-300 hover:bg-slate-700'
+                        }`}
+                      >
+                        {cat}
+                      </button>
+                    ))}
+                  </div>
+
+                  {/* Progress */}
+                  <div className="mb-6 bg-slate-800 rounded-lg p-4">
+                    <div className="flex justify-between items-center mb-3">
+                      <span className="text-sm font-semibold">Progress: {currentCardIndex + 1} of {cards.length}</span>
+                      <span className="text-xs text-slate-400">
+                        {studyAgain.size > 0 && `${studyAgain.size} marked for review`}
+                      </span>
+                    </div>
+                    <div className="w-full bg-slate-700 rounded-full h-2">
+                      <div
+                        className="bg-amber-500 h-2 rounded-full transition-all"
+                        style={{ width: `${((currentCardIndex + 1) / cards.length) * 100}%` }}
+                      />
+                    </div>
+                  </div>
+
+                  {/* Flashcard */}
+                  <div className="flip-card mb-8" style={{ height: '480px' }}>
+                    <div
+                      className="flip-card-inner"
+                      onClick={handleFlip}
+                      style={{
+                        transform: isFlipped ? 'rotateY(180deg)' : 'rotateY(0deg)',
+                      }}
+                    >
+                      {/* Front of card */}
+                      <div
+                        className={`flip-card-front absolute w-full h-full bg-gradient-to-br from-slate-800 to-slate-900 rounded-2xl p-8 flex flex-col justify-center items-center border-2 border-amber-500 cursor-pointer`}
+                        style={{ display: isFlipped ? 'none' : 'flex' }}
+                      >
+                        <div className="inline-block bg-amber-500 text-slate-950 px-3 py-1 rounded-full text-xs font-bold mb-4">
+                          {selectedCategory}
+                        </div>
+                        <div className="inline-block bg-slate-700 text-amber-100 px-2 py-1 rounded-full text-xs font-semibold mb-6">
+                          {currentCard?.version}
+                        </div>
+                        <h2 className="text-3xl font-bold text-center text-amber-100 mb-6">{currentCard?.term}</h2>
+                        <p className="text-slate-300 text-center text-sm">Click to reveal full rule text</p>
+                      </div>
+
+                      {/* Back of card */}
+                      <div
+                        className={`flip-card-back absolute w-full h-full bg-gradient-to-br from-slate-700 to-slate-800 rounded-2xl p-8 flex flex-col justify-start overflow-y-auto border-2 border-amber-500 cursor-pointer`}
+                        style={{ display: !isFlipped ? 'none' : 'flex' }}
+                      >
+                        <div className="mb-6">
+                          <h3 className="text-amber-300 font-bold text-lg mb-3">{currentCard?.term}</h3>
+                          <p className="text-amber-100 rule-text mb-6">{currentCard?.rule}</p>
+                        </div>
+                        {currentCard?.subElements && currentCard.subElements.length > 0 && (
+                          <div className="mt-4">
+                            <p className="text-xs font-bold text-slate-400 mb-3 uppercase tracking-wide">Key Elements:</p>
+                            <ul className="space-y-2">
+                              {currentCard.subElements.map((elem, idx) => (
+                                <li key={idx} className="sub-element text-slate-300 flex items-start gap-3">
+                                  <span className="text-amber-400 font-bold flex-shrink-0">•</span>
+                                  <span>{elem}</span>
+                                </li>
+                              ))}
+                            </ul>
+                          </div>
+                        )}
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Controls */}
+                  <div className="flex gap-3 justify-center mb-8 flex-wrap">
+                    <button
+                      onClick={handlePrev}
+                      disabled={currentCardIndex === 0}
+                      className="flex items-center gap-2 px-6 py-3 bg-slate-800 hover:bg-slate-700 disabled:opacity-50 rounded-lg font-semibold transition-all"
+                    >
+                      <span>◀</span>
+                      Previous
+                    </button>
+
+                    <button
+                      onClick={handleFlip}
+                      className="px-8 py-3 bg-amber-500 hover:bg-amber-600 text-slate-950 rounded-lg font-semibold transition-all"
+                    >
+                      {isFlipped ? 'Flip Back' : 'Flip'}
+                    </button>
+
+                    <button
+                      onClick={handleNext}
+                      disabled={currentCardIndex === cards.length - 1}
+                      className="flex items-center gap-2 px-6 py-3 bg-slate-800 hover:bg-slate-700 disabled:opacity-50 rounded-lg font-semibold transition-all"
+                    >
+                      Next
+                      <span>▶</span>
+                    </button>
+
+                    <button
+                      onClick={handleShuffle}
+                      className="flex items-center gap-2 px-6 py-3 bg-slate-800 hover:bg-slate-700 rounded-lg font-semibold transition-all"
+                    >
+                      <span>🔀</span>
+                      Shuffle
+                    </button>
+                  </div>
+
+                  {/* Know it / Study Again */}
+                  {isFlipped && (
+                    <div className="flex gap-3 justify-center mb-8">
+                      <button
+                        onClick={() => handleStudyAgain(currentCard.id)}
+                        className="flex items-center gap-2 px-6 py-3 bg-red-900 hover:bg-red-800 rounded-lg font-semibold transition-all"
+                      >
+                        <span>❌</span>
+                        Study Again
+                      </button>
+                      <button
+                        onClick={() => handleKnowIt(currentCard.id)}
+                        className="flex items-center gap-2 px-6 py-3 bg-green-900 hover:bg-green-800 rounded-lg font-semibold transition-all"
+                      >
+                        <span>✅</span>
+                        Know It!
+                      </button>
+                    </div>
+                  )}
+                </div>
+              )}
+
+              {/* QUIZ MODE */}
+              {mode === 'quiz' && (
+                <div className="max-w-5xl mx-auto">
+                  {/* Score */}
+                  <div className="bg-gradient-to-r from-slate-800 to-slate-900 rounded-xl p-8 mb-8 border-2 border-amber-500">
+                    <div className="flex items-center justify-between">
+                      <div>
+                        <p className="text-sm text-slate-400 mb-2">Current Score</p>
+                        <p className="text-5xl font-bold text-amber-400">
+                          {quizAttempts > 0 ? Math.round((quizScore / quizAttempts) * 100) : 0}%
+                        </p>
+                      </div>
+                      <span className="text-6xl">🏆</span>
+                    </div>
+                  </div>
+
+                  {quizAttempts < QUIZ_QUESTIONS.length ? (
+                    <>
+                      {/* Question Progress */}
+                      <div className="mb-6 bg-slate-800 rounded-lg p-4">
+                        <div className="flex justify-between items-center mb-3">
+                          <span className="text-sm font-semibold">Question: {currentQuestion + 1} of {QUIZ_QUESTIONS.length}</span>
+                        </div>
+                        <div className="w-full bg-slate-700 rounded-full h-2">
+                          <div
+                            className="bg-amber-500 h-2 rounded-full transition-all"
+                            style={{ width: `${((currentQuestion + 1) / QUIZ_QUESTIONS.length) * 100}%` }}
+                          />
+                        </div>
+                      </div>
+
+                      {/* Question */}
+                      <div className="bg-slate-800 rounded-xl p-8 mb-8 border-2 border-slate-700">
+                        <h2 className="text-2xl font-bold mb-8 text-amber-100 leading-relaxed">{currentQuizQuestion.question}</h2>
+
+                        {!showQuizAnswer ? (
+                          <div className="space-y-4">
+                            <button
+                              onClick={() => setShowHint(true)}
+                              className="w-full py-3 bg-slate-700 hover:bg-slate-600 text-white rounded-lg font-semibold transition-all text-sm"
+                            >
+                              {showHint ? 'Hint: ' + currentQuizQuestion.hint : 'Show Hint'}
+                            </button>
+                            <button
+                              onClick={() => handleQuizAnswer(true)}
+                              className="w-full py-4 bg-amber-500 hover:bg-amber-600 text-slate-950 rounded-lg font-bold transition-all text-lg"
+                            >
+                              I Know This
+                            </button>
+                            <button
+                              onClick={() => handleQuizAnswer(false)}
+                              className="w-full py-3 bg-slate-700 hover:bg-slate-600 text-white rounded-lg font-semibold transition-all text-sm"
+                            >
+                              Show Answer
+                            </button>
+                          </div>
+                        ) : (
+                          <div className="bg-slate-700 rounded-lg p-6 mb-8">
+                            <p className="text-amber-100 text-base leading-relaxed">{currentQuizQuestion.answer}</p>
+                          </div>
+                        )}
+
+                        {showQuizAnswer && (
+                          <div className="flex gap-4">
+                            <button
+                              onClick={handleNextQuestion}
+                              className="flex-1 py-4 bg-amber-500 hover:bg-amber-600 text-slate-950 rounded-lg font-bold transition-all"
+                            >
+                              Next Question
+                            </button>
+                          </div>
+                        )}
+                      </div>
+                    </>
+                  ) : (
+                    <div className="bg-slate-800 rounded-xl p-12 text-center mb-8 border-2 border-amber-500">
+                      <span className="text-8xl">🏆</span>
+                      <h2 className="text-3xl font-bold mb-4 mt-4">Quiz Complete!</h2>
+                      <p className="text-5xl font-bold text-amber-400 mb-4">
+                        {Math.round((quizScore / QUIZ_QUESTIONS.length) * 100)}%
+                      </p>
+                      <p className="text-slate-300 text-lg mb-8">
+                        You got {quizScore} out of {QUIZ_QUESTIONS.length} correct
+                      </p>
+                      <button
+                        onClick={handleRestartQuiz}
+                        className="px-8 py-4 bg-amber-500 hover:bg-amber-600 text-slate-950 rounded-lg font-bold text-lg transition-all"
+                      >
+                        Retake Quiz
+                      </button>
+                    </div>
+                  )}
+                </div>
+              )}
+
+              {/* CHECKLIST MODE */}
+              {mode === 'checklist' && (
+                <div className="max-w-5xl mx-auto">
+                  {/* Mastery Progress */}
+                  <div className="bg-slate-800 rounded-xl p-8 mb-8 border-2 border-amber-500">
+                    <div className="flex justify-between items-center mb-4">
+                      <h2 className="text-2xl font-bold">Mastery Progress</h2>
+                      <span className="text-3xl font-bold text-amber-400">{Math.round(masteryPercent)}%</span>
+                    </div>
+                    <div className="w-full bg-slate-700 rounded-full h-4">
+                      <div
+                        className="bg-gradient-to-r from-amber-400 to-amber-500 h-4 rounded-full transition-all"
+                        style={{ width: `${masteryPercent}%` }}
+                      />
+                    </div>
+                    <p className="text-slate-400 text-sm mt-3">
+                      {masteredTopics.size} of {allTopics.length} topics mastered
+                    </p>
+                  </div>
+
+                  {/* Topics Grid */}
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-8">
+                    {allTopics.map((topic) => {
+                      const isMastered = masteredTopics.has(topic);
+                      const cardCount = FLASHCARD_DATA[topic].length;
+
+                      return (
+                        <button
+                          key={topic}
+                          onClick={() => handleMasteryToggle(topic)}
+                          className={`p-6 rounded-lg border-2 transition-all text-left ${
+                            isMastered
+                              ? 'bg-green-900 border-green-400 text-white'
+                              : 'bg-slate-800 border-slate-700 text-slate-300 hover:border-amber-400'
+                          }`}
+                        >
+                          <div className="flex items-start justify-between mb-3">
+                            <div>
+                              <h3 className="text-lg font-bold">{topic}</h3>
+                              <p className="text-sm opacity-75">{cardCount} rules</p>
+                            </div>
+                            {isMastered && <span className="text-2xl">✅</span>}
+                          </div>
+                          <div className="w-full bg-slate-700 rounded-full h-2 mt-3">
+                            <div
+                              className={`h-2 rounded-full transition-all ${
+                                isMastered ? 'bg-green-400 w-full' : 'bg-amber-500 w-0'
+                              }`}
+                            />
+                          </div>
+                        </button>
+                      );
+                    })}
+                  </div>
+
+                  {/* Study Recommendations */}
+                  <div className="bg-slate-800 rounded-xl p-6 border-2 border-slate-700">
+                    <h3 className="text-lg font-bold mb-4">Next Steps</h3>
+                    {masteredTopics.size === allTopics.length ? (
+                      <p className="text-green-400 font-semibold">Congratulations! You've mastered all topics. Time to do practice exams!</p>
+                    ) : (
+                      <div className="space-y-3">
+                        <p className="text-amber-100">Focus on these areas next:</p>
+                        <ul className="list-disc list-inside text-slate-300 space-y-2">
+                          {allTopics
+                            .filter((t) => !masteredTopics.has(t))
+                            .slice(0, 3)
+                            .map((topic) => (
+                              <li key={topic}>{topic}</li>
+                            ))}
+                        </ul>
+                      </div>
+                    )}
+                  </div>
+                </div>
+              )}
+
+              {/* Footer */}
+              <div className="max-w-6xl mx-auto mt-16 pt-8 border-t border-slate-800 text-center text-slate-500 text-sm">
+                <p>Rule Mastery App for Criminal Law - Study wisely, apply creatively</p>
+              </div>
+            </div>
+          );
+        }
+
+        ReactDOM.createRoot(document.getElementById('root')).render(<RuleFlashcards />);
+    </script>
+</body>
+</html>

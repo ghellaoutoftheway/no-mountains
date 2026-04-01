@@ -1,0 +1,962 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Crim Law Exam Prep - Exam Writer Simulator</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    body {
+      background: linear-gradient(135deg, #0f172a 0%, #1a1f3a 50%, #0f172a 100%);
+      color: white;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    }
+    .rules-panel-container {
+      max-height: 500px;
+      overflow-y: auto;
+    }
+    .rules-panel-container::-webkit-scrollbar {
+      width: 6px;
+    }
+    .rules-panel-container::-webkit-scrollbar-track {
+      background: rgba(31, 41, 55, 0.5);
+    }
+    .rules-panel-container::-webkit-scrollbar-thumb {
+      background: #b45309;
+      border-radius: 3px;
+    }
+    .rule-text {
+      line-height: 1.7;
+      letter-spacing: 0.3px;
+    }
+  </style>
+
+    <style>
+    .hub-nav {
+        position: fixed;
+        top: 0; left: 0; right: 0;
+        z-index: 9999;
+        background: rgba(10,10,46,0.96);
+        backdrop-filter: blur(10px);
+        border-bottom: 1px solid rgba(255,255,255,0.08);
+        padding: 0.55rem 1.2rem;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1rem;
+        font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    }
+    .hub-nav a.hub-home {
+        color: #c4b5fd;
+        text-decoration: none;
+        font-weight: 700;
+        font-size: 0.85rem;
+        letter-spacing: 0.02em;
+        white-space: nowrap;
+    }
+    .hub-nav a.hub-home:hover { color: #fff; }
+    .hub-nav-links {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.4rem 0.8rem;
+        justify-content: flex-end;
+    }
+    .hub-nav-links a {
+        color: #a0a0c0;
+        text-decoration: none;
+        font-size: 0.75rem;
+        white-space: nowrap;
+        padding: 0.2rem 0.5rem;
+        border-radius: 6px;
+        transition: background 0.15s, color 0.15s;
+    }
+    .hub-nav-links a:hover { background: rgba(255,255,255,0.08); color: #fff; }
+    .hub-nav-links a.active { color: #fbbf24; font-weight: 600; }
+    body { padding-top: 42px !important; }
+    @media(max-width:600px){
+        .hub-nav-links { display: none; }
+    }
+    </style>
+
+</head>
+<body>
+<div class="hub-nav">
+        <a class="hub-home" href="index.html">i'yanna's no mountains ✦</a>
+        <div class="hub-nav-links">
+            <a href="index.html">🏠 Hub</a>
+            <a href="crim_law_quiz.html">Crim Quiz</a>
+            <a href="causation_quiz.html">Causation</a>
+            <a href="Rule-Flashcards.html">Crim Cards</a>
+            <a href="Exam-Writer-Simulator.html" class="active">Exam Writer</a>
+            <a href="herbert_language_guide.html">Herbert Guide</a>
+            <a href="crim_intoxication_causation_notes.html">Intox Notes</a>
+            <a href="contracts_study_tool.html">Contracts</a>
+            <a href="Contracts-Rule-Order.html">Rule Order</a>
+            <a href="contracts_reverse_quiz.html">Reverse Quiz</a>
+            <a href="property_quiz.html">Property Quiz</a>
+            <a href="property_mc.html">PROPERTY MC</a>
+            <a href="conlaw_quiz.html">Con Law Quiz</a>
+            <a href="conlaw_flashcards.html">Con Law Cards</a>
+            <a href="conlaw_rules.html">Con Law Rules</a>
+            <a href="exam_prep_checklists.html">Checklists</a>
+            <a href="exam_study_plan.html">Study Plan</a>
+            <a href="Mastery-Analytics.html">Mastery</a>
+        </div>
+    </div>
+<div style="max-width:960px;margin:0 auto;padding:10px 20px 0;"><a href="index.html" style="color:#fbbf24;text-decoration:none;font-size:0.9em;font-family:Segoe UI,sans-serif;">← Back to Study Hub</a></div>
+  <div id="root"></div>
+
+  <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+  <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+
+  <script type="text/babel">
+    const { useState, useEffect } = React;
+
+    const RULES_REFERENCE = {
+      'Actus Reus': [
+        {
+          title: 'Actus Reus (General)',
+          rule: 'Actus reus is the physical element of a crime and is satisfied by: (1) a voluntary act, (2) an omission where a legal duty exists, or (3) knowing possession. A legal duty may arise from statute, status, contract, voluntary assumption of care, or risk creation. Possession requires knowledge and control.',
+          source: 'Common Law & MPC'
+        },
+        {
+          title: 'Voluntary Act',
+          rule: 'A voluntary act is a conscious bodily movement. Under MPC §2.01(2), acts are not voluntary if they result from reflex, convulsion, unconsciousness, or other non-volitional states. Common law lacks categorical exclusions but typically treats involuntary acts the same way.',
+          source: 'MPC §2.01(2)'
+        },
+        {
+          title: 'Omission with Legal Duty',
+          rule: 'An omission is the failure to perform an act when one is capable of acting. There is no general criminal legal duty to act; however, an omission may substitute for a physical act only if the defendant was legally obligated to act. A legal duty may arise from: (1) statute, (2) status/relationship, (3) contract, (4) voluntary assumption of care, or (5) creation of risk.',
+          source: 'MPC §2.01(3)'
+        }
+      ],
+      'Mens Rea (MPC)': [
+        {
+          title: 'Mens Rea (General)',
+          rule: 'Mens rea refers to the culpable mental state the government must prove for each material element of the offense. Under MPC §2.02, the four levels of culpability are: purposely, knowingly, recklessly, and negligently. Common law distinguishes between general and specific intent, and the applicable standard depends on the statute and jurisdiction.',
+          source: 'MPC §2.02'
+        },
+        {
+          title: 'Purposely §2.02(2)(a)',
+          rule: 'Under MPC §2.02(2)(a), a person acts purposely with respect to a material element of an offense when: (i) if the element involves the nature of his conduct or a result thereof, it is his conscious object to engage in conduct of that nature or to cause such a result; and (ii) if the element involves the attendant circumstances, he is aware of the existence of such circumstances or he believes or hopes that they exist.',
+          source: 'MPC §2.02(2)(a)'
+        },
+        {
+          title: 'Knowingly §2.02(2)(b)',
+          rule: 'Under MPC §2.02(2)(b), a person acts knowingly with respect to a material element of an offense when: (i) if the element involves the nature of his conduct or the attendant circumstances, he is aware that his conduct is of that nature or that such circumstances exist; and (ii) if the element involves a result of his conduct, he is aware that it is practically certain that his conduct will cause such a result.',
+          source: 'MPC §2.02(2)(b)'
+        },
+        {
+          title: 'Recklessly §2.02(2)(c)',
+          rule: 'Under MPC §2.02(2)(c), a person acts recklessly with respect to a material element of an offense when he consciously disregards a substantial and unjustifiable risk that the material element exists or will result from his conduct. The risk must be of such a nature and degree that, considering the nature and purpose of the actor\'s conduct and the circumstances known to him, its disregard involves a gross deviation from the standard of conduct that a law-abiding person would observe in the actor\'s situation.',
+          source: 'MPC §2.02(2)(c)'
+        },
+        {
+          title: 'Negligently §2.02(2)(d)',
+          rule: 'Under MPC §2.02(2)(d), a person acts negligently with respect to a material element of an offense when he should be aware of a substantial and unjustifiable risk that the material element exists or will result from his conduct. The risk must be of such a nature and degree that the actor\'s failure to perceive it, considering the nature and purpose of his conduct and the circumstances known to him, involves a gross deviation from the standard of care that a reasonable person would observe in the actor\'s situation.',
+          source: 'MPC §2.02(2)(d)'
+        },
+        {
+          title: 'MPC §2.02(4) - Element Analysis',
+          rule: 'Regarding mens rea and material elements of a statute: if a law defining an offense prescribes the required mens rea without distinguishing among the statute\'s material elements, the mens rea applies to all of the material elements of the offense, unless it is clear that the mens rea element was not intended to apply to all material elements of the offense.',
+          source: 'MPC §2.02(4)'
+        }
+      ],
+      'Mens Rea (Common Law)': [
+        {
+          title: 'Specific Intent',
+          rule: 'At common law, a person acts with specific intent when they intend both the act itself and an additional unlawful outcome or purpose. Specific intent is the intent to do some future act or to achieve some additional consequence. It requires proof of a specific motive.',
+          source: 'Common Law'
+        },
+        {
+          title: 'General Intent',
+          rule: 'A person acts with general intent when they intend to do the act itself, knowing or reasonably aware that it is wrongful. Any offense for which the only mens rea required is a blameworthy state of mind.',
+          source: 'Common Law'
+        },
+        {
+          title: 'Intentionally',
+          rule: 'A person acts intentionally if: (1) it is his conscious object or will to cause the social harm; or (2) he acts with knowledge that the social harm is virtually certain to occur.',
+          source: 'Common Law'
+        },
+        {
+          title: 'Transferred Intent',
+          rule: 'Transferred intent transfers the intent from the intended victim to an unintended one, but it does not transfer the intent to cause one type of social harm to another.',
+          source: 'Common Law'
+        },
+        {
+          title: 'Willfully',
+          rule: 'An act done with a bad purpose or with evil motive; or an intentional violation of a known legal duty or a purpose to disobey the law. Default for unspecified federal law mens rea.',
+          source: 'Common Law'
+        },
+        {
+          title: 'Knowingly (Common Law)',
+          rule: 'A person has knowledge of a material fact if she: (1) is aware of the fact; or (2) correctly believes that the fact exists. Willful Blindness/Deliberate Ignorance: If the actor (1) believes that there is a high probability that the fact exists; and (2a) takes deliberate action to avoid confirming the fact or (2b) purposely fails to investigate to avoid confirmation of the fact.',
+          source: 'Common Law'
+        },
+        {
+          title: 'Malice Aforethought (Murder)',
+          rule: 'Under common law, malice aforethought may be established by proving one of four mental states: (1) intent to kill, (2) intent to inflict grievous bodily injury, (3) depraved heart, or (4) intent to commit a felony. Only one form of malice is required to satisfy the mens rea for murder. Malice is motivated by ill will, and aforethought is premeditation.',
+          source: 'Common Law'
+        }
+      ],
+      'Causation': [
+        {
+          title: 'Actual Cause',
+          rule: 'For criminal liability, a defendant\'s act must be an actual cause (cause in fact), meaning the result would not have occurred when it did "but for" the defendant\'s conduct.',
+          source: 'Common Law & MPC'
+        },
+        {
+          title: 'Proximate Cause (Common Law)',
+          rule: 'The defendant must also be the proximate cause (legal cause) meaning the result must be a direct and natural result of the defendant\'s actions.',
+          source: 'Common Law'
+        },
+        {
+          title: 'Proximate Cause (MPC)',
+          rule: 'Cause is defined under the Code as an antecedent but for which the result in question would not have occurred. §2.03(1)(a). "Was it too remote or accidental to have a just bearing on the defendant\'s guilt?"',
+          source: 'MPC §2.03'
+        },
+        {
+          title: 'Intervening Cause',
+          rule: 'An intervening cause is an independent force—another "but for" cause—that operates in producing social harm but which only comes into play after the defendant\'s voluntary act has been committed or his omission has occurred. If the intervening cause is also a "superseding cause" meaning an independent, intervening cause that was unforeseeable, the chain of causation would be broken and the defendant will escape liability.',
+          source: 'Common Law & MPC'
+        },
+        {
+          title: 'Omissions as Intervening Causes',
+          rule: 'An omission will rarely supersede an earlier, operative wrongful act. This principle operates even if the intervening actor has a duty to act.',
+          source: 'Common Law'
+        }
+      ],
+      'Homicide (Common Law)': [
+        {
+          title: '1st Degree Murder',
+          rule: 'An actor is guilty of 1st degree murder when there is a willful, deliberate, and premeditated killing. A killing is willful if there was a specific intent to kill, it is deliberate when the consequences have been considered, and it is premeditated if it was planned. (i) Deliberate = weighing the reasons for and against the action and considering the consequences of the action. (ii) Premeditate = the mental process of thinking beforehand. (iii) Willful = the intent to kill.',
+          source: 'Common Law'
+        },
+        {
+          title: '2nd Degree Murder',
+          rule: 'An actor is guilty of 2nd degree murder when there is: (1) an intentional killing with no premeditation and deliberation, (2) an intent-to-inflict-grievous-bodily-injury which results in death, (3) a depraved heart killing (extreme recklessness), or (4) a death that occurs during the commission of any felony not listed in the first-degree section of the murder statute.',
+          source: 'Common Law'
+        },
+        {
+          title: 'Felony Murder',
+          rule: 'An actor is guilty of felony murder if a death results from conduct during the commission or attempted commission of an enumerated felony. It allows a killing to be considered murder without malice aforethought. Steps: (i) Determine if the death occurred "during" a felony. (ii) Determine if felony was "inherently dangerous." (iii) Does it merge? Merger: the doctrine of merger provides that a felony cannot be a predicate for felony-murder unless the predicate felony is legally distinct from the act of killing. (iv) Was death perpetrated by an "agent" (in furtherance of the predicate felony); "proximate cause" of the felony.',
+          source: 'Common Law'
+        },
+        {
+          title: 'Voluntary Manslaughter',
+          rule: 'Manslaughter is the unlawful killing of another without malice aforethought. Voluntary manslaughter occurs when an actor commits an intentional killing in a "sudden heat of passion" before a reasonable cooling off period has elapsed as a result of adequate provocation. To mitigate murder to voluntary manslaughter: (1) the actor must have acted in the heat of passion, (2) the passion must be the result of adequate provocation, (3) must not have had a reasonable opportunity to cool off, and (4) there must be a causal link between the provocation, the passion, and the homicide. Words alone do not constitute adequate provocation. Adequate provocation: would a reasonable person in the defendant\'s situation have acted in the same way?',
+          source: 'Common Law'
+        },
+        {
+          title: 'Involuntary Manslaughter',
+          rule: 'An actor is guilty of involuntary manslaughter if the killing involves a gross deviation from the standard of care that reasonable people would exercise in the same situation.',
+          source: 'Common Law'
+        }
+      ],
+      'Homicide (MPC)': [
+        {
+          title: 'Murder §210.2',
+          rule: 'Criminal homicide constitutes murder when: (a) it is committed purposely or knowingly; or (b) it is committed recklessly under circumstances manifesting extreme indifference to the value of human life. Such recklessness and indifference are presumed if the actor is engaged or is an accomplice in the commission of, or an attempt to commit, or flight after committing or attempting to commit robbery, rape or deviate sexual intercourse by force or threat of force, arson, burglary, kidnapping or felonious escape.',
+          source: 'MPC §210.2'
+        },
+        {
+          title: 'Manslaughter §210.3',
+          rule: 'Criminal homicide constitutes manslaughter when: (a) it is committed recklessly; or (b) a homicide which would otherwise be murder is committed under the influence of extreme mental or emotional disturbance for which there is reasonable explanation or excuse. The reasonableness of such explanation or excuse shall be determined from the viewpoint of a person in the actor\'s situation under the circumstances as he believes them to be.',
+          source: 'MPC §210.3'
+        },
+        {
+          title: 'Negligent Homicide §210.4',
+          rule: 'Criminal homicide constitutes negligent homicide when it is committed negligently.',
+          source: 'MPC §210.4'
+        }
+      ],
+      'Affirmative Defenses': [
+        {
+          title: 'Self-Defense (Common Law)',
+          rule: 'Self-defense can be used when a person reasonably believes such force is necessary to protect himself from imminent use of unlawful force by the other person. Deadly force is only justified in self-protection if the actor reasonably believes that its use is necessary to prevent imminent and unlawful use of deadly force by the aggressor. Reasonable Belief requires both: Subjective—the jury must determine that the defendant subjectively believed that he needed to use deadly force to repel an imminent unlawful attack; and Objective—the defendant\'s belief must be one that a reasonable person in the same situation would have possessed. Imperfect/incomplete claim of self-defense may mitigate murder to manslaughter. Retreat: Majority View ("No Retreat" Rule)—a non-aggressor is permitted to use deadly force to repel an unlawful deadly attack, even if he is aware of a place to which he can retreat in complete safety.',
+          source: 'Common Law'
+        },
+        {
+          title: 'Self-Defense (MPC) §3.04',
+          rule: 'A person is justified in using force upon another person if he believes that such force is immediately necessary to protect himself against the use of unlawful force by the other. Subjective intent only.',
+          source: 'MPC §3.04'
+        },
+        {
+          title: 'Defense of Others (Common Law)',
+          rule: 'A person is justified in using force to protect a third party from unlawful use of force by an aggressor. The intervenor may use force when, and to the extent that, the third party would apparently be justified in using force to protect herself.',
+          source: 'Common Law'
+        },
+        {
+          title: 'Defense of Others (MPC)',
+          rule: 'An intervenor (D) is justified in using force upon another person in order to protect a third party (X) if three conditions are met: (1) D uses no more force to protect X than D would be entitled to use in self-protection, based on the circumstances as D believes them to be; (2) under the circumstances as D believes them to be, X would be justified in using such force in her self-defense; and (3) D believes that intervention is necessary for X\'s protection. Based on the intervenor\'s subjective beliefs.',
+          source: 'MPC'
+        },
+        {
+          title: 'Duress (Common Law)',
+          rule: 'A person will be acquitted of any offense, except murder, if there is (1) an imminent threat of death or serious bodily injury, (2) a reasonable fear that the threat will be carried out, and (3) no reasonable opportunity to escape the threatened harm. Some jurisdictions include a fourth element: (4) the defendant must submit to the proper authorities. Defense is not available if the actor was at fault in exposing herself to the threat.',
+          source: 'Common Law'
+        },
+        {
+          title: 'Duress (MPC)',
+          rule: 'Duress is an affirmative defense if the actor was compelled to commit an offense by the use, or threatened use, of unlawful force by the coercer upon her or another person; and a person of reasonable firmness in her situation would have been unable to resist the coercion. Defense is unavailable if the actor recklessly placed himself in a situation in which it was probable that he would be subject to duress.',
+          source: 'MPC'
+        },
+        {
+          title: 'Necessity (Common Law)',
+          rule: 'When natural forces beyond the actor\'s control compels one to choose the lesser of two evils. Defendant must show: (1) choice of evils and chose the lesser evil; (2) imminent harm; (3) direct causal relationship between their conduct and the harm to be averted; (4) no legal alternatives to violating the law.',
+          source: 'Common Law'
+        },
+        {
+          title: 'Necessity (MPC)',
+          rule: 'A person\'s conduct is justified if: (1) he believes that his conduct is necessary to prevent harm to himself or another; (2) the harm to be avoided is greater than the harm sought to be proscribed by the law; (3) and no legislative intent to exclude the conduct in such circumstances plainly exists.',
+          source: 'MPC'
+        },
+        {
+          title: 'Voluntary Intoxication (Common Law)',
+          rule: 'Voluntary intoxication is not a defense to general-intent crimes. Voluntary intoxication is a defense to specific-intent crimes. A person is not guilty of an offense if, as the result of his intoxication at the time of the crime, he was incapable of forming or did not in fact form, the specific intent required in the definition of the offense.',
+          source: 'Common Law'
+        },
+        {
+          title: 'Intoxication (MPC) §2.08',
+          rule: 'Any form of intoxication is a defense to criminal conduct if it negates an element of the offense. One must be acquitted if he lacked the state of mind required in respect to an element of the crime, regardless of whether it was self-induced or not. Exception: Where recklessness establishes criminal liability, if the actor, due to self-induced intoxication is unaware of a risk of which he would have been aware had he been sober, such unawareness is immaterial.',
+          source: 'MPC §2.08'
+        },
+        {
+          title: 'Involuntary Intoxication (Common Law)',
+          rule: 'A person who is involuntarily intoxicated is entitled to acquittal in all circumstances in which voluntary intoxication is a defense. He should also be acquitted of any general-intent offense. Involuntary intoxication only occurs under four circumstances: (1) a person is coerced to ingest an intoxicant, (2) a person ingests an intoxicant by innocent mistake, (3) a person ingests prescribed medication (in the prescribed dosages), or (4) the person suffers from pathological intoxication.',
+          source: 'Common Law'
+        },
+        {
+          title: 'Insanity - M\'Naghten',
+          rule: 'A person is insane if, at the time of her act, she was laboring under such a defect of reason, arising from a disease of the mind, that: (1) she did not know the nature and quality of the act that she was doing; or (2) if she did know it, she did not know the difference between right and wrong.',
+          source: 'Common Law (M\'Naghten Rule)'
+        },
+        {
+          title: 'Insanity (MPC)',
+          rule: 'A person is not responsible for her criminal conduct if, at the time of the conduct, as the result of a mental disease or defect, she lacked substantial capacity to: (1) appreciate the "criminality" of her conduct; or (2) to conform her conduct to the requirements of the law.',
+          source: 'MPC'
+        },
+        {
+          title: 'Consent (Common Law)',
+          rule: 'Consent is not a defense to assault or battery, except in a situation involving ordinary physical contact or blows incident to sports such as football, boxing, or wrestling. The apparent consent of a person without legal capacity to give consent, such as a child or insane person, is ineffective.',
+          source: 'Common Law'
+        },
+        {
+          title: 'Consent (MPC)',
+          rule: 'In general, the consent of a victim to conduct charged to constitute an offense or to the result thereof is a defense if such consent negatives an element of the offense or precludes the infliction of the harm or evil sought to be prevented by the law defining the offense.',
+          source: 'MPC'
+        },
+        {
+          title: 'Mistake of Fact (Common Law)',
+          rule: 'Any mistake of fact, whether reasonable or unreasonable, is a defense to a specific intent crime. For a general intent crime, a mistake of fact excuses only (1) if it was reasonable and (2) if the defendant\'s conduct would have been lawful had the facts been as he believed them to be.',
+          source: 'Common Law'
+        },
+        {
+          title: 'Mistake of Fact (MPC) §2.04',
+          rule: 'Mistake as to a matter of fact is a defense if: (a) the mistake negatives the purpose, knowledge, recklessness, or negligence required to establish a material element of the offense; or (b) the law provides that the state of mind established by such ignorance or mistake constitutes a defense.',
+          source: 'MPC §2.04'
+        },
+        {
+          title: 'Entrapment (Common Law)',
+          rule: 'Defendant should be acquitted only where he did not previously have the intent or purpose to commit the offense and did so only because he was induced or persuaded by some officer or agent of the government. Where a person has the predisposition, the willingness and readiness to break the law, the mere fact that the government agent provides what appears to be a favorable opportunity is not entrapment.',
+          source: 'Common Law'
+        },
+        {
+          title: 'Entrapment (MPC)',
+          rule: 'A public law enforcement official or a person acting with such an official perpetrates an entrapment if for the purpose of obtaining evidence for the commission of an offense, he induces or encourages another person to engage in conduct constituting such offense by either: (a) making knowingly false representations designed to induce the belief that such conduct is not prohibited; or (b) employing methods of persuasion or inducement which create a substantial risk that such an offense will be committed by persons other than those who are ready to commit it. Test: Whether government acts would likely have induced the average law-abiding citizen to commit a crime.',
+          source: 'MPC'
+        }
+      ],
+      'Inchoate Crimes': [
+        {
+          title: 'Attempt (Common Law)',
+          rule: 'An actor is guilty of an attempt if the actor has (1) the specific intent to commit the crime; and (2) the intent to take actions which constitutes a substantial step, beyond mere preparation, towards commission of the offense.',
+          source: 'Common Law'
+        },
+        {
+          title: 'Attempt (MPC)',
+          rule: 'An actor is guilty of an attempt to commit a crime if he (1) has the purpose to commit the target offense; and (2) his conduct constitutes a substantial step towards the commission of the target offense.',
+          source: 'MPC'
+        },
+        {
+          title: 'Solicitation (Common Law)',
+          rule: 'Solicitation occurs when a person intentionally invites, requests, commands, hires, or encourages another to engage in conduct constituting any felony, or a misdemeanor relating to obstruction of justice or a breach of the peace. The solicitor must have the specific intent to invite, request, command, hire, or encourage; and the intent that the other person commit the solicited crime. Solicitation is complete when the solicitation is communicated to the other person. A person is guilty of solicitation even if the person rejects the offer.',
+          source: 'Common Law'
+        },
+        {
+          title: 'Solicitation (MPC)',
+          rule: 'A person is guilty of solicitation if: (1) the actor\'s purpose is to promote or facilitate the commission of a substantive offense; and (2) with such purpose, he commands, encourages, or requests another person to engage in conduct that would constitute the crime, an attempt to commit it, or would establish the other person\'s complicity in its commission or attempted commission. Applicable to all crimes.',
+          source: 'MPC'
+        },
+        {
+          title: 'Conspiracy (Common Law)',
+          rule: 'A person is guilty of conspiracy when he enters a bilateral agreement, expressed or implied, with another to commit a criminal act and commits an overt act in pursuance of such an agreement. Must have two persons who (1) intend to agree and (2) intend that the object of their agreement be achieved. The crime of conspiracy is complete the moment the agreement is formed.',
+          source: 'Common Law'
+        },
+        {
+          title: 'Conspiracy (MPC)',
+          rule: 'A person is guilty of conspiracy if with the purpose of promoting or facilitating its commission he: (a) agrees that they will engage in conduct that constitutes such a crime or attempt or (b) he agrees to aid in the planning or commission of such crime or an attempt. Must have overt act for all felonies except 1st and 2nd degree. Minority view + MPC: only one party needs to have the mens rea.',
+          source: 'MPC'
+        },
+        {
+          title: 'Pinkerton Liability',
+          rule: 'If you are a conspirator, you are liable for: (1) conspiracy, (2) the target crime, (3) all other foreseeable crimes in furtherance of the conspiracy.',
+          source: 'Common Law'
+        }
+      ],
+      'Complicity': [
+        {
+          title: 'Complicity (Common Law)',
+          rule: 'Defendant undertook some conduct—verbal or overt—that as a matter of objective fact aided another person in the execution of a crime; and (2) the defendant had a conscious desire or intent that the conduct would in fact assist another in the execution of a crime. Categories: (1) Principal in the 1st degree—present at the scene and commits one actus reus of the crime. (2) Principal in the 2nd degree—present at the scene but does not commit a material element of the crime; liable for the crime committed by the principal and any reasonably foreseeable crimes committed. (3) Accessory before the fact—planner/supplier but not present at the scene; liable for the crime committed by the principal and any reasonably foreseeable crimes committed. (4) Accessory after the fact—not present at the scene; assists after the fact; not liable for the crime committed but liable for something else.',
+          source: 'Common Law'
+        },
+        {
+          title: 'Complicity (MPC)',
+          rule: 'A person is guilty of an offense if it is committed by the conduct of another for which he is legally accountable. A person is legally accountable for the conduct of another person when acting with the culpability of the offense he: (1) uses an innocent instrumentality to commit the crime or (2) he is an accomplice in the commission of the offense. A person is an accomplice of another when: (a) with the purpose of promoting or facilitating the commission of the offense; (b) he aids or agrees to attempt to aid in planning or committing the offense. Natural-and-Probable-Consequences Doctrine: A person encouraging or facilitating the commission of a crime may be held criminally liable not only for that crime, but for any other offense that was a "natural and probable consequence of the crime aided and abetted."',
+          source: 'MPC'
+        }
+      ],
+      'Property Crimes': [
+        {
+          title: 'Larceny',
+          rule: 'Larceny is a trespassorial taking and carrying away of another\'s personal property with the intent to permanently deprive (animus furandi) the owner of the property. It is a conduct crime, so destruction or conversion is not necessary. Claim of right is a defense to larceny. Any belief, however unreasonable, can negate the specific intent requirement of larceny.',
+          source: 'Common Law'
+        },
+        {
+          title: 'Theft (MPC) §223.2',
+          rule: 'A person is guilty of theft if he unlawfully takes, or exercises unlawful control over, movable property of another with purpose to deprive him thereof.',
+          source: 'MPC §223.2'
+        },
+        {
+          title: 'Robbery (Common Law)',
+          rule: 'A person commits robbery when, in the course of committing a larceny, he uses or threatens the immediate use of physical force.',
+          source: 'Common Law'
+        },
+        {
+          title: 'Robbery (MPC)',
+          rule: 'A person commits robbery when in the course of committing a theft he: (1) inflicts serious bodily injury upon another, (2) threatens a person or puts them in fear of immediate serious bodily injury; (3) or commits or threatens to immediately commit any felony of the 1st or 2nd degree.',
+          source: 'MPC'
+        },
+        {
+          title: 'Burglary',
+          rule: 'The unlawful entry into a structure with the intent to commit a felony or theft within.',
+          source: 'Common Law'
+        },
+        {
+          title: 'Embezzlement',
+          rule: 'Defendant came into possession of personal property of another in a lawful manner, (2) as the result of entrustment by or for the owner of the property, and (3) thereafter fraudulently or unlawfully converts or appropriates the property.',
+          source: 'Common Law'
+        },
+        {
+          title: 'False Pretenses (Common Law)',
+          rule: 'A person who knowingly and designedly by a (1) false representation of an existing fact (2) obtains title to the personal property from another person (3) with the intent to cheat or defraud the other person.',
+          source: 'Common Law'
+        },
+        {
+          title: 'False Pretenses (MPC)',
+          rule: 'A person is guilty of theft if he purposely obtains property of another by deception. A person deceives if he purposely: (1) creates or reinforces a false impression, (2) prevents another from acquiring information which would affect his judgment of a transaction; or (3) fails to correct a false impression which the deceiver previously created or reinforced.',
+          source: 'MPC'
+        },
+        {
+          title: 'Extortion (Common Law)',
+          rule: 'Criminal offense of seeking to obtain another\'s property by threat of future harm with the intent to permanently deprive the owner of their property. Claim of right is not a defense.',
+          source: 'Common Law'
+        },
+        {
+          title: 'Extortion (MPC)',
+          rule: 'A person is guilty of theft if he obtains property of another by threatening to: (1) inflict bodily injury on anyone or commit any other criminal offense; or (2) take or withhold action as an official; (3) infliction of any other harm which would not benefit the actor. Claim of right is a defense.',
+          source: 'MPC'
+        }
+      ]
+    };
+
+    const EXAM_QUESTIONS = {
+      'dr-daring': {
+        title: 'Question I: Dr. Daring (Common Law)',
+        jurisdiction: 'Common Law — No MPC',
+        type: 'Defense Memo',
+        text: `Johnny and Vonnie are conjoined twins joined at the lower chest and abdomen. Johnny has all major internal organs; Vonnie depends on Johnny's organs. In their sixth year, Vonnie's body began to die and poison Johnny's organs. Dr. Daring says they'll die within weeks if not separated. If separated, Johnny will likely survive but Vonnie will die. Parents refuse due to spiritual beliefs, leave to price headstones. Dr. Daring, outraged, performs surgery immediately without consulting the hospital lawyer. Vonnie dies.
+
+State files murder charges against Dr. Daring. Common law jurisdiction, no MPC. "Murder is the unlawful killing of a human being with malice aforethought."
+
+You are defense law clerk to the senior partner. Advise on Dr. Daring's potential liability.`,
+        outline: {
+          'Actus Reus': 'Did Dr. Daring commit a voluntary act that caused Vonnie\'s death? Did he have a legal duty?',
+          'Mens Rea': 'Did Dr. Daring act with malice aforethought? Any of four prongs: intent to kill, intent to inflict GBI, depraved heart, or intent to commit felony?',
+          'Causation': 'But-for the surgery, would Vonnie have died anyway? Was death foreseeable? Any intervening causes?',
+          'Prohibited Social Harm': 'Was the killing "unlawful"? Medical intervention in life-death situation—justified? Necessity defense?',
+          'Affirmative Defenses': 'Necessity: choice of evils (separate or both die)? Imminent harm? Direct causation? Legal alternatives?'
+        },
+        exampleAnalysis: {
+          'Actus Reus': 'Dr. Daring clearly performed a voluntary act: surgical separation of conjoined twins. The government easily satisfies actus reus. He possessed no affirmative legal duty to perform surgery (he was not the twins\' physician and not under a contract), so any omission argument fails.',
+          'Mens Rea': 'This is where Dr. Daring\'s defense gains traction. His purpose was NOT to kill Vonnie; he sought to save Johnny. Did he possess intent to inflict GBI? Vonnie\'s death was a foreseen but unintended side effect. Depraved heart? Dr. Daring acted to save one patient, not with extreme recklessness. No felony charge supports felony murder.',
+          'Causation': 'But-for Dr. Daring\'s surgery, Vonnie would have died weeks later anyway (both would have died). Thus, his conduct did not shorten Vonnie\'s life in any meaningful sense. The parental refusal of surgery was an intervening cause, but Dr. Daring\'s decision to operate anyway broke no causal chain—he accelerated an inevitable outcome.',
+          'Prohibited Social Harm': 'The killing must be unlawful. Here, the surgeon acted without parental consent in an emergency medical judgment. Did necessity justify his act?',
+          'Affirmative Defenses': 'Necessity: (1) Choice of evils—operate and save Johnny or do nothing and watch both die. Compelling choice. (2) Imminent harm—death within weeks. (3) Direct causation—surgery directly prevents Johnny\'s death. (4) No legal alternatives—parents refused; Dr. Daring couldn\'t wait for legal counsel without risking Johnny\'s life. Necessity defense likely succeeds.'
+        }
+      },
+      'richard-cory': {
+        title: 'Question II: Richard Cory (MPC)',
+        jurisdiction: 'MPC Jurisdiction',
+        type: 'Prosecution Memo',
+        text: `Richard Cory attempts suicide by shooting himself, but his aim is poor. Bullet enters left cheek, exits right cheek, continues and strikes his fiancée Ling in bed. Ling's injury was treatable if Richard called 911 immediately, but he sobbed for 15 minutes while Ling bled to death. Bullet continued through the wall, striking neighbor Vincent in the heart, killing him instantly. Vincent had entered Richard's apartment to kill Richard.
+
+MPC jurisdiction with §2.02 culpability standards, §210.2 Murder, §210.3 Manslaughter, §210.4 Negligent Homicide.
+
+You are prosecutor. Discuss Richard's culpability for deaths of:
+(1) Ling
+(2) Vincent`,
+        outline: {
+          'Actus Reus': 'Shooting the gun was a voluntary act. Failure to call 911—did Richard have duty to Ling?',
+          'Mens Rea': 'Purposely or knowingly? Bullet was not aimed at Ling. Recklessly with extreme indifference? Failure to call 911 shows callous disregard.',
+          'Causation': 'But-for Richard\'s shot, would Ling have died? But-for his failure to call 911? Intervening cause: Richard\'s inaction for 15 minutes.',
+          'Prohibited Social Harm': 'Evaluate murder vs. manslaughter vs. negligent homicide for each victim.',
+          'Affirmative Defenses': 'Intoxication (grief is not intoxication). Insanity? Necessity of suicide (not applicable to third-party deaths). Self-defense re: Vincent (Richard didn\'t know Vincent was there).'
+        },
+        exampleAnalysis: {
+          'Actus Reus': 'Richard\'s discharge of the gun was a clear voluntary act. As to Ling, Richard arguably had a duty (fiancée/caretaker of injured person) to call 911 and his 15-minute silence violated that duty. As to Vincent, no pre-existing duty.',
+          'Mens Rea': 'Richard did NOT purposely or knowingly cause Ling\'s death; the bullet was not aimed at her. But Richard acted recklessly and with extreme indifference to human life by failing to call 911 for 15 minutes while Ling bled. Recklessly under §2.02(2)(c): consciously disregarded substantial and unjustifiable risk that Ling would die without medical aid. Under MPC §210.2(b), murder requires reckless with extreme indifference—the 15-minute delay while Ling bled may satisfy "extreme indifference."',
+          'Causation': 'Ling: But-for the bullet, Ling wouldn\'t have been injured; but-for Richard\'s 15-minute delay, she might have survived. Dual causation problem. Vincent: But-for Richard\'s shot, Vincent wouldn\'t have been struck, but Vincent\'s death was nearly instantaneous—Richard\'s subsequent inaction irrelevant.',
+          'Prohibited Social Harm': 'Ling: Likely murder under §210.2(b) (reckless with extreme indifference via failure to call for help). Vincent: Likely negligent homicide under §210.4 (negligent shooting of unintended victim).',
+          'Affirmative Defenses': 'Intoxication (grief ≠ intoxication) not applicable. Insanity: Richard knew his act would cause death; his suicidal intent does not excuse harm to others. Necessity: Not available; Richard\'s choice to attempt suicide was not a necessity-driven choice of evils imposed on him by circumstance.'
+        }
+      }
+    };
+
+    const CIRAC_SECTIONS = ['Actus Reus', 'Mens Rea', 'Causation', 'Prohibited Social Harm', 'Affirmative Defenses'];
+
+    const TIPS = {
+      'Actus Reus': [
+        'Connect the defendant\'s physical conduct to the specific elements: Was it voluntary? Was there a duty to act?',
+        'Don\'t just cite the rule—show why it does or doesn\'t apply to these facts.',
+        'Consider: Did the defendant create a legal duty by voluntarily assuming care?'
+      ],
+      'Mens Rea': [
+        'Use Prof. Herbert\'s language: "The government must prove the defendant acted with [culpability level]..."',
+        'Don\'t assume malice because the death resulted. Scrutinize intent vs. motive vs. foresight.',
+        'For transferred intent: Did the defendant\'s intent transfer to the actual victim? Or was the harm unintended?'
+      ],
+      'Causation': [
+        'Two-prong analysis: Actual cause (but-for test) AND proximate cause (foreseeability).',
+        'Identify intervening causes. Would they break the causal chain? Is the harm too remote?',
+        'Ask: Was death a foreseeable consequence of the defendant\'s conduct?'
+      ],
+      'Prohibited Social Harm': [
+        'Was the killing "unlawful"? Even a justified act (medical necessity, self-defense) may negate unlawfulness.',
+        'Distinguish between justified and excused conduct.',
+        'Consider whether an affirmative defense operates here.'
+      ],
+      'Affirmative Defenses': [
+        'Defense of necessity: Lesser of two evils, imminent harm, direct causation, no legal alternatives.',
+        'Duress: Not available for murder in most common law jurisdictions.',
+        'Self-defense: Reasonable belief in imminent unlawful force. Deadly force only if necessary.'
+      ]
+    };
+
+    function ExamWriterSimulator() {
+      const [mode, setMode] = useState('choose');
+      const [selectedQuestion, setSelectedQuestion] = useState(null);
+      const [currentSection, setCurrentSection] = useState(0);
+      const [sectionAnswers, setSectionAnswers] = useState({});
+      const [showExamples, setShowExamples] = useState({});
+      const [rulesExpanded, setRulesExpanded] = useState({});
+      const [timedText, setTimedText] = useState('');
+      const [timeRemaining, setTimeRemaining] = useState(90 * 60);
+      const [timerRunning, setTimerRunning] = useState(false);
+      const [checklist, setChecklist] = useState({});
+      const [showRubric, setShowRubric] = useState(false);
+      const [showChecklist, setShowChecklist] = useState(false);
+
+      useEffect(() => {
+        if (!timerRunning || timeRemaining === 0) return;
+        const interval = setInterval(() => {
+          setTimeRemaining(prev => {
+            if (prev <= 1) {
+              setTimerRunning(false);
+              return 0;
+            }
+            return prev - 1;
+          });
+        }, 1000);
+        return () => clearInterval(interval);
+      }, [timerRunning, timeRemaining]);
+
+      const formatTime = (seconds) => {
+        const mins = Math.floor(seconds / 60);
+        const secs = seconds % 60;
+        return `${mins}:${secs.toString().padStart(2, '0')}`;
+      };
+
+      const handleStartGuided = (questionKey) => {
+        setMode('guided');
+        setSelectedQuestion(EXAM_QUESTIONS[questionKey]);
+        setCurrentSection(0);
+        setSectionAnswers({});
+        setShowExamples({});
+      };
+
+      const handleStartTimed = (questionKey) => {
+        setMode('timed');
+        setSelectedQuestion(EXAM_QUESTIONS[questionKey]);
+        setTimedText('');
+        setTimeRemaining(90 * 60);
+        setTimerRunning(true);
+        setChecklist({
+          'Actus Reus': false,
+          'Mens Rea': false,
+          'Causation': false,
+          'Prohibited Social Harm': false,
+          'Affirmative Defenses': false,
+          'Counterarguments': false
+        });
+        setShowRubric(false);
+      };
+
+      const handleSectionAnswer = (section, text) => {
+        setSectionAnswers(prev => ({ ...prev, [section]: text }));
+      };
+
+      const handleToggleExample = (section) => {
+        setShowExamples(prev => ({ ...prev, [section]: !prev[section] }));
+      };
+
+      const handleToggleRule = (category) => {
+        setRulesExpanded(prev => ({ ...prev, [category]: !prev[category] }));
+      };
+
+      const RulesPanel = () => (
+        <div className="bg-gray-950 border border-amber-700 rounded-lg p-6 shadow-lg">
+          <h3 className="text-lg font-bold text-amber-400 mb-4 flex items-center gap-2">
+            📖 Rule Reference
+          </h3>
+          <div className="rules-panel-container space-y-2">
+            {Object.entries(RULES_REFERENCE).map(([category, rules]) => (
+              <div key={category} className="border border-gray-700 rounded bg-gray-900 p-3">
+                <button
+                  onClick={() => handleToggleRule(category)}
+                  className="w-full text-left flex items-center justify-between text-amber-300 hover:text-amber-200 font-semibold"
+                >
+                  {category}
+                  <span className="text-sm">{rulesExpanded[category] ? '▲' : '▼'}</span>
+                </button>
+                {rulesExpanded[category] && (
+                  <div className="mt-3 space-y-3 ml-0 border-t border-gray-700 pt-3">
+                    {rules.map((rule, idx) => (
+                      <div key={idx} className="bg-gray-800 p-3 rounded border border-gray-600">
+                        <p className="font-semibold text-amber-300 mb-2">{rule.title}</p>
+                        <p className="text-sm text-gray-200 rule-text leading-relaxed">{rule.rule}</p>
+                        {rule.source && <p className="text-xs text-amber-600 mt-2 italic">— {rule.source}</p>}
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+            ))}
+          </div>
+        </div>
+      );
+
+      if (mode === 'choose') {
+        return (
+          <div className="min-h-screen p-8">
+            <div className="max-w-5xl mx-auto">
+              <div className="text-center mb-12">
+                <h1 className="text-5xl font-bold text-amber-400 mb-2">Crim Law Exam Prep</h1>
+                <p className="text-amber-200 text-lg">Prof. Herbert's Framework — Howard Law 1L</p>
+                <p className="text-gray-400 mt-2">For: Yanna</p>
+              </div>
+
+              <div className="grid md:grid-cols-2 gap-8 mb-12">
+                <div className="bg-gray-800 border-2 border-amber-600 rounded-lg p-8 hover:border-amber-400 transition shadow-lg">
+                  <h2 className="text-2xl font-bold text-amber-400 mb-4">Guided CIRAC Practice</h2>
+                  <p className="text-gray-300 mb-6">Walk through each section of the attack outline step-by-step. Get tips, rules, and sample language for each element.</p>
+                  <div className="space-y-3">
+                    <button
+                      onClick={() => handleStartGuided('dr-daring')}
+                      className="w-full bg-amber-600 hover:bg-amber-500 text-gray-900 font-bold py-3 rounded-lg transition"
+                    >
+                      Dr. Daring (Common Law)
+                    </button>
+                    <button
+                      onClick={() => handleStartGuided('richard-cory')}
+                      className="w-full bg-amber-600 hover:bg-amber-500 text-gray-900 font-bold py-3 rounded-lg transition"
+                    >
+                      Richard Cory (MPC)
+                    </button>
+                  </div>
+                </div>
+
+                <div className="bg-gray-800 border-2 border-amber-600 rounded-lg p-8 hover:border-amber-400 transition shadow-lg">
+                  <h2 className="text-2xl font-bold text-amber-400 mb-4 flex items-center gap-2">
+                    ⏱️ Timed Exam Simulation
+                  </h2>
+                  <p className="text-gray-300 mb-6">90-minute full exam simulation. Write your full response with a collapsible attack outline checklist and self-assessment rubric when time expires.</p>
+                  <div className="space-y-3">
+                    <button
+                      onClick={() => handleStartTimed('dr-daring')}
+                      className="w-full bg-amber-600 hover:bg-amber-500 text-gray-900 font-bold py-3 rounded-lg transition"
+                    >
+                      Dr. Daring (Common Law)
+                    </button>
+                    <button
+                      onClick={() => handleStartTimed('richard-cory')}
+                      className="w-full bg-amber-600 hover:bg-amber-500 text-gray-900 font-bold py-3 rounded-lg transition"
+                    >
+                      Richard Cory (MPC)
+                    </button>
+                  </div>
+                </div>
+              </div>
+
+              <RulesPanel />
+            </div>
+          </div>
+        );
+      }
+
+      if (mode === 'guided' && selectedQuestion) {
+        const section = CIRAC_SECTIONS[currentSection];
+        const outline = selectedQuestion.outline[section];
+        const answer = sectionAnswers[section] || '';
+        const showExample = showExamples[section] || false;
+
+        return (
+          <div className="min-h-screen p-8">
+            <div className="max-w-6xl mx-auto">
+              <button
+                onClick={() => setMode('choose')}
+                className="mb-6 text-amber-300 hover:text-amber-200 font-semibold"
+              >
+                ← Back to Menu
+              </button>
+
+              <div className="grid lg:grid-cols-3 gap-8">
+                <div className="lg:col-span-2 space-y-6">
+                  <div>
+                    <h1 className="text-3xl font-bold text-amber-400 mb-2">{selectedQuestion.title}</h1>
+                    <p className="text-amber-200">{selectedQuestion.jurisdiction}</p>
+                  </div>
+
+                  <div className="bg-gray-800 border border-gray-700 rounded-lg p-6">
+                    <h3 className="text-lg font-bold text-amber-300 mb-3">Exam Question</h3>
+                    <p className="text-gray-200 text-sm leading-relaxed whitespace-pre-wrap">{selectedQuestion.text}</p>
+                  </div>
+
+                  <div className="bg-gray-800 border-2 border-amber-600 rounded-lg p-6 shadow-lg">
+                    <div className="flex items-center justify-between mb-6">
+                      <h2 className="text-2xl font-bold text-amber-400">{section}</h2>
+                      <span className="text-gray-400 text-sm">Step {currentSection + 1} of {CIRAC_SECTIONS.length}</span>
+                    </div>
+
+                    <div className="bg-gray-700 border-l-4 border-amber-500 p-4 mb-6 rounded">
+                      <p className="text-gray-300 font-semibold">Key Question:</p>
+                      <p className="text-amber-200 mt-2">{outline}</p>
+                    </div>
+
+                    <div className="bg-gray-900 border border-gray-700 rounded-lg p-4 mb-6">
+                      <h4 className="text-amber-300 font-bold flex items-center gap-2 mb-3">
+                        💡 Writing Tips
+                      </h4>
+                      <ul className="space-y-2 text-gray-300 text-sm">
+                        {TIPS[section].map((tip, idx) => (
+                          <li key={idx} className="flex gap-2">
+                            <span className="text-amber-500 font-bold">•</span>
+                            <span>{tip}</span>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+
+                    <label className="block text-amber-300 font-semibold mb-2">Your Analysis:</label>
+                    <textarea
+                      value={answer}
+                      onChange={(e) => handleSectionAnswer(section, e.target.value)}
+                      placeholder={`Write your CIRAC analysis for ${section} here. Connect the law to the facts. Show your reasoning.`}
+                      className="w-full h-40 bg-gray-700 text-gray-100 border border-gray-600 rounded-lg p-4 focus:outline-none focus:border-amber-500 focus:ring-2 focus:ring-amber-500 focus:ring-opacity-50"
+                    />
+
+                    <button
+                      onClick={() => handleToggleExample(section)}
+                      className="mt-4 text-amber-300 hover:text-amber-200 font-semibold text-sm flex items-center gap-2"
+                    >
+                      {showExample ? '▲' : '▼'}
+                      {showExample ? 'Hide' : 'Show'} Example Analysis
+                    </button>
+
+                    {showExample && (
+                      <div className="mt-4 bg-gray-700 border border-amber-700 rounded-lg p-4">
+                        <p className="text-amber-200 font-semibold mb-2">Example:</p>
+                        <p className="text-gray-200 text-sm leading-relaxed">{selectedQuestion.exampleAnalysis[section]}</p>
+                      </div>
+                    )}
+
+                    <div className="flex justify-between mt-6 gap-3">
+                      <button
+                        onClick={() => setCurrentSection(Math.max(0, currentSection - 1))}
+                        disabled={currentSection === 0}
+                        className="flex-1 bg-gray-700 hover:bg-gray-600 disabled:opacity-50 text-gray-200 font-bold py-2 rounded-lg transition"
+                      >
+                        Previous
+                      </button>
+                      {currentSection === CIRAC_SECTIONS.length - 1 ? (
+                        <button
+                          onClick={() => setMode('choose')}
+                          className="flex-1 bg-amber-600 hover:bg-amber-500 text-gray-900 font-bold py-2 rounded-lg transition"
+                        >
+                          Finish & Return
+                        </button>
+                      ) : (
+                        <button
+                          onClick={() => setCurrentSection(currentSection + 1)}
+                          className="flex-1 bg-amber-600 hover:bg-amber-500 text-gray-900 font-bold py-2 rounded-lg transition"
+                        >
+                          Next
+                        </button>
+                      )}
+                    </div>
+                  </div>
+                </div>
+
+                <div>
+                  <RulesPanel />
+                </div>
+              </div>
+            </div>
+          </div>
+        );
+      }
+
+      if (mode === 'timed' && selectedQuestion) {
+        return (
+          <div className="min-h-screen p-8">
+            <div className="max-w-6xl mx-auto">
+              <div className="grid lg:grid-cols-3 gap-8">
+                <div className="lg:col-span-2 space-y-6">
+                  <div className="flex items-center justify-between">
+                    <div>
+                      <h1 className="text-3xl font-bold text-amber-400">{selectedQuestion.title}</h1>
+                      <p className="text-amber-200">{selectedQuestion.jurisdiction}</p>
+                    </div>
+                    <div className={`text-4xl font-bold ${timeRemaining > 600 ? 'text-green-400' : timeRemaining > 300 ? 'text-yellow-400' : 'text-red-500'}`}>
+                      {formatTime(timeRemaining)}
+                    </div>
+                  </div>
+
+                  <div className="bg-gray-800 border border-gray-700 rounded-lg p-6">
+                    <h3 className="text-lg font-bold text-amber-300 mb-3">Exam Question</h3>
+                    <p className="text-gray-200 text-sm leading-relaxed whitespace-pre-wrap">{selectedQuestion.text}</p>
+                  </div>
+
+                  <div className="bg-gray-800 border-2 border-amber-600 rounded-lg p-6 shadow-lg">
+                    <h2 className="text-xl font-bold text-amber-400 mb-4">Your Essay Response</h2>
+                    <textarea
+                      value={timedText}
+                      onChange={(e) => setTimedText(e.target.value)}
+                      placeholder="Write your complete CIRAC analysis here. You have 90 minutes."
+                      disabled={timeRemaining === 0}
+                      className="w-full h-96 bg-gray-700 text-gray-100 border border-gray-600 rounded-lg p-4 focus:outline-none focus:border-amber-500 focus:ring-2 focus:ring-amber-500 focus:ring-opacity-50 disabled:opacity-50"
+                    />
+                    {timeRemaining === 0 && (
+                      <button
+                        onClick={() => setShowRubric(true)}
+                        className="mt-4 w-full bg-amber-600 hover:bg-amber-500 text-gray-900 font-bold py-3 rounded-lg"
+                      >
+                        Show Self-Assessment Rubric
+                      </button>
+                    )}
+                  </div>
+                </div>
+
+                <div className="space-y-6">
+                  <div className="bg-gray-800 border-2 border-amber-600 rounded-lg p-6 shadow-lg sticky top-8">
+                    <button
+                      onClick={() => setShowChecklist(!showChecklist)}
+                      className="w-full text-amber-300 hover:text-amber-200 font-bold text-lg flex items-center justify-between"
+                    >
+                      Attack Outline
+                      {showChecklist ? '▲' : '▼'}
+                    </button>
+                    {showChecklist && (
+                      <div className="mt-4 space-y-3">
+                        {Object.entries(checklist).map(([item, checked]) => (
+                          <label key={item} className="flex items-center gap-3 cursor-pointer hover:bg-gray-700 p-2 rounded transition">
+                            <input
+                              type="checkbox"
+                              checked={checked}
+                              onChange={(e) => setChecklist(prev => ({ ...prev, [item]: e.target.checked }))}
+                              className="w-4 h-4 accent-amber-500"
+                            />
+                            <span className={checked ? 'text-green-400 line-through' : 'text-gray-300'}>{item}</span>
+                            {checked && <span className="text-green-400 text-sm">✅</span>}
+                          </label>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+
+                  <RulesPanel />
+                </div>
+              </div>
+
+              {showRubric && timeRemaining === 0 && (
+                <div className="mt-8 bg-gray-800 border-2 border-amber-600 rounded-lg p-6 shadow-lg">
+                  <h2 className="text-2xl font-bold text-amber-400 mb-4 flex items-center gap-2">
+                    ⚠️ Self-Assessment Rubric
+                  </h2>
+                  <p className="text-gray-300 mb-6">Review your essay against these key elements:</p>
+                  <div className="grid md:grid-cols-2 gap-4">
+                    {[
+                      { item: 'Actus Reus', prompt: 'Did you identify the voluntary act and any legal duty?' },
+                      { item: 'Mens Rea (All Standards)', prompt: 'Did you analyze the defendant\'s mental state under all applicable standards (CL: malice; MPC: purpose, knowledge, recklessness, negligence)?' },
+                      { item: 'Causation', prompt: 'Did you apply both actual cause (but-for) and proximate cause (foreseeability)?' },
+                      { item: 'Prohibited Social Harm', prompt: 'Was the killing "unlawful"? Did you address justified defenses?' },
+                      { item: 'Affirmative Defenses', prompt: 'Did you analyze all potential defenses (necessity, duress, self-defense, intoxication, insanity)?' },
+                      { item: 'Counterarguments', prompt: 'Did you address how opposing counsel would challenge your analysis?' }
+                    ].map((rubric) => (
+                      <div key={rubric.item} className="bg-gray-700 border border-gray-600 rounded-lg p-4">
+                        <label className="flex items-center gap-3 mb-2 cursor-pointer">
+                          <input
+                            type="checkbox"
+                            checked={checklist[rubric.item]}
+                            onChange={(e) => setChecklist(prev => ({ ...prev, [rubric.item]: e.target.checked }))}
+                            className="w-4 h-4 accent-amber-500"
+                          />
+                          <span className="font-bold text-amber-300">{rubric.item}</span>
+                        </label>
+                        <p className="text-gray-300 text-sm">{rubric.prompt}</p>
+                      </div>
+                    ))}
+                  </div>
+                  <div className="mt-6 p-4 bg-gray-900 border border-amber-700 rounded-lg">
+                    <p className="text-gray-300 text-sm">
+                      <strong>Prof. Herbert values creativity:</strong> Don't just regurgitate rules. Show how each element applies—or fails to apply—to these specific facts. Anticipate counterarguments. Use precise language: "the government does/does not meet its burden..."
+                    </p>
+                  </div>
+                  <button
+                    onClick={() => setMode('choose')}
+                    className="mt-6 w-full bg-amber-600 hover:bg-amber-500 text-gray-900 font-bold py-3 rounded-lg"
+                  >
+                    Return to Menu
+                  </button>
+                </div>
+              )}
+
+              {timeRemaining === 0 && !showRubric && (
+                <div className="mt-8 text-center text-red-400 font-bold text-lg">
+                  Time's Up! Click "Show Self-Assessment Rubric" above to review your answer.
+                </div>
+              )}
+            </div>
+          </div>
+        );
+      }
+
+      return null;
+    }
+
+    const root = ReactDOM.createRoot(document.getElementById('root'));
+    root.render(<ExamWriterSimulator />);
+  </script>
+</body>
+</html>

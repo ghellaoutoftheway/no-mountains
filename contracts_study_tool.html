@@ -1,0 +1,2052 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Prof. Thomas's Contracts Study Tool - UCC Article 2</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --navy: #001a4d;
+            --deep-blue: #0d2963;
+            --bright-blue: #2563eb;
+            --accent-gold: #fbbf24;
+            --light-text: #e5e7eb;
+            --light-gray: #d1d5db;
+            --success: #10b981;
+            --warning: #f59e0b;
+            --danger: #ef4444;
+            --dark-gray: #374151;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            background-color: var(--navy);
+            color: var(--light-text);
+            line-height: 1.6;
+            padding: 0;
+            margin: 0;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        header {
+            background: linear-gradient(135deg, var(--deep-blue) 0%, var(--navy) 100%);
+            padding: 30px 20px;
+            border-bottom: 3px solid var(--accent-gold);
+            margin-bottom: 30px;
+            border-radius: 8px;
+            text-align: center;
+        }
+
+        header h1 {
+            font-size: 2em;
+            margin-bottom: 8px;
+            color: var(--accent-gold);
+        }
+
+        header p {
+            font-size: 0.95em;
+            color: var(--light-gray);
+            margin: 5px 0;
+        }
+
+        .mode-selector {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+
+        .mode-btn {
+            padding: 15px 20px;
+            border: 2px solid var(--bright-blue);
+            background-color: transparent;
+            color: var(--light-text);
+            font-size: 1em;
+            font-weight: 600;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .mode-btn:hover {
+            background-color: var(--bright-blue);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(37, 99, 235, 0.4);
+        }
+
+        .mode-btn.active {
+            background-color: var(--accent-gold);
+            color: var(--navy);
+            border-color: var(--accent-gold);
+        }
+
+        .mode-content {
+            display: none;
+        }
+
+        .mode-content.active {
+            display: block;
+            animation: fadeIn 0.3s ease-in;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .timer-section {
+            background-color: var(--deep-blue);
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 30px;
+            border-left: 4px solid var(--accent-gold);
+        }
+
+        .timer-display {
+            font-size: 3em;
+            font-weight: 700;
+            text-align: center;
+            color: var(--accent-gold);
+            margin: 20px 0;
+            font-family: 'Courier New', monospace;
+        }
+
+        .timer-controls {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 6px;
+            font-size: 0.95em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .btn-primary {
+            background-color: var(--bright-blue);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background-color: #1d4ed8;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(37, 99, 235, 0.4);
+        }
+
+        .btn-success {
+            background-color: var(--success);
+            color: white;
+        }
+
+        .btn-warning {
+            background-color: var(--warning);
+            color: white;
+        }
+
+        .btn-danger {
+            background-color: var(--danger);
+            color: white;
+        }
+
+        .sidebar {
+            position: fixed;
+            right: 20px;
+            top: 150px;
+            width: 200px;
+            background-color: var(--deep-blue);
+            padding: 20px;
+            border-radius: 8px;
+            border: 2px solid var(--accent-gold);
+            z-index: 100;
+        }
+
+        .streak-counter {
+            text-align: center;
+            margin-bottom: 20px;
+            transition: all 0.3s ease;
+        }
+
+        .streak-counter.minimized {
+            display: none;
+        }
+
+        .sidebar.minimized {
+            display: none;
+        }
+
+        .streak-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            cursor: pointer;
+            margin-bottom: 8px;
+        }
+
+        .streak-header span {
+            color: var(--light-gray);
+            font-size: 0.8em;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .streak-toggle {
+            background: none;
+            border: 1px solid rgba(255,255,255,0.2);
+            color: var(--light-gray);
+            font-size: 0.75em;
+            cursor: pointer;
+            padding: 2px 8px;
+            border-radius: 4px;
+            transition: all 0.2s;
+        }
+
+        .streak-toggle:hover {
+            background: rgba(255,255,255,0.1);
+            color: white;
+        }
+
+        .streak-body {
+            transition: max-height 0.3s ease, opacity 0.3s ease;
+            overflow: hidden;
+        }
+
+        .streak-body.collapsed {
+            max-height: 0;
+            opacity: 0;
+            margin-bottom: 0;
+        }
+
+        .streak-tab-minimized {
+            display: none;
+            position: fixed;
+            bottom: 0;
+            right: 30px;
+            background: var(--deep-blue);
+            border: 2px solid var(--accent-gold);
+            border-bottom: none;
+            border-radius: 8px 8px 0 0;
+            padding: 6px 16px;
+            cursor: pointer;
+            z-index: 200;
+            color: var(--accent-gold);
+            font-size: 0.85em;
+            font-weight: 600;
+            transition: all 0.2s;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .streak-tab-minimized:hover {
+            background: var(--accent-gold);
+            color: var(--deep-blue);
+        }
+
+        .streak-tab-minimized.visible {
+            display: flex;
+        }
+
+        .streak-number {
+            font-size: 2.5em;
+            color: var(--accent-gold);
+            font-weight: 700;
+        }
+
+        .streak-label {
+            color: var(--light-gray);
+            font-size: 0.85em;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .just-do-1-btn {
+            width: 100%;
+            padding: 15px;
+            background-color: var(--accent-gold);
+            color: var(--navy);
+            border: none;
+            border-radius: 6px;
+            font-weight: 700;
+            font-size: 0.9em;
+            cursor: pointer;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .just-do-1-btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 4px 12px rgba(251, 191, 36, 0.6);
+        }
+
+        .step-selector {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(80px, 1fr));
+            gap: 10px;
+            margin-bottom: 30px;
+        }
+
+        .step-btn {
+            padding: 12px;
+            border: 2px solid var(--bright-blue);
+            background-color: transparent;
+            color: var(--light-text);
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+        .step-btn.active {
+            background-color: var(--accent-gold);
+            color: var(--navy);
+            border-color: var(--accent-gold);
+        }
+
+        .step-content {
+            background-color: var(--deep-blue);
+            padding: 30px;
+            border-radius: 8px;
+            margin-bottom: 30px;
+        }
+
+        .step-header {
+            border-bottom: 2px solid var(--accent-gold);
+            padding-bottom: 15px;
+            margin-bottom: 20px;
+        }
+
+        .step-header h2 {
+            font-size: 1.8em;
+            color: var(--accent-gold);
+            margin-bottom: 8px;
+        }
+
+        .points {
+            color: var(--warning);
+            font-weight: 600;
+            font-size: 0.95em;
+        }
+
+        .framework-box {
+            background-color: rgba(37, 99, 235, 0.2);
+            border-left: 4px solid var(--bright-blue);
+            padding: 20px;
+            margin: 20px 0;
+            border-radius: 4px;
+        }
+
+        .framework-label {
+            color: var(--accent-gold);
+            font-weight: 700;
+            text-transform: uppercase;
+            font-size: 0.85em;
+            letter-spacing: 0.5px;
+            margin-bottom: 8px;
+        }
+
+        .framework-content {
+            color: var(--light-text);
+            line-height: 1.8;
+            margin-bottom: 10px;
+        }
+
+        .quiz-question {
+            background-color: var(--deep-blue);
+            padding: 30px;
+            border-radius: 8px;
+            margin-bottom: 30px;
+            border: 2px solid var(--bright-blue);
+        }
+
+        .question-number {
+            color: var(--accent-gold);
+            font-weight: 700;
+            font-size: 0.9em;
+            margin-bottom: 10px;
+        }
+
+        .question-text {
+            font-size: 1.1em;
+            font-weight: 600;
+            margin-bottom: 20px;
+            color: var(--light-text);
+        }
+
+        .quiz-options {
+            display: grid;
+            gap: 12px;
+        }
+
+        .option {
+            padding: 15px;
+            border: 2px solid var(--dark-gray);
+            background-color: transparent;
+            color: var(--light-text);
+            border-radius: 6px;
+            cursor: pointer;
+            text-align: left;
+            transition: all 0.3s ease;
+        }
+
+        .option:hover {
+            border-color: var(--bright-blue);
+            background-color: rgba(37, 99, 235, 0.1);
+        }
+
+        .option.correct {
+            border-color: var(--success);
+            background-color: rgba(16, 185, 129, 0.1);
+        }
+
+        .option.incorrect {
+            border-color: var(--danger);
+            background-color: rgba(239, 68, 68, 0.1);
+        }
+
+        .answer-feedback {
+            margin-top: 20px;
+            padding: 15px;
+            border-radius: 6px;
+            display: none;
+        }
+
+        .answer-feedback.show {
+            display: block;
+        }
+
+        .answer-feedback.correct {
+            background-color: rgba(16, 185, 129, 0.2);
+            border-left: 4px solid var(--success);
+            color: var(--success);
+        }
+
+        .answer-feedback.incorrect {
+            background-color: rgba(239, 68, 68, 0.2);
+            border-left: 4px solid var(--danger);
+            color: var(--danger);
+        }
+
+        .flashcard {
+            background: linear-gradient(135deg, var(--deep-blue) 0%, var(--navy) 100%);
+            padding: 40px;
+            border-radius: 12px;
+            min-height: 300px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            margin-bottom: 30px;
+            border: 2px solid var(--accent-gold);
+            cursor: pointer;
+            transition: transform 0.3s ease;
+        }
+
+        .flashcard:hover {
+            transform: translateY(-5px);
+        }
+
+        .flashcard-label {
+            color: var(--warning);
+            font-size: 0.85em;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 15px;
+        }
+
+        .flashcard-content {
+            font-size: 1.3em;
+            color: var(--light-text);
+            line-height: 1.8;
+            max-height: 200px;
+            overflow-y: auto;
+        }
+
+        .speedrun-controls {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            flex-wrap: wrap;
+            margin-bottom: 30px;
+        }
+
+        .speedrun-stats {
+            background-color: var(--deep-blue);
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 30px;
+            text-align: center;
+            border-left: 4px solid var(--accent-gold);
+        }
+
+        .stat-row {
+            display: flex;
+            justify-content: space-around;
+            gap: 20px;
+            flex-wrap: wrap;
+            margin: 15px 0;
+        }
+
+        .stat-item {
+            text-align: center;
+        }
+
+        .stat-number {
+            font-size: 2em;
+            font-weight: 700;
+            color: var(--accent-gold);
+        }
+
+        .stat-label {
+            color: var(--light-gray);
+            font-size: 0.85em;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .teach-back {
+            background-color: var(--deep-blue);
+            padding: 20px;
+            border-radius: 8px;
+            margin: 20px 0;
+            border-left: 4px solid var(--warning);
+        }
+
+        .teach-back-prompt {
+            color: var(--warning);
+            font-weight: 600;
+            margin-bottom: 12px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .teach-back-prompt::before {
+            content: "▶";
+            font-size: 0.85em;
+            transition: transform 0.3s ease;
+        }
+
+        .teach-back-prompt.revealed::before {
+            transform: rotate(90deg);
+        }
+
+        .teach-back-answer {
+            display: none;
+            background-color: rgba(251, 191, 36, 0.1);
+            padding: 15px;
+            border-radius: 4px;
+            margin-top: 12px;
+            color: var(--light-text);
+            border-left: 2px solid var(--accent-gold);
+        }
+
+        .teach-back-answer.show {
+            display: block;
+        }
+
+        @media (max-width: 768px) {
+            .sidebar {
+                position: static;
+                width: 100%;
+                margin-bottom: 30px;
+            }
+
+            .timer-display {
+                font-size: 2.5em;
+            }
+
+            header h1 {
+                font-size: 1.5em;
+            }
+
+            .step-content {
+                padding: 20px;
+            }
+
+            .flashcard {
+                min-height: 250px;
+                padding: 30px;
+            }
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        code {
+            background-color: var(--dark-gray);
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-family: 'Courier New', monospace;
+            color: var(--accent-gold);
+        }
+
+        ul, ol {
+            margin-left: 20px;
+            margin-top: 10px;
+        }
+
+        li {
+            margin-bottom: 8px;
+        }
+
+        strong {
+            color: var(--accent-gold);
+        }
+
+        .rule-group {
+            background-color: var(--deep-blue);
+            padding: 30px;
+            border-radius: 8px;
+            margin-bottom: 25px;
+            border: 2px solid var(--bright-blue);
+        }
+
+        .rule-group-header {
+            color: var(--accent-gold);
+            font-weight: 700;
+            font-size: 1.1em;
+            margin-bottom: 6px;
+        }
+
+        .rule-group-citation {
+            color: var(--light-gray);
+            font-size: 0.85em;
+            margin-bottom: 15px;
+        }
+
+        .rule-statement {
+            background: rgba(37, 99, 235, 0.15);
+            border-left: 4px solid var(--bright-blue);
+            padding: 14px 16px;
+            border-radius: 4px;
+            margin-bottom: 20px;
+            color: var(--light-text);
+            line-height: 1.7;
+            font-size: 0.95em;
+        }
+
+        .rule-statement .blank-inline {
+            display: inline-block;
+            min-width: 80px;
+            border-bottom: 2px dashed var(--accent-gold);
+            color: var(--accent-gold);
+            font-weight: 600;
+            text-align: center;
+            padding: 0 4px;
+        }
+
+        .blank-row {
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+            margin-bottom: 14px;
+            padding: 10px 14px;
+            background: rgba(0, 26, 77, 0.5);
+            border-radius: 6px;
+        }
+
+        .blank-number {
+            color: var(--accent-gold);
+            font-weight: 700;
+            font-size: 1em;
+            min-width: 28px;
+            padding-top: 8px;
+        }
+
+        .blank-input-wrap {
+            flex: 1;
+        }
+
+        .blank-input {
+            width: 100%;
+            padding: 10px 12px;
+            border: 2px solid var(--dark-gray);
+            border-radius: 6px;
+            background: rgba(0, 0, 0, 0.3);
+            color: var(--light-text);
+            font-size: 0.95em;
+            font-family: 'Inter', sans-serif;
+            transition: border-color 0.3s;
+        }
+
+        .blank-input:focus {
+            outline: none;
+            border-color: var(--accent-gold);
+        }
+
+        .blank-input.correct {
+            border-color: var(--success);
+            background: rgba(16, 185, 129, 0.1);
+            color: var(--success);
+        }
+
+        .blank-input.incorrect {
+            border-color: var(--danger);
+            background: rgba(239, 68, 68, 0.1);
+        }
+
+        .blank-ie {
+            color: #ef4444;
+            font-size: 0.88em;
+            margin-top: 5px;
+            line-height: 1.5;
+        }
+
+        .blank-correct-answer {
+            color: var(--success);
+            font-size: 0.85em;
+            margin-top: 4px;
+            font-weight: 600;
+            display: none;
+        }
+
+        .blank-correct-answer.show {
+            display: block;
+        }
+
+        .quiz-progress-bar {
+            width: 100%;
+            height: 8px;
+            background: var(--dark-gray);
+            border-radius: 4px;
+            margin-bottom: 20px;
+            overflow: hidden;
+        }
+
+        .quiz-progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--accent-gold), var(--success));
+            border-radius: 4px;
+            transition: width 0.4s ease;
+        }
+
+        .quiz-nav {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 20px;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .quiz-step-label {
+            color: var(--light-gray);
+            font-size: 0.9em;
+        }
+
+        .quiz-score-summary {
+            text-align: center;
+            padding: 40px;
+        }
+
+        .quiz-score-summary h2 {
+            color: var(--accent-gold);
+            font-size: 2em;
+            margin-bottom: 15px;
+        }
+
+        .quiz-score-big {
+            font-size: 3em;
+            font-weight: 700;
+            color: var(--accent-gold);
+            margin: 15px 0;
+        }
+    </style>
+
+    <style>
+    .hub-nav {
+        position: fixed;
+        top: 0; left: 0; right: 0;
+        z-index: 9999;
+        background: rgba(10,10,46,0.96);
+        backdrop-filter: blur(10px);
+        border-bottom: 1px solid rgba(255,255,255,0.08);
+        padding: 0.55rem 1.2rem;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1rem;
+        font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    }
+    .hub-nav a.hub-home {
+        color: #c4b5fd;
+        text-decoration: none;
+        font-weight: 700;
+        font-size: 0.85rem;
+        letter-spacing: 0.02em;
+        white-space: nowrap;
+    }
+    .hub-nav a.hub-home:hover { color: #fff; }
+    .hub-nav-links {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.4rem 0.8rem;
+        justify-content: flex-end;
+    }
+    .hub-nav-links a {
+        color: #a0a0c0;
+        text-decoration: none;
+        font-size: 0.75rem;
+        white-space: nowrap;
+        padding: 0.2rem 0.5rem;
+        border-radius: 6px;
+        transition: background 0.15s, color 0.15s;
+    }
+    .hub-nav-links a:hover { background: rgba(255,255,255,0.08); color: #fff; }
+    .hub-nav-links a.active { color: #fbbf24; font-weight: 600; }
+    body { padding-top: 42px !important; }
+    @media(max-width:600px){
+        .hub-nav-links { display: none; }
+    }
+    </style>
+
+</head>
+<body>
+<div class="hub-nav">
+        <a class="hub-home" href="index.html">i'yanna's no mountains ✦</a>
+        <div class="hub-nav-links">
+            <a href="index.html">🏠 Hub</a>
+            <a href="crim_law_quiz.html">Crim Quiz</a>
+            <a href="causation_quiz.html">Causation</a>
+            <a href="Rule-Flashcards.html">Crim Cards</a>
+            <a href="Exam-Writer-Simulator.html">Exam Writer</a>
+            <a href="herbert_language_guide.html">Herbert Guide</a>
+            <a href="crim_intoxication_causation_notes.html">Intox Notes</a>
+            <a href="contracts_study_tool.html" class="active">Contracts</a>
+            <a href="Contracts-Rule-Order.html">Rule Order</a>
+            <a href="contracts_reverse_quiz.html">Reverse Quiz</a>
+            <a href="property_quiz.html">Property Quiz</a>
+            <a href="property_mc.html">PROPERTY MC</a>
+            <a href="conlaw_quiz.html">Con Law Quiz</a>
+            <a href="conlaw_flashcards.html">Con Law Cards</a>
+            <a href="conlaw_rules.html">Con Law Rules</a>
+            <a href="exam_prep_checklists.html">Checklists</a>
+            <a href="exam_study_plan.html">Study Plan</a>
+            <a href="Mastery-Analytics.html">Mastery</a>
+        </div>
+    </div>
+<div style="max-width:960px;margin:0 auto;padding:10px 20px 0;"><a href="index.html" style="color:#fbbf24;text-decoration:none;font-size:0.9em;font-family:Segoe UI,sans-serif;">← Back to Study Hub</a></div>
+    <div class="container">
+        <header>
+            <h1>Prof. Thomas's Contracts Study Tool</h1>
+            <p><strong>UCC Article 2 Focused</strong> | 1L Howard University School of Law</p>
+            <p style="font-size: 0.85em; margin-top: 15px;">ADHD-Optimized: Active Recall • Pomodoro Timer • Speed Run Mode • Quiz Master</p>
+        </header>
+
+        <aside class="sidebar">
+            <div class="streak-counter">
+                <div class="streak-header" onclick="toggleStreak()">
+                    <span>Day Streak</span>
+                    <button class="streak-toggle" id="streakToggleBtn">—</button>
+                </div>
+                <div class="streak-body" id="streakBody">
+                    <div class="streak-number" id="streakCounter">0</div>
+                    <div class="streak-label">days in a row</div>
+                </div>
+            </div>
+            <button class="just-do-1-btn" id="justDo1Btn">Just Do 1</button>
+            <div style="margin-top: 20px; font-size: 0.85em; color: var(--light-gray); text-align: center;">
+                <p id="sessionTime">0m studied</p>
+            </div>
+        </aside>
+
+        <div class="mode-selector">
+            <button class="mode-btn active" onclick="switchMode('learn')">Learn</button>
+            <button class="mode-btn" onclick="switchMode('quiz')">Quiz</button>
+            <button class="mode-btn" onclick="switchMode('speedrun')">Speed Run</button>
+        </div>
+
+        <div class="timer-section">
+            <div style="text-align: center;">
+                <p style="color: var(--light-gray); font-size: 0.9em; margin-bottom: 10px;">POMODORO TIMER (25 min focus)</p>
+            </div>
+            <div class="timer-display" id="timerDisplay">25:00</div>
+            <div class="timer-controls">
+                <button class="btn btn-primary" id="startTimerBtn" onclick="startTimer()">Start</button>
+                <button class="btn btn-warning" id="pauseTimerBtn" onclick="pauseTimer()" style="display:none;">Pause</button>
+                <button class="btn btn-danger" onclick="resetTimer()">Reset</button>
+            </div>
+        </div>
+
+        <div id="learn-mode" class="mode-content active">
+            <h2 style="margin-bottom: 20px;">Step-by-Step Mastery</h2>
+            <div class="step-selector">
+                <button class="step-btn active" onclick="switchStep(0)">0: Roadmap</button>
+                <button class="step-btn" onclick="switchStep(1)">I: Law</button>
+                <button class="step-btn" onclick="switchStep(2)">II: Form</button>
+                <button class="step-btn" onclick="switchStep(3)">III: Def</button>
+                <button class="step-btn" onclick="switchStep(4)">IV: Terms</button>
+                <button class="step-btn" onclick="switchStep(5)">V: Breach</button>
+                <button class="step-btn" onclick="switchStep(6)">VI: Excuse</button>
+                <button class="step-btn" onclick="switchStep(7)">VII: Remedy</button>
+                <button class="step-btn" onclick="switchStep(8)">VIII: Alt</button>
+            </div>
+
+            <div id="step-0" class="step-content">
+                <div class="step-header">
+                    <h2>STEP 0: Analytical Roadmap</h2>
+                    <p class="points">Points: /15</p>
+                </div>
+                <p style="margin-bottom: 20px;">The roadmap anchors your entire analysis. Start here every single time.</p>
+                <div class="framework-box">
+                    <div class="framework-label">Conclusion (C)</div>
+                    <div class="framework-content">"There are [#] disputes. Dispute #1 is between [Party] and [Party]. The issue is whether a contract was formed when [facts]. The big conclusion is that a contract [was/was not] formed when [facts] because [reasoning]."</div>
+                </div>
+                <div class="framework-box">
+                    <div class="framework-label">Issue (I)</div>
+                    <div class="framework-content">"The issue is whether a contract was formed between [Party] and [Party] when [facts]."</div>
+                </div>
+                <div class="framework-box">
+                    <div class="framework-label">Analysis (A) - Your Plan</div>
+                    <div class="framework-content">"My analytical plan starts by first evaluating (1) what law governs. Having determined what law governs, I will next evaluate (2) whether a contract was formed. Having determined a contract was formed, I will seek to find (3) whether any legal defenses block enforcement. If no defenses, I will next determine (4) what are the terms. Having identified the terms, I will then determine (5) whether there was a breach. If breach found, I will evaluate (6) legal excuses. If no excuse, (7) remedies. If no contract, (8) alternative theories."</div>
+                </div>
+                <div class="teach-back">
+                    <div class="teach-back-prompt" onclick="toggleTeachBack(event)">What are the 4 required components of the Roadmap?</div>
+                    <div class="teach-back-answer"><strong>1) Conclusion (C):</strong> Identify disputes and parties, state big conclusion<br><strong>2) Issue (I):</strong> Narrow question<br><strong>3) Analysis (A):</strong> The 8-step analytical plan<br><strong>4) Transitional Conclusion (C):</strong> Bridge to Step I</div>
+                </div>
+            </div>
+
+            <div id="step-1" class="step-content hidden">
+                <div class="step-header">
+                    <h2>STEP I: What Law Governs?</h2>
+                    <p class="points">Points: /25 | UCC Article 2 First!</p>
+                </div>
+                <h3 style="margin-top: 30px; color: var(--accent-gold);">Scope Analysis: Section 2-102</h3>
+                <p style="margin-bottom: 15px;">Article 2 governs <strong>"(1) transactions in (2) goods."</strong></p>
+                <div class="framework-box">
+                    <div class="framework-label">Transaction (§2-106(1)) — 4 Sub-elements, All Necessary</div>
+                    <div class="framework-content">
+                        <p style="margin-bottom:10px;"><strong>R:</strong> According to §2-102, Article 2 governs "(1) transactions in (2) goods." There are two elements, and both are necessary.</p>
+                        <p style="margin-bottom:10px;"><strong>R:</strong> Transaction is not defined in the code; however, courts have commonly defined transaction to mean "contract for sale." "Contract for sale" is defined in the code in §2-106(1) to mean "present sale." "Sale" is further defined in the same section to mean "the passing of title from the seller to the buyer for a price." In essence, a transaction is:</p>
+                        <ol>
+                            <li><strong>(1) Agreement where they are contemplating</strong> — i.e., <span style="color:#ef4444;">a meeting of the minds about the same thing at the same time (or mutual assent)</span></li>
+                            <li><strong>(2) The passing of title</strong> — i.e., <span style="color:#ef4444;">transfer of ownership from seller to buyer with no expectation of ever getting it back</span></li>
+                            <li><strong>(3) From the seller to the buyer</strong> — i.e., <span style="color:#ef4444;">from the person who owns the title to the person who wants the title</span></li>
+                            <li><strong>(4) For a price</strong> — i.e., <span style="color:#ef4444;">an amount payable by money, services, or property</span></li>
+                        </ol>
+                        <p style="margin-top:8px;font-size:0.9em;color:#fbbf24;">There are four sub-elements, and all are necessary.</p>
+                    </div>
+                </div>
+                <div class="framework-box">
+                    <div class="framework-label">Good (§2-105(1)/§2-107(1)) — 3 Sub-elements, All Necessary</div>
+                    <div class="framework-content">
+                        <p style="margin-bottom:10px;"><strong>R:</strong> According to §2-105(1), goods are "(1) things which are (2) moveable at the (3) time of identification to the contract." There are three sub-elements, and they are all necessary.</p>
+                        <ol>
+                            <li><strong>(1) Things</strong> — i.e., <span style="color:#ef4444;">tangible and touchable item (including those that are manufactured)</span></li>
+                            <li><strong>(2) Moveable</strong> — i.e., <span style="color:#ef4444;">not fixed to land</span> (transferable, portable, can be shipped)</li>
+                            <li><strong>(3) At the time of identification</strong> — i.e., <span style="color:#ef4444;">when the contract is made for already existing and identified goods §2-501(1)(a)</span></li>
+                        </ol>
+                        <p style="margin-top:10px;"><strong>§2-107(1) (Goods Attached to Land):</strong> When applicable, goods are defined when they are originally attached to land, such as minerals, oil, gas or structures. Under this provision, the item qualifies as a good only if the seller is the one who severs it from the land. <strong>4th sub-element: severance by the seller</strong> — i.e., <span style="color:#ef4444;">seller permitted to remove the item from the land</span>.</p>
+                    </div>
+                </div>
+                <h3 style="color: var(--accent-gold); margin-top: 25px;">Predominate Purpose Test (Mixed Transactions)</h3>
+                <div class="framework-box">
+                    <div class="framework-label">5 Factors — None Dispositive (Totality of Circumstances)</div>
+                    <div class="framework-content">
+                        <p style="margin-bottom:10px;"><strong>R:</strong> The predominate purpose test is a totality of the circumstances test to determine the predominate thrust of the dispute and this test considers five factors:</p>
+                        <ol>
+                            <li><strong>(1) Language of the contract</strong> — i.e., <span style="color:#ef4444;">the communication between the offeror and the offeree</span></li>
+                            <li><strong>(2) Nature of the business of the supplier</strong> — i.e., <span style="color:#ef4444;">what the supplier specializes in</span></li>
+                            <li><strong>(3) Intrinsic value of the agreement</strong> — i.e., <span style="color:#ef4444;">how much money was allocated</span></li>
+                            <li><strong>(4) The gravamen of the complaint</strong> — i.e., <span style="color:#ef4444;">where the complaint arises</span></li>
+                            <li><strong>(5) Intensity of labor on the good compared to time spent on services</strong> — i.e., <span style="color:#ef4444;">was there more time spent on goods or services</span></li>
+                        </ol>
+                        <p style="margin-top:8px;font-size:0.9em;color:#fbbf24;">There are five factors, none are dispositive. The direction in which they lean heaviest (good or service) will determine how we categorize this dispute.</p>
+                    </div>
+                </div>
+            </div>
+
+            <div id="step-2" class="step-content hidden">
+                <div class="step-header">
+                    <h2>STEP II: Was a Contract Formed?</h2>
+                    <p class="points">Points: /40</p>
+                </div>
+                <div class="framework-box" style="margin-bottom:20px;">
+                    <div class="framework-label">Contract Formation Rule (UCC + Common Law)</div>
+                    <div class="framework-content">
+                        <p style="margin-bottom:10px;"><strong>R (UCC):</strong> According to UCC Article 2 § 1-201(b)(12), a contract is defined as the total legal obligation that results from the parties' agreement. An "agreement" is defined as the bargain of the parties in fact, as found in their language or inferred from other circumstances including course of performance, course of dealing, or usage of trade in § 1-201(b)(3). Under § 2-204(1), a contract may be made in "any manner sufficient to show an agreement."</p>
+                        <p style="margin-bottom:10px;"><strong>R (Both):</strong> In order to find a contract, courts will look for <strong>mutual assent</strong>, i.e., a meeting of the minds (about the same thing, same time) which consists of an <strong>offer</strong> and an <strong>acceptance</strong> and also requires <strong>consideration</strong>. All elements are necessary. The court utilizes the <strong>objective theory of interpretation</strong>: analyzes words, oral or written, or conduct, from the perspective of the reasonable person from the position of the hearer and attributes meaning consistent therewith.</p>
+                    </div>
+                </div>
+                <h3 style="color: var(--accent-gold); margin-top: 25px;">1. OFFER (R2d §24) — 7 Elements, All Necessary</h3>
+                <div class="framework-box">
+                    <div class="framework-content">
+                        <p style="margin-bottom:10px;"><strong>R:</strong> An offer is (1) a manifestation (2) of willingness (3) to enter into a bargain, so made as to (4) justify (5) another person in understanding (6) that their assent is invited to (7) conclude the deal. There are seven elements, all seven are necessary.</p>
+                        <ol>
+                            <li><strong>(1) Manifestation</strong> — i.e., <span style="color:#ef4444;">tangible and perceived expression shown through words (oral or written), conduct, and context</span></li>
+                            <li><strong>(2) Willingness to</strong> — i.e., <span style="color:#ef4444;">present intent to conclude the deal now</span></li>
+                            <li><strong>(3) Enter into a bargain so made as to</strong> — i.e., <span style="color:#ef4444;">an exchange of this for that</span></li>
+                            <li><strong>(4) Justify</strong> — i.e., <span style="color:#ef4444;">sufficient detail for the court to provide remedy if there has been a breach</span></li>
+                            <li><strong>(5) Another person in understanding</strong> — i.e., <span style="color:#ef4444;">the specific another to whom the speaker is speaking</span></li>
+                            <li><strong>(6) Assent invited</strong> — i.e., <span style="color:#ef4444;">an invitation to say yes or no</span></li>
+                            <li><strong>(7) Conclude the deal</strong> — i.e., <span style="color:#ef4444;">the offeror has said everything that needs to be said to the offeree</span></li>
+                        </ol>
+                    </div>
+                </div>
+                <div class="framework-box" style="margin-top:15px;">
+                    <div class="framework-label">Offer Communicated</div>
+                    <div class="framework-content">
+                        <p><strong>R:</strong> An offer is communicated upon receipt, <strong>actual</strong> (i.e., the offeree is aware of receipt) or <strong>constructive</strong> (i.e., there is evidence that the offeree received the acceptance).</p>
+                    </div>
+                </div>
+                <div class="framework-box" style="margin-top:15px;">
+                    <div class="framework-label">Firm Offer — UCC § 2-205 — 6 Elements, All Necessary</div>
+                    <div class="framework-content">
+                        <p style="margin-bottom:8px;"><strong>R:</strong> A firm offer is (1) an offer by a merchant (2) to buy or sell goods (3) in a signed writing (4) which gives assurance (5) that it will be held open, for lack of consideration (6) during the time stated that does not exceed three months.</p>
+                        <ol style="font-size:0.9em;">
+                            <li><span style="color:#ef4444;">A bargain made by a person who deals in goods of some kind</span></li>
+                            <li><span style="color:#ef4444;">To gain or give possession of a tangible thing</span></li>
+                            <li><span style="color:#ef4444;">Written words that are tangible or perceptible by another</span></li>
+                            <li><span style="color:#ef4444;">Definite understanding</span></li>
+                            <li><span style="color:#ef4444;">There is not an immediate need for a promise or performance by the offeree</span></li>
+                            <li><span style="color:#ef4444;">Defined by the offeror or within a period of three months</span></li>
+                        </ol>
+                    </div>
+                </div>
+                <div class="framework-box" style="margin-top:15px;">
+                    <div class="framework-label">Terminating Power of Acceptance</div>
+                    <div class="framework-content">
+                        <p><strong>Direct Revocation (4 elements, all necessary):</strong> A direct revocation is (1) a manifestation of (2) unwillingness (3) by the offeror (4) to enter into a proposed bargain.</p>
+                        <p style="margin-top:8px;"><strong>Lapse of Time:</strong> Power of acceptance terminates at the time specified in the offer (duration), or if no time is specified, at the end of a reasonable time.</p>
+                        <p style="margin-top:8px;"><strong>Death or Incapacity:</strong> Power of acceptance becomes void at the event of death or incapacity. Two elements, both necessary.</p>
+                        <p style="margin-top:8px;"><strong>Rejection (3 elements):</strong> A rejection is a (1) manifestation of (2) intention not to accept an offer (3) by the offeree to the offeror.</p>
+                        <p style="margin-top:8px;"><strong>Counteroffer (7 elements, all necessary):</strong> A counteroffer is (1) an offer (2) made by the offeree (3) to the offeror (4) relating to the same matter as the original offer (5) proposing a substituted (6) bargain (7) differing from that proposed by the original offeror.</p>
+                        <p style="margin-top:8px;"><strong>Indirect Revocation (4 elements):</strong> Occurs when (1) a reliable third-party (2) on behalf of the offeror (3) indicates to a reasonable offeree that (4) the offeror no longer wishes to make that offer.</p>
+                    </div>
+                </div>
+                <h3 style="color: var(--accent-gold); margin-top: 25px;">2. ACCEPTANCE — 5 Elements, All Necessary</h3>
+                <div class="framework-box">
+                    <div class="framework-content">
+                        <p style="margin-bottom:10px;"><strong>R:</strong> Acceptance to an offer is a (1) manifestation of (2) unequivocal assent (3) made by an offeree (4) to the terms thereof (5) in the manner invited or required by the offeror. There are five elements, and all five are necessary.</p>
+                        <ol>
+                            <li><strong>(1) Manifestation</strong> — i.e., <span style="color:#ef4444;">tangible and perceived expression shown through words (oral or written), conduct, and context</span></li>
+                            <li><strong>(2) Unequivocal assent</strong> — i.e., <span style="color:#ef4444;">an agreement to the same bargain proposed by offeror without any conditional or stipulating language</span></li>
+                            <li><strong>(3) By the offeree</strong> — i.e., <span style="color:#ef4444;">the targeted another who holds the power of acceptance</span></li>
+                            <li><strong>(4) To the terms</strong> — i.e., <span style="color:#ef4444;">to all the material terms of the offer specified by the offeror without adding or changing anything</span></li>
+                            <li><strong>(5) In the manner invited</strong> — i.e., <span style="color:#ef4444;">the mode of acceptance specified by the offeror</span></li>
+                        </ol>
+                    </div>
+                </div>
+                <div class="framework-box" style="margin-top:15px;">
+                    <div class="framework-label">Acceptance Communicated</div>
+                    <div class="framework-content">
+                        <p><strong>R:</strong> An acceptance is communicated when it was received, <strong>actual</strong> (i.e., the offeror is aware of receipt) OR <strong>constructive</strong> (i.e., there is evidence that the offeror received the acceptance).</p>
+                    </div>
+                </div>
+                <h4 style="color: var(--accent-gold); margin-top: 20px;">UCC § 2-207: Battle of the Forms</h4>
+                <div class="framework-box">
+                    <div class="framework-content">
+                        <p><strong>R:</strong> A battle of the forms exists when there is a mismatch between the terms in the offer and the terms in the acceptance. Under UCC §2-207, a definite and seasonable expression of acceptance operates as an acceptance even though it states terms additional to or different from those offered <strong>unless acceptance is expressly made conditional on assent to the additional or different terms</strong>.</p>
+                        <p style="margin-top:8px;"><strong>Knock-Out Rule:</strong> Under UCC § 2-207(2), where there are additional or different terms in the acceptance from those offered, the knock-out rule cancels out conflicting terms and replaces them with UCC gap-filler provisions.</p>
+                        <p style="margin-top:8px;"><strong>Silence:</strong> Silence is not generally an effective acceptance unless the other party retains the benefit of one's services or custom indicates that silence has served as a method of acceptance in the past.</p>
+                    </div>
+                </div>
+                <h3 style="color: var(--accent-gold); margin-top: 25px;">3. CONSIDERATION — 2 Elements, Both Necessary</h3>
+                <div class="framework-box">
+                    <div class="framework-content">
+                        <p style="margin-bottom:10px;"><strong>R:</strong> Consideration is a (1) bargained for (2) legal detriment. There are two elements, and both are necessary. First, I will look for "bargained-for" and then a "legal detriment."</p>
+                        <p style="margin-bottom:8px;"><strong>A:</strong> Courts require mutuality of obligation in consideration; therefore, I will evaluate consideration in the complaining party first and then the party being sued.</p>
+                    </div>
+                </div>
+                <div class="framework-box" style="margin-top:12px;">
+                    <div class="framework-label">Bargained-For — 2 Sub-elements, Both Necessary</div>
+                    <div class="framework-content">
+                        <p style="margin-bottom:8px;"><strong>R:</strong> Bargained for is present when there is (1) inducement and (2) awareness. Bargained for is further defined as the returned promise that was induced by the original promise. Generally, to induce, the promisor must be aware of, anticipate, request, or rely upon the promise/performance.</p>
+                        <ol>
+                            <li><strong>(1) Inducement</strong> — i.e., <span style="color:#ef4444;">to motivate the party to give something of value to the other or to take an action</span></li>
+                            <li><strong>(2) Awareness</strong> — i.e., <span style="color:#ef4444;">to be cognizant of, anticipate, request, or rely upon the promise</span></li>
+                        </ol>
+                    </div>
+                </div>
+                <div class="framework-box" style="margin-top:12px;">
+                    <div class="framework-label">Legal Detriment — 3-Step Test (Hamer v. Sidway)</div>
+                    <div class="framework-content">
+                        <p style="margin-bottom:8px;"><strong>R:</strong> Did the offeree agree to do something they were not otherwise legally required to do or forbear from doing something they have the legal right to do? (Hamer v. Sidway) Courts apply a three-step test to determine legal detriment. Answering in the affirmative to any one of the following questions will satisfy the legal detriment test:</p>
+                        <ol>
+                            <li><span style="color:#ef4444;">Did the offeror seek a detriment, i.e. harm or loss, from the offeree?</span></li>
+                            <li><span style="color:#ef4444;">If no, did the offeror seek a selfish benefit unto himself?</span></li>
+                            <li><span style="color:#ef4444;">If no, is the fact pattern one of action or forbearance? If action, did the offeree do something they are not otherwise legally obligated to do? If forbearance, did the offeree forbear from doing something they otherwise had a legal right to do?</span></li>
+                        </ol>
+                    </div>
+                </div>
+            </div>
+
+            <div id="step-3" class="step-content hidden">
+                <div class="step-header">
+                    <h2>STEP III: Legal Defenses</h2>
+                    <p class="points">Points: /15</p>
+                </div>
+                <div class="framework-box" style="margin-bottom:15px;">
+                    <div class="framework-label">Defenses — Behavior at Contract Formation</div>
+                    <div class="framework-content">
+                        <p><strong>R:</strong> A defense is behavior at the time of the forming of the contract that allows the parties to disavow the contract. Of the fourteen recognized defenses, analyze only those that apply to the facts.</p>
+                    </div>
+                </div>
+                <h3 style="color: var(--accent-gold); margin-bottom: 15px;">Statute of Frauds — UCC § 2-201(1)</h3>
+                <div class="framework-box">
+                    <div class="framework-content">
+                        <p><strong>R:</strong> States that a contract for the sale of goods of (1) $500 or more is not enforceable unless there is (2) sufficient writing to (3) indicate that a contract for sale has been made between the parties and (4) signed by the party against whom enforcement is sought. A writing does not fail to satisfy the Statute of Frauds because it fails to include or incorrectly states a term. <strong>The only required term is quantity</strong>, and the contract cannot be enforced beyond the stated quantity.</p>
+                        <p style="margin-top:8px;"><strong>Merchant Exception §2-201(2):</strong> When (1) between merchants, if (2) a written confirmation of the agreement is (3) returned to the sender, it is (4) sufficient considering that (5) the party receiving it had reason to know of its contents and (6) failed to give notice of objection within 10 days after it is received.</p>
+                        <p style="margin-top:8px;"><strong>§2-201(3) Exceptions:</strong> (a) Specially manufactured goods, (b) Admission in court, (c) Payment/acceptance of goods.</p>
+                    </div>
+                </div>
+                <h3 style="color: var(--accent-gold); margin-top:20px;">Other Defenses (Restatement Citations)</h3>
+                <div class="framework-box">
+                    <div class="framework-content" style="font-size:0.92em;">
+                        <p><strong>Infancy — §14:</strong> Unless a statute provides otherwise, a natural person has the capacity to incur only voidable contractual duties until the beginning of the day before the person's eighteenth birthday.</p>
+                        <p style="margin-top:8px;"><strong>Lack of Mental Capacity — §15(1):</strong> A person incurs only voidable contractual duties by entering into a transaction if by reason of mental illness or defect:
+                        <br>• <strong>Cognitive Test §15(1)(a):</strong> He is unable to understand in a reasonable manner the nature and consequences of the transaction, OR
+                        <br>• <strong>Volitional Test §15(1)(b):</strong> He is unable to act in a reasonable manner in relation to the transaction and the other party has reason to know of his condition.</p>
+                        <p style="margin-top:8px;"><strong>Intoxication:</strong> Voluntary intoxication is not a defense unless the other party knew and took "gross advantage." Involuntary intoxication is treated like the insanity defense.</p>
+                        <p style="margin-top:8px;"><strong>Guardianship:</strong> A contract was made with someone incapable of entering into a contract without their guardian.</p>
+                        <p style="margin-top:8px;"><strong>Mistake of Fact:</strong> A factual error regarding a fundamental matter that has a material effect on the agreed exchange. An adversely affected party may avoid the contract provided she did not bear the risk of the mistake.</p>
+                        <p style="margin-top:8px;"><strong>Mutual Mistake — §152:</strong> A mutual mistake is avoidable by the adversely affected party if (1) at the time of contracting, the parties shared an error of fact, (2) the erroneous fact was a basic assumption on which the contract was made, (3) the mistake made a material effect on the agreed exchange of performances, and (4) the adversely affected party must not have borne the risk of the mistake.</p>
+                        <p style="margin-top:8px;"><strong>Unilateral Mistake — §153:</strong> Unilateral mistake is grounds for relief if the equities favor releasing the mistaken party outweigh the need to uphold the reasonable expectations of the non-mistaken party. A unilateral mistake occurs when: (1) the error concerns a fact, (2) the fact is a basic assumption on which the mistaken party made the contract, (3) the mistake has a material effect on the exchange, adverse to the mistaken party, (4) the mistaken party must not bear the risk of the mistake, and (5) the equities favor relief.</p>
+                        <p style="margin-top:8px;"><strong>Misrepresentation — §159:</strong> A factually incorrect representation made by one of the parties at the time of contracting. Contract voidable if party's assent is (1) induced by a (2) fraudulent or material misrepresentation made by another party and the party was justified in relying upon the misrepresentation.
+                        <br>• <strong>Material §162(2):</strong> Would be likely to induce a reasonable person to manifest assent.
+                        <br>• <strong>Fraudulent §162(1):</strong> Maker intends the assertion to induce assent AND (a) knows/believes it's not in accord with facts, (b) lacks confidence in truth, or (c) knows he doesn't have a basis for it.</p>
+                        <p style="margin-top:8px;"><strong>Duress — §175:</strong> Manifestation of assent by a party that was (1) induced by (2) an improper threat that leaves the victim (3) no reasonable alternative. Physical duress = threatens bodily harm. Economic duress = improper/wrongful threat to not carry through with contractual obligations leaves no reasonable alternative.</p>
+                        <p style="margin-top:8px;"><strong>Undue Influence — §177:</strong> Unfair persuasion of a party under the domination of the person exercising the persuasion. Victim must establish: (1) relationship of trust and dependency, (2) relationship gave other party dominance, imposing duty not to act contrary to victim's interests, (3) dominant party abused this position by unfairly persuading victim to enter adverse contract.</p>
+                        <p style="margin-top:8px;"><strong>Unconscionability — §208:</strong> Courts can refuse enforcement of an unconscionable contract. Two kinds: <strong>procedural</strong> (unfairness in formation, unequal bargaining power, unfair surprise) and <strong>substantive</strong> (excessively disproportionate terms that "shock the conscience").</p>
+                        <p style="margin-top:8px;"><strong>Concealment — §160:</strong> Action intended or known to be likely to prevent another from learning a fact is equivalent to an assertion that the fact does not exist.</p>
+                        <p style="margin-top:8px;"><strong>Non-Disclosure — §161:</strong> Suppressing knowledge of a material fact that if known would have stopped them from entering into the contract.</p>
+                        <p style="margin-top:8px;"><strong>Ambiguity:</strong> A term has two different meanings; neither party knows or has reason to know. If one party knows there are different meanings and doesn't clarify, the court will enforce with the innocent party's definition.</p>
+                    </div>
+                </div>
+            </div>
+
+            <div id="step-4" class="step-content hidden">
+                <div class="step-header">
+                    <h2>STEP IV: What Are the Terms?</h2>
+                    <p class="points">Points: /75+ (HEAVIEST)</p>
+                </div>
+                <div class="framework-box" style="margin-bottom:15px;">
+                    <div class="framework-content">
+                        <p><strong>R:</strong> When interpreting a contract, one must look at the document as a whole from the perspective of an objectively reasonable person. When determining terms in a contract, the courts will look at the: (1) express terms, (2) implied terms, (3) court supplied terms, and (4) statutorily supplied terms.</p>
+                    </div>
+                </div>
+                <h3 style="color: var(--accent-gold); margin-bottom: 15px;">A. Express Terms</h3>
+                <div class="framework-box">
+                    <div class="framework-content">
+                        <p><strong>R:</strong> Express terms are those articulated, either orally or in writing, that the parties intend as the final expression of their agreement. I must first determine if any of these terms were integrated into a writing.</p>
+                    </div>
+                </div>
+                <h3 style="color: var(--accent-gold); margin-top: 20px;">Integration (R2d §209) — 3 Elements, All Necessary</h3>
+                <div class="framework-box">
+                    <div class="framework-content">
+                        <p><strong>R:</strong> Restatement 2d §209 — A writing is integrated when it constitutes (1) a final written expression (2) one or more terms (3) intended by parties to be a final (agreement).</p>
+                        <ol>
+                            <li><span style="color:#ef4444;">A concluding statement of all agreed terms, in paper or electronic form</span></li>
+                            <li><span style="color:#ef4444;">More than zero terms</span></li>
+                            <li><span style="color:#ef4444;">The terms reflect a final agreement, not ongoing negotiation</span></li>
+                        </ol>
+                    </div>
+                </div>
+                <h4 style="color: var(--accent-gold); margin-top: 15px;">Term Outside the Integration?</h4>
+                <div class="framework-box">
+                    <div class="framework-content">
+                        <p><strong>R:</strong> A term outside of the integration is any term introduced prior to or during contract formation that (1) may be written or oral, (2) was negotiated and agreed upon by both parties, and (3) was not included in the final written agreement.</p>
+                        <p style="margin-top:8px;"><strong>Timing (3 categories):</strong> (1) Before there was mutual assent and consideration, (2) During formation (oral or writing), (3) After the parties integrated their terms in writing.</p>
+                    </div>
+                </div>
+                <h4 style="color: var(--accent-gold); margin-top: 15px;">Effect of Outside Term</h4>
+                <div class="framework-box">
+                    <div class="framework-content">
+                        <p><strong>R:</strong> The ability of a party to introduce an outside term depends on the effect this term will have on the contract:</p>
+                        <ol>
+                            <li><strong>Contradicts:</strong> Goes against, stands in place of a term already there (NOT dealing with gap fillers)</li>
+                            <li><strong>Adds:</strong> Supplements, gives more, doesn't replace, adds to silence, or is an arbitration clause</li>
+                            <li><strong>Explains:</strong> Clarifies, provides more detail, makes clear an integrated term</li>
+                        </ol>
+                    </div>
+                </div>
+                <h3 style="color: var(--accent-gold); margin-top: 25px;">Parol Evidence Rule — UCC § 2-202</h3>
+                <div class="framework-box">
+                    <div class="framework-content">
+                        <p><strong>R:</strong> Under UCC §2-202, terms in a writing intended as the final expression of the parties' agreement may not be contradicted by evidence of any prior or contemporaneous oral agreement. However, those terms may be explained or supplemented in two ways: (1) under UCC §2-202(a), by course of performance, course of dealing, or usage of trade; or (2) under UCC §2-202(b), by consistent additional terms, unless the writing is fully integrated.</p>
+                    </div>
+                </div>
+                <h4 style="color: var(--accent-gold); margin-top: 15px;">Degree of Integration — 7 Factors, None Dispositive</h4>
+                <div class="framework-box">
+                    <div class="framework-content">
+                        <p><strong>R:</strong> To determine the degree of integration, courts consider the totality of the circumstances including:</p>
+                        <ol>
+                            <li><span style="color:#ef4444;">Merger/integration clauses (clause stating the agreement is complete and exclusive)</span></li>
+                            <li><span style="color:#ef4444;">Extent of the negotiations between the parties (multiple drafts or detailed bargaining)</span></li>
+                            <li><span style="color:#ef4444;">Sophistication of the parties (experienced or legally savvy)</span></li>
+                            <li><span style="color:#ef4444;">Disclaimer clauses (denies reliance on outside terms)</span></li>
+                            <li><span style="color:#ef4444;">Any fine print or hidden clauses (important terms buried in small print)</span></li>
+                            <li><span style="color:#ef4444;">Involvement of lawyers in the formation of the contract</span></li>
+                            <li><span style="color:#ef4444;">Whether the omitted term is one the parties would normally have included (term like arbitration usually written down)</span></li>
+                        </ol>
+                        <p style="margin-top:8px;font-size:0.9em;color:#fbbf24;">Seven factors, none are dispositive. The direction in which they lean heaviest will determine whether the writing is fully or partially integrated.</p>
+                        <p style="margin-top:8px;"><strong>Add/Supplement (COP/COD/UOT/CAT):</strong> A term adds to the contract by supplementing something new that was not expressly written. COP/COD/UOT may always be supplemented §2-202(a). A consistent additional term (CAT) may be supplemented only if partial integration, but not full integration §2-202(b).</p>
+                    </div>
+                </div>
+                <h3 style="color: var(--accent-gold); margin-top: 25px;">B. Implied Terms (COP/COD/UOT)</h3>
+                <div class="framework-box">
+                    <div class="framework-content">
+                        <p><strong>R:</strong> Implied terms are unspoken terms inferred from the circumstances, supplied by courts (Restatement § 204), or imposed by statute (e.g., UCC § 2-314). These terms reflect shared expectations, prior conduct, or legal defaults. When custom or usage is established, it is presumed to be part of the contract unless expressly excluded.</p>
+                        <ul>
+                            <li>Course of Performance: §1-303(a)</li>
+                            <li>Course of Dealing: §1-303(b)</li>
+                            <li>Usage of Trade: §1-303(c)</li>
+                        </ul>
+                    </div>
+                </div>
+                <h3 style="color: var(--accent-gold); margin-top: 25px;">C. Statutory Gap Fillers</h3>
+                <div class="framework-box">
+                    <div class="framework-content">
+                        <p><strong>R:</strong> Under the UCC, statutory supplied terms are encoded by statute and can be gap fillers, i.e., default rules to supply missing terms, or implied terms evidenced by the experiences of the parties or established by statute.</p>
+                        <p style="margin-top:8px;"><strong>Always on exam:</strong></p>
+                        <ul>
+                            <li>§ 1-304 / § 1-201(b)(20) — Good Faith / Definition of Good faith</li>
+                            <li>§ 2-301 — General Obligations of Parties</li>
+                            <li>§ 2-307 — Delivery in Single Lot</li>
+                            <li>§ 2-308(a) — No Specified Place Delivery</li>
+                            <li>§ 2-309(1) — Absence of Specified Time</li>
+                            <li>§ 2-310(a) — Time of Payment</li>
+                            <li>§ 2-314(1) — Implied Warranty of Merchantability</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <div id="step-5" class="step-content hidden">
+                <div class="step-header">
+                    <h2>STEP V: Was There a Breach?</h2>
+                    <p class="points">Points: /40</p>
+                </div>
+                <div class="framework-box" style="margin-bottom:15px;">
+                    <div class="framework-content">
+                        <p><strong>R:</strong> A breach occurs when a party fails to perform as promised within a given contract. The consequences of the breach will depend on the timing and the magnitude of the breach. There are two types of breaches: (1) actual and (2) anticipatory.</p>
+                        <ol>
+                            <li><span style="color:#ef4444;">Where a party fails to perform when performance is due</span></li>
+                            <li><span style="color:#ef4444;">Party indicates in advance that they will not perform</span></li>
+                        </ol>
+                    </div>
+                </div>
+                <h3 style="color: var(--accent-gold);">Perfect Tender Rule — Section 2-601</h3>
+                <p>Fail in any respect: Buyer can (1) Reject whole (2) Accept whole (3) Accept some/reject rest</p>
+                <h3 style="color: var(--accent-gold); margin-top: 20px;">Key Doctrines</h3>
+                <ul><li><strong>Cure (2-508):</strong> If time not expired, seller may cure</li><li><strong>Rejection (2-602):</strong> Reasonable time, seasonably notify</li><li><strong>Adequate Assurance (2-609):</strong> 30 days to respond</li><li><strong>Anticipatory Repudiation (2-610):</strong> Before due date</li></ul>
+            </div>
+
+            <div id="step-6" class="step-content hidden">
+                <div class="step-header">
+                    <h2>STEP VI: Legal Excuses</h2>
+                    <p class="points">Points: /15</p>
+                </div>
+                <div class="framework-box">
+                    <div class="framework-content">
+                        <p><strong>R:</strong> The occurrence of changed circumstances may make a contract impossible or impracticable to perform or frustrate the purpose of the contract. Where the nonoccurrence of the event was a basic assumption of the parties in making the contract and neither party assumed the risk, the contractual duties may be excused.</p>
+                        <ul style="margin-top:10px;">
+                            <li><strong>Impracticability §2-615:</strong> Unforeseen event makes performance impracticable</li>
+                            <li><strong>Frustration of Purpose R2d §265:</strong> External event frustrates the underlying purpose</li>
+                            <li><strong>Impossibility:</strong> Performance becomes objectively impossible</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <div id="step-7" class="step-content hidden">
+                <div class="step-header">
+                    <h2>STEP VII: Remedies</h2>
+                    <p class="points">Points: /20</p>
+                </div>
+                <div class="framework-box" style="margin-bottom:15px;">
+                    <div class="framework-content">
+                        <p><strong>R:</strong> Compensatory (make the non-breaching party whole), incidental (relied on your trust to your own detriment), and consequential (indirect damages that flow from the breach) damages. Expectation damages are calculated by subtracting what the aggrieved party received from what was promised in the contract. Conversely, the aggrieved party may receive reliance damages.</p>
+                    </div>
+                </div>
+                <h3 style="color: var(--accent-gold);">Buyer's Remedies</h3>
+                <ul><li>Overview §2-711</li><li>Cover §2-712</li><li>Market Damages §2-713</li><li>Incidental §2-715(1)</li><li>Consequential §2-715(2)</li></ul>
+                <h3 style="color: var(--accent-gold); margin-top: 20px;">Seller's Remedies</h3>
+                <ul><li>Overview §2-703</li><li>Resale §2-706</li><li>Market §2-708(1)</li><li>Lost Profits §2-708(2)</li><li>Incidental §2-710</li></ul>
+            </div>
+
+            <div id="step-8" class="step-content hidden">
+                <div class="step-header">
+                    <h2>STEP VIII: Alternative Theories</h2>
+                    <p class="points">Points: /10-15</p>
+                </div>
+                <div class="framework-box" style="margin-bottom:12px;">
+                    <div class="framework-label">Gratuitous Promise — 4 Elements</div>
+                    <div class="framework-content">
+                        <p><strong>R:</strong> (1) Merely gratuitous (2) gift promises (3) cannot be seen as consideration (4) unless it has been delivered.</p>
+                        <ol style="font-size:0.9em;">
+                            <li><span style="color:#ef4444;">Something given freely out of compassion</span></li>
+                            <li><span style="color:#ef4444;">Promise to award someone</span></li>
+                            <li><span style="color:#ef4444;">Not fulfilling the element of a bargain for a legal detriment</span></li>
+                            <li><span style="color:#ef4444;">Within the possession of the rightful owner after being moved from a location to the same location as the rightful owner</span></li>
+                        </ol>
+                    </div>
+                </div>
+                <div class="framework-box" style="margin-bottom:12px;">
+                    <div class="framework-label">Promissory Estoppel — R2d § 90 — 6 Elements</div>
+                    <div class="framework-content">
+                        <p><strong>R:</strong> (1) A promise (2) made by the promisor (3) who should reasonably expect promisee to act (4) which did in fact induce action or forbearance (5) resulting in a detriment i.e., loss or harm (6) which enforces to the extent necessary to avoid an injustice. The remedy may be limited as justice requires.</p>
+                        <ol style="font-size:0.9em;">
+                            <li><span style="color:#ef4444;">A guarantee</span></li>
+                            <li><span style="color:#ef4444;">A guarantee created by the person who is the master of the promise</span></li>
+                            <li><span style="color:#ef4444;">Prompting the promisee to move on to the promise given</span></li>
+                            <li><span style="color:#ef4444;">Creating an act on the part of the promisee</span></li>
+                            <li><span style="color:#ef4444;">A loss of the ability to do something or have something</span></li>
+                            <li><span style="color:#ef4444;">Applying the intention to act so as to not create an unjust act</span></li>
+                        </ol>
+                    </div>
+                </div>
+                <div class="framework-box" style="margin-bottom:12px;">
+                    <div class="framework-label">Unjust Enrichment — 4 Elements</div>
+                    <div class="framework-content">
+                        <p><strong>R:</strong> Unjust enrichment can be applied when there is a (1) benefit conferred to another party prior to forming a contract (2) the second party knows of and retains the benefit; and (3) under the circumstances, it would be unfair for another to be unjustly enriched (4) without compensating the giving party.</p>
+                    </div>
+                </div>
+                <div class="framework-box">
+                    <div class="framework-label">Promises for Past Benefit — R2d §86</div>
+                    <div class="framework-content">
+                        <p><strong>R:</strong> Common law contract formation requires mutual assent and consideration. Under Restatement 2d § 86 a promise made for a past benefit lacks the essential element of consideration because it was not bargained-for. However, courts may enforce a promise made for past material benefit to prevent injustice.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div id="quiz-mode" class="mode-content">
+            <h2 style="margin-bottom: 20px;">Fill in the Elements</h2>
+            <p style="color: var(--light-gray); margin-bottom: 20px; font-size: 0.9em;">Read the <span style="color:#ef4444;">i.e.</span> definition — type the legal term it describes. Grouped by rule.</p>
+            <div class="speedrun-stats">
+                <div class="stat-row">
+                    <div class="stat-item"><div class="stat-number" id="quizCorrect">0</div><div class="stat-label">Correct</div></div>
+                    <div class="stat-item"><div class="stat-number" id="quizIncorrect">0</div><div class="stat-label">Missed</div></div>
+                    <div class="stat-item"><div class="stat-number" id="quizStep">Step I</div><div class="stat-label" id="quizGroupLabel">Good</div></div>
+                </div>
+            </div>
+            <div class="quiz-progress-bar"><div class="quiz-progress-fill" id="quizProgressFill" style="width:0%"></div></div>
+            <div id="quizContainer"></div>
+        </div>
+
+        <div id="speedrun-mode" class="mode-content">
+            <h2 style="margin-bottom: 20px;">Speed Run Mode: Flashcard Mastery</h2>
+            <div class="speedrun-stats">
+                <div class="stat-row">
+                    <div class="stat-item"><div class="stat-number" id="speedrunCorrect">0</div><div class="stat-label">Got It</div></div>
+                    <div class="stat-item"><div class="stat-number" id="speedrunMissed">0</div><div class="stat-label">Missed</div></div>
+                    <div class="stat-item"><div class="stat-number" id="speedrunNum">1</div><div class="stat-label">/ 25 Cards</div></div>
+                </div>
+            </div>
+            <div class="flashcard" id="flashcard" onclick="flipFlashcard()">
+                <div class="flashcard-label">Question</div>
+                <div class="flashcard-content" id="flashcardContent">Click to flip</div>
+            </div>
+            <div class="speedrun-controls">
+                <button class="btn btn-success" id="gotItBtn" onclick="speedrunGotIt()" style="display:none;">Got It</button>
+                <button class="btn btn-danger" id="missedBtn" onclick="speedrunMissed()" style="display:none;">Missed</button>
+                <button class="btn btn-primary" id="revealBtn" onclick="revealFlashcard()">Reveal Answer</button>
+            </div>
+            <div style="text-align: center; margin-top: 30px;"><button class="btn btn-primary" onclick="resetSpeedrun()">Start Over</button></div>
+        </div>
+    </div>
+
+    <script>
+        let state = {
+            currentMode: 'learn',
+            currentStep: 0,
+            timerInterval: null,
+            timeRemaining: 1500,
+            timerRunning: false,
+            quizIndex: 0,
+            quizScore: { correct: 0, incorrect: 0 },
+            speedrunIndex: 0,
+            speedrunScore: { correct: 0, missed: 0 },
+            speedrunFlipped: false,
+            sessionStartTime: Date.now(),
+            streak: JSON.parse(localStorage.getItem('contractsStreak')) || 0,
+            lastStudyDate: localStorage.getItem('lastStudyDate') || null
+        };
+
+        const ruleGroups = [
+            {
+                title: "GOOD",
+                citation: "§2-105(1) — 3 Sub-elements, All Necessary",
+                step: "I",
+                ruleStatement: '"<b>(1)</b> _____ which are <b>(2)</b> _____ at the <b>(3)</b> _____"',
+                blanks: [
+                    { answer: "things", ie: "tangible and touchable item (including those that are manufactured)" },
+                    { answer: "moveable", ie: "not fixed to land (transferable, portable, can be shipped)" },
+                    { answer: "time of identification", ie: "when the contract is made for already existing and identified goods §2-501(1)(a)" }
+                ]
+            },
+            {
+                title: "TRANSACTION",
+                citation: "§2-106(1) — 4 Sub-elements, All Necessary",
+                step: "I",
+                ruleStatement: '"A transaction is <b>(1)</b> _____ where they are contemplating <b>(2)</b> _____ <b>(3)</b> _____ <b>(4)</b> _____"',
+                blanks: [
+                    { answer: "agreement", ie: "a meeting of the minds about the same thing at the same time (mutual assent)" },
+                    { answer: "the passing of title", ie: "transfer of ownership from seller to buyer with no expectation of ever getting it back" },
+                    { answer: "from the seller to the buyer", ie: "from the person who owns the title to the person who wants the title" },
+                    { answer: "for a price", ie: "an amount payable by money, services, or property" }
+                ]
+            },
+            {
+                title: "PREDOMINATE PURPOSE TEST",
+                citation: "5 Factors — None Dispositive (Totality of Circumstances)",
+                step: "I",
+                ruleStatement: 'The predominate purpose test considers five factors to determine the predominate thrust of the dispute:',
+                blanks: [
+                    { answer: "language of the contract", ie: "the communication between the offeror and the offeree" },
+                    { answer: "nature of the business of the supplier", ie: "what the supplier specializes in" },
+                    { answer: "intrinsic value of the agreement", ie: "how much money was allocated" },
+                    { answer: "gravamen of the complaint", ie: "where the complaint arises" },
+                    { answer: "intensity of labor", ie: "was there more time spent on goods or services" }
+                ]
+            },
+            {
+                title: "OFFER",
+                citation: "R2d §24 — 7 Elements, All Necessary",
+                step: "II",
+                ruleStatement: 'An offer is <b>(1)</b> _____ <b>(2)</b> _____ <b>(3)</b> _____ so made as to <b>(4)</b> _____ <b>(5)</b> _____ in understanding that <b>(6)</b> _____ to <b>(7)</b> _____',
+                blanks: [
+                    { answer: "manifestation", ie: "tangible and perceived expression shown through words (oral or written), conduct, and context" },
+                    { answer: "of willingness", ie: "present intent to conclude the deal now" },
+                    { answer: "to enter into a bargain", ie: "an exchange of this for that" },
+                    { answer: "justify", ie: "sufficient detail for the court to provide remedy if there has been a breach" },
+                    { answer: "another person", ie: "the specific another to whom the speaker is speaking" },
+                    { answer: "assent is invited", ie: "an invitation to say yes or no" },
+                    { answer: "conclude the deal", ie: "the offeror has said everything that needs to be said to the offeree" }
+                ]
+            },
+            {
+                title: "FIRM OFFER",
+                citation: "UCC §2-205 — 6 Elements, All Necessary",
+                step: "II",
+                ruleStatement: 'A firm offer is <b>(1)</b> _____ <b>(2)</b> _____ <b>(3)</b> _____ <b>(4)</b> _____ <b>(5)</b> _____ <b>(6)</b> _____',
+                blanks: [
+                    { answer: "offer by a merchant", ie: "a bargain made by a person who deals in goods of some kind" },
+                    { answer: "to buy or sell goods", ie: "to gain or give possession of a tangible thing" },
+                    { answer: "in a signed writing", ie: "written words that are tangible or perceptible by another" },
+                    { answer: "which gives assurance", ie: "definite understanding" },
+                    { answer: "held open", ie: "there is not an immediate need for a promise or performance by the offeree" },
+                    { answer: "time stated not exceeding three months", ie: "defined by the offeror or within a period of three months" }
+                ]
+            },
+            {
+                title: "ACCEPTANCE",
+                citation: "5 Elements, All Necessary",
+                step: "II",
+                ruleStatement: 'Acceptance is <b>(1)</b> _____ of <b>(2)</b> _____ made <b>(3)</b> _____ <b>(4)</b> _____ <b>(5)</b> _____',
+                blanks: [
+                    { answer: "manifestation", ie: "tangible and perceived expression shown through words (oral or written), conduct, and context" },
+                    { answer: "unequivocal assent", ie: "an agreement to the same bargain proposed by offeror without any conditional or stipulating language" },
+                    { answer: "by the offeree", ie: "the targeted another who holds the power of acceptance" },
+                    { answer: "to the terms", ie: "to all the material terms of the offer specified by the offeror without adding or changing anything" },
+                    { answer: "in the manner invited", ie: "the mode of acceptance specified by the offeror" }
+                ]
+            },
+            {
+                title: "DIRECT REVOCATION",
+                citation: "4 Elements, All Necessary",
+                step: "II",
+                ruleStatement: 'A direct revocation is <b>(1)</b> _____ of <b>(2)</b> _____ <b>(3)</b> _____ <b>(4)</b> _____',
+                blanks: [
+                    { answer: "manifestation", ie: "tangible and perceived expression" },
+                    { answer: "unwillingness", ie: "present intent NOT to go through with the deal" },
+                    { answer: "by the offeror", ie: "the person who originally made the offer" },
+                    { answer: "to enter into a proposed bargain", ie: "to proceed with the exchange previously offered" }
+                ]
+            },
+            {
+                title: "COUNTEROFFER",
+                citation: "7 Elements, All Necessary",
+                step: "II",
+                ruleStatement: 'A counteroffer is <b>(1)</b> _____ made <b>(2)</b> _____ <b>(3)</b> _____ <b>(4)</b> _____ proposing a <b>(5)</b> _____ <b>(6)</b> _____ <b>(7)</b> _____',
+                blanks: [
+                    { answer: "an offer", ie: "a new proposal with all elements of an offer" },
+                    { answer: "by the offeree", ie: "the person who received the original offer" },
+                    { answer: "to the offeror", ie: "directed back to the original proposer" },
+                    { answer: "relating to the same matter", ie: "concerning the same subject as the original offer" },
+                    { answer: "substituted", ie: "a replacement set of terms" },
+                    { answer: "bargain", ie: "an exchange of this for that" },
+                    { answer: "differing from the original offer", ie: "with changed or new terms from what the offeror proposed" }
+                ]
+            },
+            {
+                title: "CONSIDERATION",
+                citation: "2 Elements, Both Necessary",
+                step: "II",
+                ruleStatement: 'Consideration is a <b>(1)</b> _____ <b>(2)</b> _____. Both are necessary.',
+                blanks: [
+                    { answer: "bargained for", ie: "the returned promise was induced by the original promise — requires inducement and awareness" },
+                    { answer: "legal detriment", ie: "did the offeree agree to do something they were not otherwise legally required to do, or forbear from doing something they had a legal right to do? (Hamer v. Sidway)" }
+                ]
+            },
+            {
+                title: "BARGAINED-FOR",
+                citation: "2 Sub-elements, Both Necessary",
+                step: "II",
+                ruleStatement: 'Bargained for is present when there is <b>(1)</b> _____ and <b>(2)</b> _____',
+                blanks: [
+                    { answer: "inducement", ie: "to motivate the party to give something of value to the other or to take an action" },
+                    { answer: "awareness", ie: "to be cognizant of, anticipate, request, or rely upon the promise" }
+                ]
+            },
+            {
+                title: "LEGAL DETRIMENT — HAMER v. SIDWAY",
+                citation: "3-Step Test (Affirmative to Any One Satisfies)",
+                step: "II",
+                ruleStatement: 'Courts apply a three-step test. Answering YES to any one satisfies legal detriment:',
+                blanks: [
+                    { answer: "seek a detriment from the offeree", ie: "did the offeror seek harm or loss from the offeree?" },
+                    { answer: "seek a selfish benefit unto himself", ie: "if no detriment, did the offeror seek a personal benefit?" },
+                    { answer: "action or forbearance", ie: "did the offeree do something not legally obligated to do, or forbear from something they had a right to do?" }
+                ]
+            },
+            {
+                title: "MUTUAL MISTAKE",
+                citation: "§152 — 4 Elements",
+                step: "III",
+                ruleStatement: 'A mutual mistake is avoidable by the adversely affected party if:',
+                blanks: [
+                    { answer: "shared error of fact at time of contracting", ie: "at the time of contracting, the parties shared an error of fact" },
+                    { answer: "basic assumption", ie: "the erroneous fact was a basic assumption on which the contract was made" },
+                    { answer: "material effect on agreed exchange", ie: "the mistake made a material effect on the agreed exchange of performances" },
+                    { answer: "did not bear the risk", ie: "the adversely affected party must not have borne the risk of the mistake" }
+                ]
+            },
+            {
+                title: "UNILATERAL MISTAKE",
+                citation: "§153 — 5 Elements",
+                step: "III",
+                ruleStatement: 'A unilateral mistake occurs when:',
+                blanks: [
+                    { answer: "error concerns a fact", ie: "the error is about an actual fact, not opinion" },
+                    { answer: "basic assumption", ie: "the fact is a basic assumption on which the mistaken party made the contract" },
+                    { answer: "material effect adverse to mistaken party", ie: "the mistake has a material effect on the exchange, adverse to the mistaken party" },
+                    { answer: "does not bear the risk", ie: "the mistaken party must not bear the risk of the mistake" },
+                    { answer: "equities favor relief", ie: "the equities favor releasing the mistaken party outweigh the need to uphold reasonable expectations" }
+                ]
+            },
+            {
+                title: "INTEGRATION",
+                citation: "R2d §209 — 3 Elements, All Necessary",
+                step: "IV",
+                ruleStatement: 'A writing is integrated when it constitutes <b>(1)</b> _____ <b>(2)</b> _____ <b>(3)</b> _____',
+                blanks: [
+                    { answer: "a final written expression", ie: "a concluding statement of all agreed terms, in paper or electronic form" },
+                    { answer: "one or more terms", ie: "more than zero terms" },
+                    { answer: "intended by parties to be final", ie: "the terms reflect a final agreement, not ongoing negotiation" }
+                ]
+            },
+            {
+                title: "DEGREE OF INTEGRATION",
+                citation: "7 Factors — None Dispositive",
+                step: "IV",
+                ruleStatement: 'To determine the degree of integration, courts consider the totality of the circumstances:',
+                blanks: [
+                    { answer: "merger/integration clauses", ie: "clause stating the agreement is complete and exclusive" },
+                    { answer: "extent of negotiations", ie: "multiple drafts or detailed bargaining" },
+                    { answer: "sophistication of parties", ie: "experienced or legally savvy" },
+                    { answer: "disclaimer clauses", ie: "denies reliance on outside terms" },
+                    { answer: "fine print or hidden clauses", ie: "important terms buried in small print" },
+                    { answer: "involvement of lawyers", ie: "attorneys participated in forming the contract" },
+                    { answer: "omitted term parties would normally include", ie: "term like arbitration usually written down" }
+                ]
+            },
+            {
+                title: "PROMISSORY ESTOPPEL",
+                citation: "R2d §90 — 6 Elements",
+                step: "VIII",
+                ruleStatement: '<b>(1)</b> _____ <b>(2)</b> _____ who should <b>(3)</b> _____ which did <b>(4)</b> _____ resulting in <b>(5)</b> _____ which <b>(6)</b> _____',
+                blanks: [
+                    { answer: "a promise", ie: "a guarantee" },
+                    { answer: "made by the promisor", ie: "a guarantee created by the person who is the master of the promise" },
+                    { answer: "reasonably expect promisee to act", ie: "prompting the promisee to move on to the promise given" },
+                    { answer: "in fact induce action or forbearance", ie: "creating an act on the part of the promisee" },
+                    { answer: "detriment", ie: "a loss of the ability to do something or have something" },
+                    { answer: "enforces to avoid injustice", ie: "applying the intention to act so as to not create an unjust act" }
+                ]
+            },
+            {
+                title: "STATUTE OF FRAUDS",
+                citation: "UCC §2-201(1) — 4 Elements",
+                step: "III",
+                ruleStatement: 'A contract for the sale of goods is not enforceable unless:',
+                blanks: [
+                    { answer: "$500 or more", ie: "the threshold dollar amount triggering the requirement" },
+                    { answer: "sufficient writing", ie: "a written document that meets minimum requirements" },
+                    { answer: "indicate a contract for sale", ie: "the writing must show that a contract for sale has been made between the parties" },
+                    { answer: "signed by party against whom enforcement is sought", ie: "the signature of the person being held to the contract" }
+                ]
+            },
+            {
+                title: "GRATUITOUS PROMISE",
+                citation: "4 Elements",
+                step: "VIII",
+                ruleStatement: '<b>(1)</b> _____ <b>(2)</b> _____ <b>(3)</b> _____ unless <b>(4)</b> _____',
+                blanks: [
+                    { answer: "merely gratuitous", ie: "something given freely out of compassion" },
+                    { answer: "gift promises", ie: "promise to award someone" },
+                    { answer: "cannot be seen as consideration", ie: "not fulfilling the element of a bargain for a legal detriment" },
+                    { answer: "it has been delivered", ie: "within the possession of the rightful owner after being moved to the same location" }
+                ]
+            }
+        ];
+
+        const flashcards = [
+            { question: '8-step analytical plan?', answer: '(1)Law (2)Contract (3)Defenses (4)Terms (5)Breach (6)Excuses (7)Remedies (8)Alt theories' },
+            { question: '5 Predominate factors?', answer: '(1)Language (2)Business (3)Intrinsic value (4)Gravamen (5)Labor' },
+            { question: '7 offer elements?', answer: '(1)Manifestation (2)Willingness (3)Enter bargain (4)Justify (5)Another person (6)Assent invited (7)Conclude deal — All 7 necessary' },
+            { question: '6 Firm Offer elements (2-205)?', answer: '(1)Merchant (2)Goods (3)Writing (4)Assurance (5)Open (6)Time≤3mo' },
+            { question: '5 Acceptance elements?', answer: '(1)Manifestation (2)Unequivocal assent (3)By offeree (4)To the terms (5)In manner invited — All 5 necessary' },
+            { question: 'RCA formula?', answer: 'R:Rule C:Conclusion A:because[rules+facts],as evidenced by"[quote],"[reasoning]' },
+            { question: '4 Transaction sub-elements?', answer: '(1)Agreement (2)Title (3)Seller→Buyer (4)Price' },
+            { question: '3 Good sub-elements?', answer: '(1)Things (2)Moveable (3)At identification' },
+            { question: 'Consideration = 2 elements?', answer: '(1)Bargained-for [inducement + awareness] (2)Legal Detriment [3-step Hamer v. Sidway] — Both necessary, evaluate BOTH parties' },
+            { question: 'Hamer 3-step detriment?', answer: 'Step1:Seek detriment? Step2:Benefit? Step3:Forbear?' },
+            { question: 'SOF threshold?', answer: '$500+ goods need signed writing. Only term: Quantity' },
+            { question: '3 SOF exceptions (2-201(3))?', answer: '(1)Specially made (2)Admission (3)Payment' },
+            { question: 'Section 2-207 battle?', answer: 'Valid acceptance + additions UNLESS expressly conditional' },
+            { question: '7 integration factors?', answer: '(1)Merger (2)Negotiate (3)Sophistic (4)Disclaim (5)Fine (6)Lawyers (7)Omitted' },
+            { question: '3 implied terms?', answer: '(1)COP §1-303(a) (2)COD §1-303(b) (3)UOT §1-303(c)' },
+            { question: '6 gap fillers?', answer: '(1)Faith §1-304 (2)Place §2-308 (3)Time §2-309 (4)Pay §2-310 (5)Price §2-305 (6)Warranty' },
+            { question: 'Perfect Tender 3 options?', answer: '(1)Reject whole (2)Accept whole (3)Accept some/reject rest' },
+            { question: '2 Rejection requirements?', answer: '(1)Reasonable time (2)Seasonably notify' },
+            { question: 'Cure (2-508)?', answer: 'If time not expired, seller may cure' },
+            { question: 'Adequate Assurance (2-609)?', answer: '(1)Written demand (2)Suspend (3)30 days' },
+            { question: 'Anticipatory Repudiation?', answer: 'Unequivocal before due date - won\'t perform' },
+            { question: '5 buyer remedies?', answer: '(1)§2-711 (2)Cover §2-712 (3)Market §2-713 (4)Incidental §2-715(1) (5)Consequential' },
+            { question: '5 seller remedies?', answer: '(1)§2-703 (2)Resale §2-706 (3)Market §2-708 (4)Lost Profit (5)Incidental' },
+            { question: '6 Promissory Estoppel elements?', answer: 'Promise, Reasonable reliance, Actual reliance, Foreseeable, Injustice, Remedy' },
+            { question: '4 Unjust Enrichment?', answer: '(1)Benefit (2)Knowledge (3)Acceptance (4)Unjust' }
+        ];
+
+        function initializeApp() {
+            updateSessionTime();
+            displayStreak();
+            loadQuiz();
+            initializeSpeedrun();
+            addStepNav(0);
+            setInterval(updateSessionTime, 60000);
+        }
+
+        function switchMode(mode) {
+            state.currentMode = mode;
+            document.querySelectorAll('.mode-content').forEach(el => {
+                el.classList.remove('active');
+                el.classList.add('hidden');
+            });
+            document.querySelectorAll('.mode-btn').forEach(el => el.classList.remove('active'));
+            const target = document.getElementById(mode + '-mode');
+            target.classList.remove('hidden');
+            target.classList.add('active');
+            document.querySelector(`button[onclick="switchMode('${mode}')"]`).classList.add('active');
+        }
+
+        function switchStep(step) {
+            state.currentStep = step;
+            document.querySelectorAll('.step-content').forEach(el => {
+                el.classList.add('hidden');
+                el.classList.remove('active');
+            });
+            document.querySelectorAll('.step-btn').forEach(el => el.classList.remove('active'));
+            const target = document.getElementById('step-' + step);
+            target.classList.remove('hidden');
+            target.classList.add('active');
+            document.querySelector(`button[onclick="switchStep(${step})"]`).classList.add('active');
+            addStepNav(step);
+        }
+
+        function addStepNav(step) {
+            // Remove any existing step nav
+            document.querySelectorAll('.step-nav-bar').forEach(el => el.remove());
+            const target = document.getElementById('step-' + step);
+            const nav = document.createElement('div');
+            nav.className = 'step-nav-bar';
+            nav.style.cssText = 'display:flex;justify-content:space-between;margin-top:25px;padding-top:20px;border-top:1px solid rgba(251,191,36,0.2);';
+            const prevBtn = step > 0
+                ? `<button class="btn btn-outline" onclick="switchStep(${step - 1})" style="padding:10px 20px;">← Previous Step</button>`
+                : '<span></span>';
+            const nextBtn = step < 8
+                ? `<button class="btn btn-gold" onclick="switchStep(${step + 1})" style="padding:10px 20px;">Next Step →</button>`
+                : '<span style="color:var(--accent-gold);font-weight:600;">Framework Complete!</span>';
+            nav.innerHTML = prevBtn + nextBtn;
+            target.appendChild(nav);
+        }
+
+        function toggleTeachBack(event) {
+            const prompt = event.currentTarget;
+            const answer = prompt.nextElementSibling;
+            prompt.classList.toggle('revealed');
+            answer.classList.toggle('show');
+        }
+
+        function startTimer() {
+            if (state.timerRunning) return;
+            state.timerRunning = true;
+            document.getElementById('startTimerBtn').style.display = 'none';
+            document.getElementById('pauseTimerBtn').style.display = 'inline-block';
+            state.timerInterval = setInterval(() => {
+                state.timeRemaining--;
+                updateTimerDisplay();
+                if (state.timeRemaining <= 0) {
+                    clearInterval(state.timerInterval);
+                    state.timerRunning = false;
+                    alert('Pomodoro complete!');
+                    resetTimer();
+                }
+            }, 1000);
+        }
+
+        function pauseTimer() {
+            state.timerRunning = false;
+            clearInterval(state.timerInterval);
+            document.getElementById('startTimerBtn').style.display = 'inline-block';
+            document.getElementById('pauseTimerBtn').style.display = 'none';
+        }
+
+        function resetTimer() {
+            state.timerRunning = false;
+            clearInterval(state.timerInterval);
+            state.timeRemaining = 1500;
+            updateTimerDisplay();
+            document.getElementById('startTimerBtn').style.display = 'inline-block';
+            document.getElementById('pauseTimerBtn').style.display = 'none';
+        }
+
+        function updateTimerDisplay() {
+            const minutes = Math.floor(state.timeRemaining / 60);
+            const seconds = state.timeRemaining % 60;
+            document.getElementById('timerDisplay').textContent = String(minutes).padStart(2, '0') + ':' + String(seconds).padStart(2, '0');
+        }
+
+        function updateSessionTime() {
+            const elapsed = Math.floor((Date.now() - state.sessionStartTime) / 60000);
+            document.getElementById('sessionTime').textContent = elapsed + 'm studied';
+        }
+
+        function displayStreak() {
+            document.getElementById('streakCounter').textContent = state.streak;
+            document.getElementById('streakTabCount').textContent = state.streak;
+        }
+
+        function updateStreak() {
+            const today = new Date().toDateString();
+            if (state.lastStudyDate !== today) {
+                if (state.lastStudyDate === new Date(Date.now() - 86400000).toDateString()) {
+                    state.streak++;
+                } else {
+                    state.streak = 1;
+                }
+                state.lastStudyDate = today;
+                localStorage.setItem('contractsStreak', state.streak);
+                localStorage.setItem('lastStudyDate', today);
+                displayStreak();
+            }
+        }
+
+        document.getElementById('justDo1Btn').addEventListener('click', function() {
+            updateStreak();
+            switchMode('quiz');
+        });
+
+        function loadQuiz() {
+            state.quizIndex = 0;
+            state.quizScore = { correct: 0, incorrect: 0 };
+            state.quizTotalBlanks = ruleGroups.reduce((sum, g) => sum + g.blanks.length, 0);
+            state.quizBlanksAnswered = 0;
+            displayRuleGroup();
+        }
+
+        function displayRuleGroup() {
+            if (state.quizIndex >= ruleGroups.length) {
+                showQuizResults();
+                return;
+            }
+            const group = ruleGroups[state.quizIndex];
+            const progress = Math.round((state.quizIndex / ruleGroups.length) * 100);
+            document.getElementById('quizProgressFill').style.width = progress + '%';
+            document.getElementById('quizStep').textContent = 'Step ' + group.step;
+            document.getElementById('quizGroupLabel').textContent = group.title;
+
+            let html = '<div class="rule-group">';
+            html += '<div class="rule-group-header">' + group.title + '</div>';
+            html += '<div class="rule-group-citation">' + group.citation + '</div>';
+            html += '<div class="rule-statement">' + group.ruleStatement + '</div>';
+
+            group.blanks.forEach((blank, idx) => {
+                html += '<div class="blank-row">';
+                html += '<div class="blank-number">(' + (idx + 1) + ')</div>';
+                html += '<div class="blank-input-wrap">';
+                html += '<input type="text" class="blank-input" id="blank-' + idx + '" placeholder="Type the legal term..." autocomplete="off">';
+                html += '<div class="blank-ie">i.e., ' + blank.ie + '</div>';
+                html += '<div class="blank-correct-answer" id="answer-' + idx + '">✓ ' + blank.answer + '</div>';
+                html += '</div></div>';
+            });
+
+            html += '<div class="quiz-nav">';
+            html += '<span class="quiz-step-label">Rule ' + (state.quizIndex + 1) + ' of ' + ruleGroups.length + '</span>';
+            html += '<div><button class="btn btn-primary" onclick="checkRuleGroup()">Check Answers</button>';
+            html += ' <button class="btn btn-warning" id="retryRuleBtn" onclick="retryCurrentRule()" style="display:none;">Retry This Rule</button>';
+            html += ' <button class="btn btn-success" id="nextRuleBtn" onclick="nextRuleGroup()" style="display:none;">Next Rule →</button></div>';
+            html += '</div></div>';
+
+            document.getElementById('quizContainer').innerHTML = html;
+
+            // Focus first input
+            const firstInput = document.getElementById('blank-0');
+            if (firstInput) firstInput.focus();
+
+            // Enter key advances to next input or submits
+            const inputs = document.querySelectorAll('.blank-input');
+            inputs.forEach((input, idx) => {
+                input.addEventListener('keydown', function(e) {
+                    if (e.key === 'Enter') {
+                        e.preventDefault();
+                        if (idx < inputs.length - 1) {
+                            inputs[idx + 1].focus();
+                        } else {
+                            checkRuleGroup();
+                        }
+                    }
+                });
+            });
+        }
+
+        function normalizeAnswer(str) {
+            return str.toLowerCase().trim()
+                .replace(/[^a-z0-9\s$]/g, '')
+                .replace(/\s+/g, ' ');
+        }
+
+        function checkRuleGroup() {
+            const group = ruleGroups[state.quizIndex];
+            let groupCorrect = 0;
+            let groupTotal = group.blanks.length;
+
+            group.blanks.forEach((blank, idx) => {
+                const input = document.getElementById('blank-' + idx);
+                const answerDiv = document.getElementById('answer-' + idx);
+                const userAnswer = normalizeAnswer(input.value);
+                const correctAnswer = normalizeAnswer(blank.answer);
+
+                input.disabled = true;
+
+                // Check for exact match or close enough (contains key words)
+                const correctWords = correctAnswer.split(' ').filter(w => w.length > 2);
+                const matchCount = correctWords.filter(w => userAnswer.includes(w)).length;
+                const isCorrect = userAnswer === correctAnswer || (correctWords.length > 0 && matchCount >= Math.ceil(correctWords.length * 0.6));
+
+                if (isCorrect) {
+                    input.classList.add('correct');
+                    input.value = blank.answer;
+                    groupCorrect++;
+                    state.quizScore.correct++;
+                } else {
+                    input.classList.add('incorrect');
+                    answerDiv.classList.add('show');
+                    state.quizScore.incorrect++;
+                }
+                state.quizBlanksAnswered++;
+            });
+
+            document.getElementById('quizCorrect').textContent = state.quizScore.correct;
+            document.getElementById('quizIncorrect').textContent = state.quizScore.incorrect;
+
+            // Report to mastery tracker
+            reportToMastery('Quiz', groupCorrect, groupTotal, [group.name || 'Quiz']);
+
+            // Hide check button, show retry + next
+            document.querySelector('button[onclick="checkRuleGroup()"]').style.display = 'none';
+            document.getElementById('retryRuleBtn').style.display = 'inline-block';
+            document.getElementById('nextRuleBtn').style.display = 'inline-block';
+        }
+
+        function nextRuleGroup() {
+            state.quizIndex++;
+            displayRuleGroup();
+        }
+
+        function showQuizResults() {
+            const total = state.quizScore.correct + state.quizScore.incorrect;
+            const percentage = Math.round((state.quizScore.correct / total) * 100);
+            document.getElementById('quizProgressFill').style.width = '100%';
+
+            let grade = '';
+            if (percentage >= 90) grade = 'Outstanding!';
+            else if (percentage >= 75) grade = 'Strong Work!';
+            else if (percentage >= 60) grade = 'Getting There!';
+            else grade = 'Keep Drilling!';
+
+            document.getElementById('quizContainer').innerHTML = '<div class="quiz-score-summary"><h2>' + grade + '</h2><p style="font-size:1.1em;color:var(--light-gray);">' + state.quizScore.correct + ' correct out of ' + total + ' blanks across ' + ruleGroups.length + ' rules</p><div class="quiz-score-big">' + percentage + '%</div><button class="btn btn-primary" onclick="loadQuiz()" style="margin-top:20px;">Start Over</button></div>';
+            updateStreak();
+        }
+
+        function resetQuiz() {
+            loadQuiz();
+        }
+
+        function retryCurrentRule() {
+            // Undo the score from this rule group's blanks
+            const group = ruleGroups[state.quizIndex];
+            group.blanks.forEach((blank, idx) => {
+                const input = document.getElementById('blank-' + idx);
+                if (input && input.classList.contains('correct')) {
+                    state.quizScore.correct--;
+                } else if (input && input.classList.contains('incorrect')) {
+                    state.quizScore.incorrect--;
+                }
+            });
+            document.getElementById('quizCorrect').textContent = state.quizScore.correct;
+            document.getElementById('quizIncorrect').textContent = state.quizScore.incorrect;
+            // Re-display the same rule group
+            displayRuleGroup();
+        }
+
+        function toggleStreak() {
+            const sidebar = document.querySelector('.sidebar');
+            const tab = document.getElementById('streakTabMin');
+            sidebar.classList.add('minimized');
+            tab.classList.add('visible');
+            document.getElementById('streakTabCount').textContent = state.streak;
+        }
+
+        function restoreStreak() {
+            const sidebar = document.querySelector('.sidebar');
+            const tab = document.getElementById('streakTabMin');
+            sidebar.classList.remove('minimized');
+            tab.classList.remove('visible');
+        }
+
+        function initializeSpeedrun() {
+            state.speedrunIndex = 0;
+            state.speedrunScore = { correct: 0, missed: 0 };
+            displayFlashcard();
+        }
+
+        function displayFlashcard() {
+            if (state.speedrunIndex >= flashcards.length) {
+                showSpeedrunResults();
+                return;
+            }
+            const card = flashcards[state.speedrunIndex];
+            state.speedrunFlipped = false;
+            document.getElementById('flashcardContent').textContent = card.question;
+            document.getElementById('flashcard').classList.remove('flipped');
+            document.getElementById('revealBtn').style.display = 'inline-block';
+            document.getElementById('gotItBtn').style.display = 'none';
+            document.getElementById('missedBtn').style.display = 'none';
+            updateSpeedrunStats();
+        }
+
+        function flipFlashcard() {
+            const card = flashcards[state.speedrunIndex];
+            state.speedrunFlipped = !state.speedrunFlipped;
+            if (state.speedrunFlipped) {
+                document.getElementById('flashcardContent').textContent = card.answer;
+                document.getElementById('flashcard').classList.add('flipped');
+                document.getElementById('revealBtn').style.display = 'none';
+                document.getElementById('gotItBtn').style.display = 'inline-block';
+                document.getElementById('missedBtn').style.display = 'inline-block';
+            } else {
+                document.getElementById('flashcardContent').textContent = card.question;
+                document.getElementById('flashcard').classList.remove('flipped');
+                document.getElementById('revealBtn').style.display = 'inline-block';
+                document.getElementById('gotItBtn').style.display = 'none';
+                document.getElementById('missedBtn').style.display = 'none';
+            }
+        }
+
+        function revealFlashcard() {
+            flipFlashcard();
+        }
+
+        function speedrunGotIt() {
+            state.speedrunScore.correct++;
+            state.speedrunIndex++;
+            setTimeout(displayFlashcard, 500);
+        }
+
+        function speedrunMissed() {
+            state.speedrunScore.missed++;
+            state.speedrunIndex++;
+            setTimeout(displayFlashcard, 500);
+        }
+
+        function updateSpeedrunStats() {
+            document.getElementById('speedrunCorrect').textContent = state.speedrunScore.correct;
+            document.getElementById('speedrunMissed').textContent = state.speedrunScore.missed;
+            document.getElementById('speedrunNum').textContent = Math.min(state.speedrunIndex + 1, flashcards.length);
+        }
+
+        function showSpeedrunResults() {
+            const total = state.speedrunScore.correct + state.speedrunScore.missed;
+            const percentage = Math.round((state.speedrunScore.correct / total) * 100);
+            document.getElementById('flashcard').innerHTML = `<div style="text-align:center;"><h2 style="color:var(--accent-gold);">Done!</h2><p>Got It: <span style="color:var(--success);">${state.speedrunScore.correct}</span> | Missed: <span style="color:var(--warning);">${state.speedrunScore.missed}</span></p><p style="font-size:2em;color:var(--accent-gold);">${percentage}%</p><button class="btn btn-primary" onclick="resetSpeedrun()">Again</button></div>`;
+            document.getElementById('revealBtn').style.display = 'none';
+            updateStreak();
+            // Report to mastery tracker
+            reportToMastery('Speed Run', state.speedrunScore.correct, total, ['Flashcards']);
+        }
+
+        function resetSpeedrun() {
+            initializeSpeedrun();
+        }
+
+        // ---- MASTERY TRACKER INTEGRATION ----
+        function reportToMastery(tool, correct, total, topics) {
+            try {
+                const raw = localStorage.getItem('masteryTracker');
+                const data = raw ? JSON.parse(raw) : { sessions: [], topicScores: {} };
+                // Log session
+                data.sessions.push({
+                    date: new Date().toISOString().split('T')[0],
+                    time: new Date().toISOString(),
+                    subject: 'contracts',
+                    tool: tool,
+                    correct: correct,
+                    total: total,
+                    topics: topics || []
+                });
+                // Update topic scores
+                if (!data.topicScores['contracts']) data.topicScores['contracts'] = {};
+                (topics || ['General']).forEach(t => {
+                    if (!data.topicScores['contracts'][t]) data.topicScores['contracts'][t] = { correct: 0, total: 0 };
+                    data.topicScores['contracts'][t].correct += correct;
+                    data.topicScores['contracts'][t].total += total;
+                });
+                localStorage.setItem('masteryTracker', JSON.stringify(data));
+            } catch(e) { console.warn('Mastery tracker error:', e); }
+        }
+
+        document.addEventListener('DOMContentLoaded', initializeApp);
+    </script>
+
+    <div class="streak-tab-minimized" id="streakTabMin" onclick="restoreStreak()">
+        🔥 <span id="streakTabCount">0</span> Day Streak
+    </div>
+</body>
+</html>

@@ -1,0 +1,1738 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Constitutional Law Flashcards - Yanna's Study Tool</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background: linear-gradient(135deg, #1a1a2e 0%, #0f0f1e 100%);
+            min-height: 100vh;
+            padding: 20px;
+            color: #e0e0e0;
+        }
+
+        .header {
+            max-width: 1200px;
+            margin: 0 auto 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            background: linear-gradient(135deg, #8e24aa, #ce93d8);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .header p {
+            color: #9e9e9e;
+            font-size: 1rem;
+        }
+
+        .stats-bar {
+            max-width: 1200px;
+            margin: 0 auto 30px;
+            background: rgba(142, 36, 170, 0.15);
+            border: 1px solid rgba(206, 147, 216, 0.3);
+            border-radius: 8px;
+            padding: 20px;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+        }
+
+        .stat-item {
+            text-align: center;
+        }
+
+        .stat-label {
+            color: #9e9e9e;
+            font-size: 0.9rem;
+            margin-bottom: 8px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .stat-value {
+            font-size: 2rem;
+            font-weight: bold;
+            background: linear-gradient(135deg, #8e24aa, #ce93d8);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .controls {
+            max-width: 1200px;
+            margin: 0 auto 30px;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .button {
+            background: linear-gradient(135deg, #8e24aa, #7b1fa2);
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(142, 36, 170, 0.3);
+        }
+
+        .button:hover {
+            background: linear-gradient(135deg, #7b1fa2, #6a1b9a);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(142, 36, 170, 0.4);
+        }
+
+        .button:active {
+            transform: translateY(0);
+        }
+
+        .button.secondary {
+            background: rgba(206, 147, 216, 0.2);
+            color: #ce93d8;
+            border: 1px solid rgba(206, 147, 216, 0.4);
+        }
+
+        .button.secondary:hover {
+            background: rgba(206, 147, 216, 0.3);
+            border-color: rgba(206, 147, 216, 0.6);
+        }
+
+        .button.small {
+            padding: 8px 16px;
+            font-size: 0.9rem;
+        }
+
+        .mode-select {
+            background: rgba(206, 147, 216, 0.1);
+            border: 1px solid rgba(206, 147, 216, 0.3);
+            color: #e0e0e0;
+            padding: 10px 16px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 1rem;
+        }
+
+        .chapter-tabs {
+            max-width: 1200px;
+            margin: 0 auto 30px;
+            display: flex;
+            gap: 10px;
+            overflow-x: auto;
+            padding-bottom: 10px;
+            scroll-behavior: smooth;
+        }
+
+        .chapter-tab {
+            background: rgba(142, 36, 170, 0.1);
+            border: 1px solid rgba(206, 147, 216, 0.3);
+            color: #ce93d8;
+            padding: 12px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            white-space: nowrap;
+            transition: all 0.3s ease;
+            font-weight: 600;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .chapter-tab:hover {
+            background: rgba(142, 36, 170, 0.2);
+            border-color: rgba(206, 147, 216, 0.5);
+        }
+
+        .chapter-tab.active {
+            background: linear-gradient(135deg, #8e24aa, #7b1fa2);
+            border-color: rgba(206, 147, 216, 0.6);
+            color: white;
+        }
+
+        .progress-badge {
+            font-size: 0.75rem;
+            opacity: 0.8;
+        }
+
+        .card-container {
+            max-width: 900px;
+            margin: 0 auto 30px;
+            min-height: 500px;
+        }
+
+        .card-counter {
+            text-align: center;
+            color: #9e9e9e;
+            margin-bottom: 20px;
+            font-size: 1rem;
+        }
+
+        .card {
+            perspective: 1000px;
+            height: 400px;
+            cursor: pointer;
+            margin-bottom: 30px;
+        }
+
+        .card-inner {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            transition: transform 0.6s;
+            transform-style: preserve-3d;
+        }
+
+        .card.flipped .card-inner {
+            transform: rotateY(180deg);
+        }
+
+        .card-face {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            backface-visibility: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 12px;
+            padding: 40px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.5);
+        }
+
+        .card-front {
+            background: linear-gradient(135deg, #8e24aa, #6a1b9a);
+            color: white;
+            text-align: center;
+            border: 2px solid rgba(206, 147, 216, 0.3);
+        }
+
+        .card-front h2 {
+            font-size: 1.8rem;
+            font-weight: 600;
+            line-height: 1.4;
+        }
+
+        .card-back {
+            background: #2a2a4e;
+            color: #e0e0e0;
+            transform: rotateY(180deg);
+            border: 2px solid rgba(206, 147, 216, 0.3);
+            flex-direction: column;
+            justify-content: flex-start;
+            overflow-y: auto;
+        }
+
+        .card-back h3 {
+            color: #ce93d8;
+            font-size: 1.5rem;
+            margin-bottom: 20px;
+            text-align: center;
+            border-bottom: 2px solid rgba(206, 147, 216, 0.3);
+            padding-bottom: 15px;
+        }
+
+        .card-back p {
+            font-size: 0.95rem;
+            line-height: 1.6;
+            color: #b0b0d0;
+            margin-bottom: 0;
+        }
+
+        .card-actions {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            margin-top: 20px;
+            border-top: 1px solid rgba(206, 147, 216, 0.3);
+            padding-top: 20px;
+        }
+
+        .navigation {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: flex;
+            gap: 20px;
+            justify-content: center;
+            align-items: center;
+            margin-bottom: 30px;
+        }
+
+        .nav-button {
+            padding: 12px 30px;
+        }
+
+        .timer {
+            background: rgba(206, 147, 216, 0.1);
+            border: 1px solid rgba(206, 147, 216, 0.3);
+            border-radius: 8px;
+            padding: 20px;
+            text-align: center;
+            min-width: 200px;
+        }
+
+        .timer-display {
+            font-size: 2.5rem;
+            font-weight: bold;
+            color: #ce93d8;
+            font-family: 'Courier New', monospace;
+            margin-bottom: 15px;
+        }
+
+        .timer-controls {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+        }
+
+        .timer-controls .button {
+            padding: 8px 20px;
+            font-size: 0.9rem;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: #9e9e9e;
+        }
+
+        .empty-state h2 {
+            margin-bottom: 20px;
+            color: #ce93d8;
+        }
+
+        @media (max-width: 768px) {
+            .header h1 {
+                font-size: 1.8rem;
+            }
+
+            .chapter-tabs {
+                gap: 8px;
+            }
+
+            .chapter-tab {
+                padding: 10px 14px;
+                font-size: 0.85rem;
+            }
+
+            .card {
+                height: 350px;
+            }
+
+            .card-face {
+                padding: 25px;
+            }
+
+            .card-front h2 {
+                font-size: 1.3rem;
+            }
+
+            .card-back h3 {
+                font-size: 1.2rem;
+            }
+
+            .card-back p {
+                font-size: 0.9rem;
+            }
+
+            .controls {
+                flex-direction: column;
+                width: 100%;
+            }
+
+            .button {
+                width: 100%;
+            }
+
+            .navigation {
+                flex-direction: column;
+            }
+
+            .nav-button {
+                width: 100%;
+            }
+
+            .timer {
+                width: 100%;
+            }
+
+            .stats-bar {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .flip-hint {
+            position: absolute;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 0.85rem;
+            color: rgba(255, 255, 255, 0.5);
+            text-align: center;
+        }
+
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: rgba(142, 36, 170, 0.1);
+            border-radius: 4px;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: rgba(206, 147, 216, 0.3);
+            border-radius: 4px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: rgba(206, 147, 216, 0.5);
+        }
+
+        .law-status-badge {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            z-index: 10;
+        }
+
+        .law-status-badge.good {
+            background: linear-gradient(135deg, #4caf50, #45a049);
+            color: white;
+            box-shadow: 0 4px 15px rgba(76, 175, 80, 0.3);
+        }
+
+        .law-status-badge.bad {
+            background: linear-gradient(135deg, #f44336, #e53935);
+            color: white;
+            box-shadow: 0 4px 15px rgba(244, 67, 54, 0.3);
+        }
+
+        .law-status-badge.landmark {
+            background: linear-gradient(135deg, #ffc107, #ffb300);
+            color: #1a1a2e;
+            box-shadow: 0 4px 15px rgba(255, 193, 7, 0.3);
+        }
+
+        .law-filter-group {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .law-filter-btn {
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            border: 2px solid;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: 600;
+        }
+
+        .law-filter-btn.all {
+            border-color: rgba(206, 147, 216, 0.5);
+            color: rgba(206, 147, 216, 0.8);
+            background: transparent;
+        }
+
+        .law-filter-btn.all.active {
+            background: linear-gradient(135deg, #8e24aa, #7b1fa2);
+            color: white;
+            border-color: #8e24aa;
+        }
+
+        .law-filter-btn.good {
+            border-color: #4caf50;
+            color: #4caf50;
+            background: transparent;
+        }
+
+        .law-filter-btn.good.active {
+            background: #4caf50;
+            color: white;
+        }
+
+        .law-filter-btn.bad {
+            border-color: #f44336;
+            color: #f44336;
+            background: transparent;
+        }
+
+        .law-filter-btn.bad.active {
+            background: #f44336;
+            color: white;
+        }
+
+        .law-filter-btn.landmark {
+            border-color: #ffc107;
+            color: #ffc107;
+            background: transparent;
+        }
+
+        .law-filter-btn.landmark.active {
+            background: #ffc107;
+            color: #1a1a2e;
+        }
+
+        .law-filter-btn:hover {
+            opacity: 0.8;
+            transform: translateY(-2px);
+        }
+    </style>
+
+    <style>
+    .hub-nav {
+        position: fixed;
+        top: 0; left: 0; right: 0;
+        z-index: 9999;
+        background: rgba(10,10,46,0.96);
+        backdrop-filter: blur(10px);
+        border-bottom: 1px solid rgba(255,255,255,0.08);
+        padding: 0.55rem 1.2rem;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1rem;
+        font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    }
+    .hub-nav a.hub-home {
+        color: #c4b5fd;
+        text-decoration: none;
+        font-weight: 700;
+        font-size: 0.85rem;
+        letter-spacing: 0.02em;
+        white-space: nowrap;
+    }
+    .hub-nav a.hub-home:hover { color: #fff; }
+    .hub-nav-links {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.4rem 0.8rem;
+        justify-content: flex-end;
+    }
+    .hub-nav-links a {
+        color: #a0a0c0;
+        text-decoration: none;
+        font-size: 0.75rem;
+        white-space: nowrap;
+        padding: 0.2rem 0.5rem;
+        border-radius: 6px;
+        transition: background 0.15s, color 0.15s;
+    }
+    .hub-nav-links a:hover { background: rgba(255,255,255,0.08); color: #fff; }
+    .hub-nav-links a.active { color: #fbbf24; font-weight: 600; }
+    body { padding-top: 42px !important; }
+    @media(max-width:600px){
+        .hub-nav-links { display: none; }
+    }
+    </style>
+
+</head>
+<body>
+<div class="hub-nav">
+        <a class="hub-home" href="index.html">i'yanna's no mountains ✦</a>
+        <div class="hub-nav-links">
+            <a href="index.html">🏠 Hub</a>
+            <a href="crim_law_quiz.html">Crim Quiz</a>
+            <a href="causation_quiz.html">Causation</a>
+            <a href="Rule-Flashcards.html">Crim Cards</a>
+            <a href="Exam-Writer-Simulator.html">Exam Writer</a>
+            <a href="herbert_language_guide.html">Herbert Guide</a>
+            <a href="crim_intoxication_causation_notes.html">Intox Notes</a>
+            <a href="contracts_study_tool.html">Contracts</a>
+            <a href="Contracts-Rule-Order.html">Rule Order</a>
+            <a href="contracts_reverse_quiz.html">Reverse Quiz</a>
+            <a href="property_quiz.html">Property Quiz</a>
+            <a href="property_mc.html">PROPERTY MC</a>
+            <a href="conlaw_quiz.html">Con Law Quiz</a>
+            <a href="conlaw_flashcards.html" class="active">Con Law Cards</a>
+            <a href="conlaw_rules.html">Con Law Rules</a>
+            <a href="exam_prep_checklists.html">Checklists</a>
+            <a href="exam_study_plan.html">Study Plan</a>
+            <a href="Mastery-Analytics.html">Mastery</a>
+        </div>
+    </div>
+<div style="max-width:960px;margin:0 auto;padding:10px 20px 0;"><a href="index.html" style="color:#fbbf24;text-decoration:none;font-size:0.9em;font-family:Segoe UI,sans-serif;">← Back to Study Hub</a></div>
+    <div class="header">
+        <h1>📚 Constitutional Law Flashcards</h1>
+        <p>Study tool for Yanna - 1L Constitutional Law</p>
+    </div>
+
+    <div class="stats-bar">
+        <div class="stat-item">
+            <div class="stat-label">Total Mastered</div>
+            <div class="stat-value" id="totalMastered">0</div>
+        </div>
+        <div class="stat-item">
+            <div class="stat-label">Total Cards</div>
+            <div class="stat-value" id="totalCards">125</div>
+        </div>
+        <div class="stat-item">
+            <div class="stat-label">Current Chapter</div>
+            <div class="stat-value" id="currentChapterStat">Ch 1</div>
+        </div>
+        <div class="stat-item">
+            <div class="stat-label">Study Progress</div>
+            <div class="stat-value" id="studyProgress">0%</div>
+        </div>
+    </div>
+
+    <div class="controls">
+        <button class="button" id="justOneBtn" title="ADHD-friendly: study one random unmastered card">⚡ Just Do 1</button>
+        <button class="button secondary" id="shuffleBtn">🔀 Shuffle Cards</button>
+        <select class="mode-select" id="modeSelect">
+            <option value="all">All Cards</option>
+            <option value="unmastered">Unmastered Only</option>
+        </select>
+        <div class="law-filter-group">
+            <button class="law-filter-btn all active" data-filter="all">All</button>
+            <button class="law-filter-btn good" data-filter="good">✓ Good Law</button>
+            <button class="law-filter-btn bad" data-filter="bad">✗ Bad Law</button>
+            <button class="law-filter-btn landmark" data-filter="landmark">⭐ Landmark</button>
+        </div>
+        <div style="flex: 1;"></div>
+        <div class="timer">
+            <div class="timer-display" id="timerDisplay">25:00</div>
+            <div class="timer-controls">
+                <button class="button small" id="timerStart">Start</button>
+                <button class="button small secondary" id="timerReset">Reset</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="chapter-tabs" id="chapterTabs"></div>
+
+    <div class="card-container">
+        <div class="card-counter">
+            <span id="cardCounter">Card 1 of 22</span>
+        </div>
+        <div id="cardContent"></div>
+    </div>
+
+    <div class="navigation">
+        <button class="button nav-button" id="prevBtn">← Previous</button>
+        <button class="button nav-button" id="nextBtn">Next →</button>
+    </div>
+
+    <script>
+        // ==================== DATA ====================
+        const chapters1to3 = [
+  {
+    id: "ch1",
+    title: "Chapter 1: The Role of the Supreme Court and the Justification for Judicial Review",
+    cards: [
+      {
+        issue: "What is the source of the Supreme Court's power to review acts of Congress and declare them unconstitutional?",
+        caseName: "Marbury v. Madison, 5 U.S. 137 (1803)",
+        illustration: "Marbury was denied his commission as a justice of the peace by Secretary of State Madison. Marbury sought a writ of mandamus from the Supreme Court. Marshall applied his THREE QUESTIONS framework: (1) Does Marbury have a right to the commission? Yes. (2) Do the laws afford him a remedy? Yes. (3) Is mandamus the proper remedy? No—the Court lacked jurisdiction because the Judiciary Act unconstitutionally expanded the Court's original jurisdiction. The Court reasoned that the Supremacy Clause and the oath to uphold the Constitution implicitly authorize courts to review and invalidate unconstitutional legislation. As Marshall wrote: 'On the Supreme Court of the United States has the Constitution of our country devolved this important duty.' This established the power of judicial review.",
+        lawStatus: "landmark"
+      },
+      {
+        issue: "What method of constitutional interpretation supports a constitutional right to privacy and abortion?",
+        caseName: "Roe v. Wade, 410 U.S. 113 (1973)",
+        illustration: "Texas law criminalized abortion except to save the mother's life. The Court held that the Due Process Clause of the Fourteenth Amendment protects a fundamental right to privacy, which extends to a woman's right to choose abortion. The Court applied a trimester framework, balancing the state's interests in maternal health and potential life against the woman's liberty interest. This decision exemplified the living Constitution approach, reading unenumerated rights into the Constitution based on evolving standards of liberty and personal autonomy.",
+        lawStatus: "bad"
+      },
+      {
+        issue: "What is the proper role of originalism in interpreting the Second Amendment, and can Roe v. Wade be overruled?",
+        caseName: "Dobbs v. Jackson Women's Health Organization, 597 U.S. 215 (2022)",
+        illustration: "Mississippi banned abortions after 15 weeks of pregnancy. The Court held that the Constitution does not confer a right to abortion, overruling Roe and Casey. The Court applied originalism, reasoning that abortion rights are not rooted in the nation's history and tradition as required by the Due Process Clause. The decision emphasized that the Constitution's text and original understanding should govern, not evolving societal standards. The Court noted that prior precedents deemed 'wrongly decided' can and should be overruled.",
+        lawStatus: "good"
+      },
+      {
+        issue: "What is the proper scope of the Necessary and Proper Clause in interpreting implied federal powers?",
+        caseName: "McCulloch v. Maryland, 17 U.S. 316 (1819)",
+        illustration: "Congress chartered the Bank of the United States; Maryland taxed it. The Court held that creating the bank was a proper exercise of implied powers under the Necessary and Proper Clause, even though banking is not enumerated. Marshall stated the controlling principle: 'Let the end be legitimate, let it be within the scope of the Constitution, and all means which are appropriate, which are plainly adapted to that end, which are not prohibited, but consist with the letter and spirit of the Constitution, are constitutional.' The Court reasoned that the Clause permits legislation reasonably adapted to executing enumerated powers, not just those literally necessary. Marshall emphasized: 'we must never forget that it is a Constitution we are expounding.' The Court also held that states cannot tax federal instruments, applying the doctrine that the power to tax is the power to destroy. This broad construction of federal powers became foundational.",
+        lawStatus: "landmark"
+      },
+      {
+        issue: "Can the Supreme Court review decisions of state courts on federal constitutional questions?",
+        caseName: "Martin v. Hunter's Lessee, 14 U.S. 304 (1816)",
+        illustration: "A Virginia court held that a land title dispute was governed by state law. The Supreme Court reversed, holding that it had appellate jurisdiction over state court decisions involving federal constitutional questions. Justice Story adopted a structuralist approach, reasoning from the design of the federal system: the Supremacy Clause grants federal courts authority to ensure uniform interpretation of the Constitution across states. Story emphasized: 'Allowing each state to have the last word on federal questions would fragment the Union and undermine the very purpose of creating a national Constitution.' The Court's review of state court decisions was essential to maintaining federal constitutional supremacy and preventing states from contravening federal law. This structuralist reasoning established the supremacy of the federal judiciary in constitutional interpretation.",
+        lawStatus: "landmark"
+      },
+      {
+        issue: "Can Congress completely eliminate the Supreme Court's jurisdiction to review certain categories of cases?",
+        caseName: "Ex parte McCardle, 74 U.S. 506 (1869)",
+        illustration: "McCardle challenged his military detention post-Civil War by habeas corpus petition. Congress repealed the statute giving the Supreme Court jurisdiction to hear habeas corpus appeals. The Court dismissed the case, holding that Congress has constitutional power to restrict the Court's appellate jurisdiction under the Exceptions Clause. The Court applied a textualist approach, relying on the plain language of Article III: 'In all the other Cases before mentioned, the supreme Court shall have appellate Jurisdiction, both as to Law and Fact, with such Exceptions, and under such Regulations as the Congress shall make.' This textual exception plainly authorized Congress to limit appellate jurisdiction. The Court reasoned that though the Constitution guarantees some minimum federal jurisdiction in certain cases, Congress may limit the appellate jurisdiction as a check on judicial power. However, this did not bar habeas review in all courts, as other statutory routes remained.",
+        lawStatus: "good"
+      },
+      {
+        issue: "What injury is required for a plaintiff to have standing to sue?",
+        caseName: "Allen v. Wright, 468 U.S. 737 (1984)",
+        illustration: "Plaintiffs challenged IRS grants of tax-exempt status to racially discriminatory schools, claiming injury to their interest in integrated education. The Court held that plaintiffs lacked standing because they alleged only a generalized grievance affecting the public generally, not a particularized injury to themselves. The Court required plaintiffs to show injury in fact—a concrete and particularized harm that is fairly traceable to the defendant's conduct. The Court emphasized that the causal connection must be direct: 'The links in the chain of causation between the challenged Government conduct and the asserted injury are far too weak.' Plaintiffs' injury—reduced integration opportunities—was too attenuated from the IRS's tax decisions; too many intervening variables stood between the government action and alleged harm. The decision established that citizens cannot sue merely to enforce the law on behalf of the public interest; standing requires a direct causal nexus.",
+        lawStatus: "good"
+      },
+      {
+        issue: "What concrete harm demonstrates injury in fact for purposes of standing?",
+        caseName: "Lujan v. Defenders of Wildlife, 504 U.S. 555 (1992)",
+        illustration: "Environmental groups challenged federal agency action affecting endangered species habitat abroad. Plaintiffs claimed injury based on reduced chances to observe protected species in their natural habitat, even though none alleged specific plans to visit. The Court held that plaintiffs lacked standing because the injury was too speculative and failed to demonstrate imminent harm. Justice Scalia articulated the three-part test for Article III standing: '(1) injury in fact — an invasion of a legally protected interest which is (a) concrete and particularized, and (b) actual or imminent, not conjectural or hypothetical; (2) a causal connection between the injury and the conduct; (3) it must be likely, as opposed to merely speculative, that the injury will be redressed by a favorable decision.' The plaintiffs failed prong (1)—mere aesthetic or recreational interests are not particularized injuries, and 'some day' intentions to visit are conjectural. Scalia also rejected alternative theories: the 'ecosystem nexus' (mere injury to the environment), 'animal nexus' (interest in the animals themselves), and 'vocational nexus' (professional interest in the area). Plaintiffs must show actual or imminent injury in fact—a demonstrable, concrete harm, not abstract or generalized concern.",
+        lawStatus: "good"
+      },
+      {
+        issue: "Can a state have standing based on a quasi-sovereign interest in its environment and citizens' wellbeing?",
+        caseName: "Massachusetts v. EPA, 549 U.S. 497 (2007)",
+        illustration: "Massachusetts and other states sought EPA regulation of greenhouse gas emissions from vehicles under the Clean Air Act. The EPA refused to regulate. The Court held that Massachusetts had standing based on its quasi-sovereign interest in protecting its territory from rising sea levels caused by climate change. The Court granted the states 'special solicitude' in the standing analysis, recognizing their unique position as sovereigns. The Court reasoned that states have a special interest in protecting their territory and natural resources that can confer standing independent of individual citizen injury. This quasi-sovereign interest recognizes the state's parens patriae role and distinguishes it from private parties seeking to vindicate generalized grievances. Massachusetts' injury—the imminent threat to its coastal territory and sovereignty—was particularized and fairly traceable to EPA's failure to regulate emissions.",
+        lawStatus: "good"
+      },
+      {
+        issue: "Do members of Congress have standing to challenge the constitutionality of legislation they voted against?",
+        caseName: "Raines v. Byrd, 521 U.S. 811 (1997)",
+        illustration: "Congressional members challenged the constitutionality of the Line Item Veto Act, claiming it violated the Presentment Clause. The Court held that members lacked standing to sue as individual legislators. The Court reasoned that injury to a legislator's voting power is too abstract and generalized; individual legislators lack a personal stake distinct from the electorate. Only when legislation deprives Congress as an institution of its powers might Congress itself sue, but individual members cannot represent the institution's interests.",
+        lawStatus: "good"
+      },
+      {
+        issue: "Does a parent have standing to challenge Establishment Clause violations when schools compel patriotic exercises?",
+        caseName: "Elk Grove United Sch. Dist. v. Newdow, 542 U.S. 1 (2004)",
+        illustration: "Newdow challenged the Pledge of Allegiance including 'under God' as an Establishment Clause violation. His daughter attended public school but Newdow lacked full legal custody. The Court avoided the constitutional issue, holding that Newdow lacked prudential standing because his custody status was unclear and the school's principal custodian did not object. The Court emphasized that not all persons with arguable injuries have standing; Article III and prudential doctrines may bar suit even if injury exists.",
+        lawStatus: "good"
+      },
+      {
+        issue: "Do social media users have standing to challenge alleged government censorship through pressure on platforms?",
+        caseName: "Murthy v. Missouri, 144 S. Ct. 1972 (2024)",
+        illustration: "Republican state officials challenged alleged government coercion of social media platforms to censor content. The Court held that the officials lacked standing because they failed to demonstrate that purported government pressure caused the platforms' moderation decisions. Justice Barrett articulated a demanding framework: plaintiffs must show 'a real and immediate threat of repeated injury' from government coercion, not merely inferences of pressure. The Court required a direct causal connection between government action and alleged injury; platforms' moderation decisions must be traceable to government coercion rather than the platforms' independent judgment. Mere allegations of government-platform coordination without concrete evidence were insufficient to establish causation. The decision reinforced the standing requirement that injury must be fairly traceable to defendant's conduct, not to intervening independent decisions by private parties.",
+        lawStatus: "good"
+      },
+      {
+        issue: "Do religious advocacy groups have standing to challenge FDA approval of the abortion drug mifepristone?",
+        caseName: "FDA v. Alliance for Hippocratic Medicine, 602 U.S. 367 (2024)",
+        illustration: "Doctors and advocacy groups sued challenging FDA approval and regulations for mifepristone based on alleged harms. The Court held that plaintiffs lacked standing because they failed to show that any plaintiff would be injured by the FDA's action or that the harm was fairly traceable to it. Justice Kavanaugh emphasized Scalia's foundational principle: 'As Justice Scalia memorably said, Article III requires a plaintiff to first answer a basic question: \"What's it to you?\"' The groups' alleged interest in protecting life or fetal interests, without more, did not confer particularized injury in fact. Kavanaugh stated: 'An organization cannot manufacture its own standing in that way.' The Court reasoned that ideological opposition to a policy or general concern about agency action does not constitute cognizable injury for Article III standing. The plaintiffs were not themselves injured by the FDA's action; they sought to vindicate a generalized grievance about abortion access.",
+        lawStatus: "good"
+      },
+      {
+        issue: "Can the federal government lack standing to challenge state enforcement of federal immigration law?",
+        caseName: "United States v. Texas, 599 U.S. 670 (2023)",
+        illustration: "Texas enacted a state law allowing police to arrest immigrants for trespassing on private property and applied it to federal land. The federal government sued arguing the law interferes with federal sovereignty and immigration authority. The Court held the federal government had standing based on its sovereign interest in the exclusive control and governance of federal property and federal immigration enforcement. The federal government's interest in controlling the administration of its own property and laws is sufficient to confer Article III standing independent of injury to individual citizens.",
+        lawStatus: "good"
+      },
+      {
+        issue: "Do states have standing to challenge the Department of Education's student loan forgiveness plan?",
+        caseName: "Biden v. Nebraska, 143 S. Ct. 2355 (2023)",
+        illustration: "Republican states challenged the Department of Education's authority to forgive federal student loans en masse. The states claimed injury based on reduced revenue from state student loan servicer contracts. The Court held that the states had standing based on this concrete financial injury. Chief Justice Roberts accepted states' reliance interests in MOHELA (Missouri Higher Education Loan Authority) contracts as particularized economic injury sufficient for standing. However, the Court proceeded to address the merits, holding that the HEROES Act did not authorize such sweeping loan forgiveness absent a delegation of vast economic and political significance. Justice Kagan's dissent argued the majority had made standing 'utterly manipulable' by accepting business relationship injuries too attenuated from government action. The decision clarified that states may assert economic injury distinct from the general public to establish standing, but tensions remain about how indirect such injuries can be.",
+        lawStatus: "good"
+      },
+      {
+        issue: "Are legislative redistricting challenges justiciable or are they political questions?",
+        caseName: "Baker v. Carr, 369 U.S. 186 (1962)",
+        illustration: "Tennessee voters challenged state legislative redistricting as an unconstitutional malapportionment violating equal protection. The state argued the case was a nonjusticiable political question. The Court held that apportionment disputes were justiciable because they turn on specific constitutional standards (the Equal Protection Clause), not political discretion. Justice Brennan established Baker's six-factor test for political questions: a case is nonjusticiable only if there is (1) a textually demonstrable constitutional commitment of the issue to a coordinate branch, (2) lack of judicially discoverable and manageable standards for resolving the claim, (3) impossibility of judicial resolution without making policy determinations, (4) impossibility of a court's undertaking independent resolution without expressing lack of respect for another branch, (5) unusual need for unquestioning adherence to a political decision already made, or (6) potential for embarrassment from multifarious pronouncements. Here, none applied because equal protection provides a manageable judicial standard. This opened the door for judicial review of electoral system challenges.",
+        lawStatus: "good"
+      },
+      {
+        issue: "Can courts review impeachment and removal decisions by the Senate?",
+        caseName: "Nixon v. United States, 506 U.S. 224 (1993)",
+        illustration: "Judge Nixon was impeached and convicted by the Senate using a committee investigation rather than full Senate trial. Nixon challenged the conviction as unconstitutional. The Court held that impeachment and removal was a nonjusticiable political question committed to Congress by the Impeachment Clause. The Court emphasized the text: the Clause grants the Senate the 'sole power to try impeachments.' Motala highlights the significance of the word 'sole'—it textually commits exclusive authority to the Senate without judicial oversight. The Court reasoned that allowing judicial review would intrude on Congress's constitutional prerogatives and the separation of powers. As the Court noted, the Senate's proceedings must satisfy the Clause's requirements, but courts lack authority to review the Senate's judgment of whether those requirements were met. The decision demonstrates when textual commitment to another branch bars judicial review entirely.",
+        lawStatus: "landmark"
+      },
+      {
+        issue: "Can courts review Congress's judgment about a member's constitutional qualifications?",
+        caseName: "Powell v. McCormack, 395 U.S. 486 (1969)",
+        illustration: "Representative Powell was excluded from Congress allegedly for lacking constitutional qualifications despite meeting age, citizenship, and residency requirements. Powell sued seeking his seat and back salary. The Court held that the case was justiciable and the exclusion unconstitutional. The Court reasoned that courts could review whether Powell met the specific constitutional qualifications listed in Article I, and Congress could not add additional qualifications. Textual constitutional requirements create judicially manageable standards, distinguishing this from political questions committed to Congress's discretion.",
+        lawStatus: "good"
+      },
+      {
+        issue: "Can courts review the President's decision to rescind a treaty?",
+        caseName: "Goldwater v. Carter, 444 U.S. 996 (1979)",
+        illustration: "Senator Goldwater challenged President Carter's unilateral decision to rescind the Taiwan defense treaty without Senate approval. The Supreme Court summarily reversed a lower court judgment, suggesting the case was a nonjusticiable political question. The decision suggested that treaty termination involves political questions outside the judiciary's competence because it requires resolving the separation of powers between the President and Senate. However, the fractured opinion left unclear the precise scope of nonjusticiability for treaty questions.",
+        lawStatus: "landmark"
+      },
+      {
+        issue: "Can courts determine whether the President's formal recognition of a foreign state violates the constitutional provision granting Congress authority to naturalize aliens?",
+        caseName: "Zivotofsky v. Clinton, 566 U.S. 189 (2012)",
+        illustration: "Zivotofsky, born in Jerusalem, requested that his passport list 'Israel' as his birthplace. The Department of State refused pursuant to presidential policy. Zivotofsky challenged this under a statute requiring recognition of passports listing 'Israel' for Jerusalem-born citizens. The Court held the case justiciable despite touching foreign relations, because the constitutional question—whether the President has sole power to recognize foreign territories—has a manageable legal standard. The Court ruled Congress could require passport listings because the statute addressed domestic passport policy, not international recognition. This shows political question doctrine has limits even in foreign affairs.",
+        lawStatus: "good"
+      },
+      {
+        issue: "Are partisan gerrymandering claims nonjusticiable political questions?",
+        caseName: "Vieth v. Jubelirer, 541 U.S. 267 (2004)",
+        illustration: "Pennsylvania voters challenged a redistricting plan as an unconstitutional partisan gerrymander. The Court held that partisan gerrymandering claims were nonjusticiable political questions lacking judicially manageable standards. Justice Scalia's plurality reasoned that no principled method exists for courts to measure an unconstitutional partisan advantage or determine how much partisan influence is permissible. The decision left partisan gerrymandering largely unreviewable, though it distinguished racial gerrymandering (still justiciable) from partisan gerrymandering.",
+        lawStatus: "landmark"
+      },
+      {
+        issue: "Does an agency's denial of pre-enforcement review of a regulation present a ripe case?",
+        caseName: "Abbott Laboratories v. Gardner, 387 U.S. 136 (1967)",
+        illustration: "Pharmaceutical manufacturers challenged FDA regulations requiring drug names be printed prominently on labels, seeking pre-enforcement review. The government argued the case was not ripe because manufacturers had not violated the rule or faced enforcement. The Court held the case ripe, establishing that ripeness requires examining fitness for judicial review and hardship to parties from withholding relief. Here, manufacturers faced immediate compliance costs and competitive injury, making judicial review immediately necessary. This case established that ripeness does not require actual violation; fitness and hardship tests may permit pre-enforcement challenges.",
+        lawStatus: "good"
+      }
+    ]
+  },
+  {
+    id: "ch2",
+    title: "Chapter 2: National Power vs State Power: The Power of Congress",
+    cards: [
+      {
+        issue: "What is the scope of the Commerce Clause and what activities does Congress regulate?",
+        caseName: "Gibbons v. Ogden, 22 U.S. 1 (1824)",
+        illustration: "Ogden held a New York monopoly license for steamboat operation; Gibbons operated the same route under a federal coasting license. Ogden sued to exclude Gibbons. The Court held that the Commerce Clause grants Congress power to regulate interstate commerce, including navigation and the movement of persons and goods across state lines. Chief Justice Marshall defined 'commerce' expansively as 'intercourse'—not merely trade in goods but also 'navigation and the broader movement of persons and services across state lines.' Commerce encompasses all forms of commercial intercourse between the states. Marshall also emphasized that 'among' means 'intermingled with'—commerce occurring across and within states. The decision established that federal commerce power is supreme over state-granted monopolies and extends to regulating channels and instrumentalities of interstate commerce. This broad construction provided the foundation for expansive federal regulatory power under the Commerce Clause.",
+        lawStatus: "landmark"
+      },
+      {
+        issue: "Is the manufacture of goods subject to federal regulation under the Commerce Clause?",
+        caseName: "United States v. E.C. Knight Co., 156 U.S. 1 (1895)",
+        illustration: "The federal government sued to block E.C. Knight's acquisition of sugar manufacturing competitors under the Sherman Antitrust Act. The Court held that manufacturing is not commerce and lies outside federal Commerce Clause power; only the subsequent sale is commerce. Motala explains that the Court's reasoning 'confined \"commerce\" to trade and exchange after goods had entered interstate channels.' Manufacturing is a production activity preceding commerce, wholly local in character even though the manufactured goods eventually enter interstate commerce. The Court reasoned that manufacturing, though it affects interstate commerce, is a local activity within state control. The decision established a categorical distinction between manufacturing (local) and commerce (interstate), limiting federal antitrust authority and protecting a substantial sphere of state regulatory power. This represented the Court's initial contraction of commerce power and the height of the direct/indirect effects distinction.",
+        lawStatus: "bad"
+      },
+      {
+        issue: "Can Congress regulate the rates charged by railroads under the Commerce Clause?",
+        caseName: "Houston E. & W. Tex. Ry. Co. v. United States (Shreveport Rate Case), 234 U.S. 342 (1914)",
+        illustration: "The Interstate Commerce Commission regulated intrastate railroad rates, reasoning that intrastate rates affected interstate commerce. The railroad challenged the ICC's authority to regulate wholly intrastate conduct. The Court upheld the ICC, holding that Congress may regulate intrastate activities that substantially affect interstate commerce. The Court reasoned that when intrastate and interstate commerce are so intermingled that regulation of one directly affects the other, Congress may regulate both. This broadened commerce power to reach activities substantially affecting interstate commerce, moving toward modern doctrine.",
+        lawStatus: "good"
+      },
+      {
+        issue: "Can Congress use the Commerce Clause to regulate the interstate transportation of goods made by child labor?",
+        caseName: "Hammer v. Dagenhart, 247 U.S. 251 (1918)",
+        illustration: "Congress enacted the Child Labor Tax Act prohibiting the interstate shipment of goods manufactured by child labor, seeking to eliminate child labor. The Court held the law unconstitutional as a regulation of manufacturing disguised as a commerce regulation. The Court reasoned that Congress cannot use the commerce power to regulate local manufacturing by banning interstate shipment; this would allow Congress to control all manufacturing through commerce regulation. Justice Holmes' dissent, however, argued powerfully: 'if an act is within the powers specifically conferred upon Congress, it is not made any less constitutional because of the indirect effects that it may have.' Holmes contended Congress could regulate the interstate movement of goods without regard to how the manufacturing occurred. The majority's manufacturing/commerce distinction, protecting child labor from federal control, represented the high point of commerce clause restriction and would be explicitly rejected within two decades.",
+        lawStatus: "bad"
+      },
+      {
+        issue: "Does the Commerce Clause authorize Congress to regulate poultry prices in local markets?",
+        caseName: "A.L.A. Schechter Poultry Corp. v. United States, 295 U.S. 495 (1935)",
+        illustration: "The National Industrial Recovery Act authorized the President to approve industry 'codes' regulating prices, hours, and working conditions for all businesses. Schechter challenged a poultry code regulating local sales. The Court held the law unconstitutional as exceeding commerce power because the regulated transactions were local, not interstate. The Court reasoned that the poultry had come to rest in a local market; the code regulated local prices, not the interstate shipment of poultry. This New Deal-era decision struck down the NIRA as exceeding federal commerce authority.",
+        lawStatus: "bad"
+      },
+      {
+        issue: "Can Congress regulate coal mining wages and hours under the Commerce Clause?",
+        caseName: "Carter v. Carter Coal Co., 298 U.S. 238 (1936)",
+        illustration: "The Bituminous Coal Conservation Act regulated wages, hours, and prices in coal mining. The Court held the law unconstitutional, reasoning that coal mining is manufacturing, not commerce, and lies outside federal power. The Court applied the manufacturing/commerce distinction, holding that even though mined coal enters interstate commerce, Congress cannot regulate the production process itself. The decision suggested that only the sale and transportation of goods are within commerce power, not their manufacture. This represented another New Deal defeat.",
+        lawStatus: "bad"
+      },
+      {
+        issue: "Does the Commerce Clause authorize federal regulation of labor relations in manufacturing?",
+        caseName: "N.L.R.B. v. Jones & Laughlin Steel Corp., 301 U.S. 1 (1937)",
+        illustration: "The National Labor Relations Act authorized the NLRB to regulate unfair labor practices by manufacturers. Jones & Laughlin, a large steel manufacturer, challenged the law. The Court upheld the law, holding that Congress may regulate labor relations in manufacturing because labor disputes have a 'close and substantial relation' to interstate commerce in steel. The Court articulated this test as the governing standard for the Commerce Clause. Motala emphasizes that the Court 'abandoned the rigid direct/indirect distinction' in favor of focusing on whether regulated activity substantially affects interstate commerce. The Court reasoned that labor disputes in a major steel manufacturer could disrupt interstate commerce; the relationship between manufacturing and commerce was sufficiently close and substantial to justify federal regulation. This decision marked the turning point in New Deal litigation, establishing that Congress could regulate any activity substantially affecting interstate commerce.",
+        lawStatus: "good"
+      },
+      {
+        issue: "Can Congress regulate a farmer growing wheat solely for his own consumption?",
+        caseName: "Wickard v. Filburn, 317 U.S. 111 (1942)",
+        illustration: "The Agricultural Adjustment Act limited wheat acreage to stabilize prices; Filburn grew excess wheat for his own farm consumption. Filburn challenged the law. The Court upheld the law, establishing the 'aggregate effects' doctrine: even wholly intrastate, non-commercial wheat production substantially affects interstate wheat commerce when viewed in the aggregate. Filburn's self-consumption, multiplied across millions of farmers, significantly reduces market demand for wheat entering interstate commerce. The Court reasoned that Congress may regulate activities with substantial aggregate economic effects on interstate commerce, even if individual instances seem trivial or purely local. This decision fundamentally transformed commerce power by focusing on cumulative national effects rather than the direct impact of individual transactions. The aggregate effects doctrine provided the doctrinal foundation for post-1937 expansion of commerce power to reach virtually all economic activity.",
+        lawStatus: "good"
+      },
+      {
+        issue: "Can Congress regulate labor conditions and wages under the Commerce Clause in non-manufacturing businesses?",
+        caseName: "United States v. Darby, 312 U.S. 100 (1941)",
+        illustration: "The Fair Labor Standards Act required minimum wages and maximum hours for all employees in any business affecting interstate commerce. A lumber company challenged the wage and hour requirements. The Court upheld the law, holding that Congress may regulate labor conditions in any business substantially affecting interstate commerce, whether manufacturing or commerce. The Court explicitly overruled Hammer v. Dagenhart, holding that Congress can regulate local activities to ensure that goods entering interstate commerce meet federal labor standards. The Court emphasized the Tenth Amendment principle: 'The Tenth Amendment states but a truism that all is retained which has not been surrendered.' The Amendment does not reserve power to regulate purely local manufacturing; Congress's commerce power includes all activities substantially affecting interstate commerce. This removed manufacturing from special protection and established that the manufacturing/commerce distinction had been permanently rejected.",
+        lawStatus: "good"
+      },
+      {
+        issue: "Can Congress use the Commerce Clause to prohibit racial discrimination in public accommodations?",
+        caseName: "Heart of Atlanta Motel, Inc. v. United States, 379 U.S. 241 (1964)",
+        illustration: "Title II of the Civil Rights Act of 1964 prohibited discrimination in public accommodations affecting interstate commerce. A motel refused rooms to African-Americans and challenged the law as exceeding commerce power. The Court upheld Title II, holding that Congress could regulate local accommodations serving interstate travelers because they substantially affect interstate commerce in lodging. The Court applied rational basis review: Congress need only show a 'rational basis' for concluding that regulated accommodations substantially affect interstate commerce. Congress had found that discrimination deterred interstate travel and commerce; courts need not require extensive proof of interstate effects if Congress's rationale is rational. The Court reasoned that Congress, having commerce power, may regulate discrimination affecting interstate commerce even when the discrimination is motivated by racial prejudice rather than economic concerns. Commerce power could address civil rights violations through rational basis-level judicial review.",
+        lawStatus: "good"
+      },
+      {
+        issue: "Can Congress prohibit racial discrimination in local restaurants under the Commerce Clause?",
+        caseName: "Katzenbach v. McClung, 379 U.S. 294 (1964)",
+        illustration: "Ollie's Barbecue, a local Birmingham restaurant, refused service to African-Americans and challenged Title II of the Civil Rights Act. The Court upheld the law, holding that Congress could regulate discrimination in local restaurants serving food from interstate commerce sources. The Court reasoned that restaurants purchasing food from interstate suppliers substantially affect interstate commerce in food. This broad application of the substantial effects test showed Congress could regulate discrimination in almost any business affecting interstate commerce. The case exemplified the expansive post-1937 commerce power.",
+        lawStatus: "good"
+      },
+      {
+        issue: "Can Congress regulate loan-sharking (lending money at illegal rates) under the Commerce Clause?",
+        caseName: "Perez v. United States, 402 U.S. 146 (1971)",
+        illustration: "The Truth in Lending Act regulated loan-sharking conducted in or affecting interstate commerce. Perez engaged in local loan-sharking and challenged the law. The Court upheld the law, holding that Congress could regulate loan-sharking based on its cumulative substantial effect on interstate commerce in credit. The Court reasoned that even purely local non-economic activity can be regulated if, taken in the aggregate, such activity substantially affects interstate commerce. The decision showed that the substantial effects test reaches almost any activity Congress decides to regulate.",
+        lawStatus: "good"
+      },
+      {
+        issue: "What limits exist on congressional commerce power?",
+        caseName: "United States v. Lopez, 514 U.S. 549 (1995)",
+        illustration: "The Gun-Free School Zones Act prohibited possession of firearms within 1,000 feet of schools. Lopez possessed a handgun near his school and was prosecuted. The Court held the law unconstitutional as exceeding commerce power. The Court articulated THREE CATEGORIES of activities Congress may regulate: (1) the channels of interstate commerce, (2) the instrumentalities of interstate commerce, and (3) activities that substantially affect interstate commerce. The gun ban did not fit any category. Gun possession in school zones is not itself a channel or instrumentality of commerce, and the Court found no rational basis for concluding such possession substantially affects interstate commerce. The law regulated non-economic activity, and Congress made no findings documenting interstate commerce effects. The decision established that commerce power has limits; Congress cannot regulate non-economic activity merely because it might affect commerce. This was the first commerce clause invalidation since 1936, marking renewed judicial scrutiny of the substantial effects test.",
+        lawStatus: "good"
+      },
+      {
+        issue: "Can Congress regulate violence against women as a commerce activity?",
+        caseName: "United States v. Morrison, 529 U.S. 598 (2000)",
+        illustration: "The Violence Against Women Act created a federal cause of action for victims of gender-motivated violence. Morrison challenged the constitutionality of the civil remedy provision. The Court held the law unconstitutional as exceeding commerce power. The Court reasoned that violence is not an economic activity and cannot be regulated under the commerce clause merely because it has aggregate economic effects on health care, productivity, and interstate commerce. The Court stated unequivocally: 'We accordingly reject the argument that Congress may regulate noneconomic, violent criminal conduct based solely on that conduct's aggregate effect on interstate commerce.' Congressional findings alone cannot justify regulation of non-economic activity; the nature of the regulated activity itself matters. Gender-motivated violence is criminal conduct, not economic activity, and thus lies outside even the expansive post-1937 substantial effects test. The decision reaffirmed that non-economic activity is outside commerce power even if it affects interstate commerce.",
+        lawStatus: "good"
+      },
+      {
+        issue: "Does the individual mandate in the Affordable Care Act exceed the Commerce Clause?",
+        caseName: "National Fed. of Ind. Bus. v. Sebelius, 567 U.S. 519 (2012)",
+        illustration: "The Affordable Care Act included an individual mandate requiring most people to purchase health insurance or pay a penalty. The Court held that the mandate exceeded the Commerce Clause. Chief Justice Roberts reasoned that the clause regulates conduct, not inactivity—a fundamental distinction. He stated: 'The individual mandate forces individuals into commerce precisely because they elected to refrain from commercial activity.' This creates a qualitatively different constitutional problem than regulating existing economic activity; it crosses a line from regulating commerce to compelling participation in commerce. Roberts asked: would Congress have power to require everyone to buy broccoli under the Commerce Clause? This 'broccoli horrible' hypothetical highlighted the boundlessness of such power: 'the Commerce Clause is not a general license to regulate an individual from cradle to grave.' However, the Court upheld the mandate as a valid exercise of the taxing power. The decision established that the commerce clause cannot require action to participate in commerce but Congress can penalize non-action through taxation.",
+        lawStatus: "good"
+      },
+      {
+        issue: "Can Congress require states to enforce a federal regulatory program?",
+        caseName: "Garcia v. San Antonio Metropolitan Transit Authority, 469 U.S. 528 (1985)",
+        illustration: "The Fair Labor Standards Act required states to pay employees minimum wages and overtime. Texas challenged the application of federal wage laws to state agencies. The Court held that the law applied to states, reasoning that the Tenth Amendment reserves powers not delegated to Congress, but Congress has delegated broad commerce power to address interstate commerce. The Court emphasized that 'the political process itself' serves as the primary safeguard of state sovereignty—not judicially enforceable constitutional limits. States have sufficient representation in Congress to protect their interests; they can lobby for exemptions and modifications. This reasoning overruled National League of Cities v. Usery, which had struck down earlier wage and hour laws as applied to states. The Court rejected absolute state sovereignty limits on commerce power in favor of relying on political representation.",
+        lawStatus: "good"
+      },
+      {
+        issue: "Can Congress require states to enact regulatory programs or take title to hazardous waste?",
+        caseName: "New York v. United States, 505 U.S. 144 (1992)",
+        illustration: "A federal statute required states to either regulate radioactive waste disposal according to federal standards or take title to the waste. New York sued, challenging the take-title provision. The Court held that Congress can regulate individuals and even require states to comply with regulations, but cannot commandeer state legislatures to enact laws or take title to property. The Court established the anti-commandeering principle: 'Whether one views the take-title provision as lying outside Congress's enumerated powers or as infringing upon the core of state sovereignty reserved by the Tenth Amendment' remains an open question, but the outcome is clear—Congress cannot compel states to choose between enacting or administering federal law. The take-title provision forced states to choose between two unconstitutional alternatives, violating state sovereignty. Congress may regulate the end result (radioactive waste disposal) but cannot commandeer state legislative or executive processes to achieve it. This established the anti-commandeering doctrine as a limit on Congress's enumerated powers.",
+        lawStatus: "good"
+      },
+      {
+        issue: "Can Congress require state and local law enforcement to conduct background checks for gun purchases?",
+        caseName: "Printz v. United States, 521 U.S. 898 (1997)",
+        illustration: "The Brady Act required state and local law enforcement to conduct background checks for gun purchases. Sheriffs sued, claiming this commandeered state officials. The Court held the law unconstitutional, extending the anti-commandeering principle to state executive officials, not just legislatures. The Court reasoned that the Tenth Amendment protects state sovereignty from federal commands to state officers as surely as to state legislatures. Congress cannot enlist state law enforcement as federal administrators, even for limited tasks. Though Congress can regulate individuals engaged in commerce and require states to comply with federal standards through their own implementation, it cannot compel state executive officials to execute federal law. This reinforced and extended the anti-commandeering doctrine, protecting state executive autonomy from federal conscription.",
+        lawStatus: "good"
+      },
+      {
+        issue: "Can Congress use the taxing power to regulate activities beyond enumerated powers?",
+        caseName: "United States v. Doremus, 249 U.S. 86 (1919)",
+        illustration: "The Narcotic Drug Act imposed a nominal tax on cocaine sales but effectively prohibited distribution by imposing registration and stamp requirements. Doremus challenged the tax as a regulatory measure exceeding federal power. The Court upheld the tax, holding that Congress has power to impose taxes even if the tax has a regulatory purpose, as long as it generates revenue. The Court reasoned that the taxing power allows Congress to tax and regulate virtually anything, subject only to that it must actually raise revenue. This broad tax power expanded federal authority.",
+        lawStatus: "good"
+      },
+      {
+        issue: "Can Congress impose a prohibitive tax on child labor as a regulatory measure?",
+        caseName: "Bailey v. Drexel Furniture Co. (Child Labor Tax Case), 259 U.S. 20 (1922)",
+        illustration: "Congress imposed a prohibitive 10% federal excise tax on goods manufactured by child labor, intending to regulate child labor. Drexel challenged the tax. The Court held the tax unconstitutional as a regulatory penalty, not a true tax, because it was designed to prohibit rather than raise revenue and included scienter requirements typical of criminal law. The Court reasoned that when a tax is so prohibitive as to be regulatory in substance, and contains administrative features of regulation, Congress is using the tax power to regulate beyond enumerated powers. This limited the taxing power briefly but has been largely overruled.",
+        lawStatus: "good"
+      },
+      {
+        issue: "Can Congress condition federal benefits on how states use federal funds?",
+        caseName: "United States v. Butler, 297 U.S. 1 (1936)",
+        illustration: "The Agricultural Adjustment Act offered federal payments to farmers limiting their production of crops. The Court held the spending power program unconstitutional, reasoning that Congress was using conditional spending to regulate agriculture beyond enumerated powers. The Court applied a strict construction of the Spending Clause, holding that spending must be for the common defense or general welfare, not merely local welfare. The decision suggested that spending power has limits tied to enumerated powers. However, this was soon rejected.",
+        lawStatus: "good"
+      },
+      {
+        issue: "Can Congress condition federal unemployment insurance funding on states raising their own unemployment tax rates?",
+        caseName: "Steward Machine Co. v. Davis, 301 U.S. 548 (1937)",
+        illustration: "The Social Security Act offered federal grants for unemployment insurance on condition that states impose their own unemployment taxes. Steward challenged the condition. The Court upheld the law, holding that Congress has broad spending power to condition federal benefits on state compliance with federal standards. The Court reasoned that Congress can use conditional spending to encourage states to adopt federal policies, and states accepting federal funds accept the conditions. This established that spending power extends to nearly any purpose Congress deems for the general welfare.",
+        lawStatus: "good"
+      },
+      {
+        issue: "Can Congress condition highway funding on states raising their drinking age to 21?",
+        caseName: "South Dakota v. Dole, 483 U.S. 203 (1987)",
+        illustration: "Congress conditioned a percentage of federal highway funds on states raising their drinking age to 21. South Dakota, which allowed 19-year-olds to drink beer, sued claiming the condition was unconstitutional. The Court upheld the condition, establishing the FOUR CONDITIONS for valid conditional spending: (1) the spending must pursue the general welfare, (2) conditions must be stated clearly, (3) conditions must be related to the federal interest in the program (or be constitutional on other independent grounds), and (4) conditions must not be so coercive as to amount to compulsion in violation of state sovereignty. South Dakota's loss of 5% of highway funds satisfied all four prongs—raising drinking age relates to highway safety, Congress clearly stated the condition, it serves the general welfare, and losing 5% of funds is inducement, not coercion. The test allows Congress substantial power over the conditional spending process, subject only to modest constitutional constraints. This affirmed broad conditional spending power subject to these modest limits.",
+        lawStatus: "good"
+      },
+      {
+        issue: "Does the Fifteenth Amendment give Congress power to ban literacy tests as voter qualifications?",
+        caseName: "Katzenbach v. Morgan, 384 U.S. 641 (1966)",
+        illustration: "The Voting Rights Act of 1965 banned literacy tests for federal elections in states with a history of discrimination. New York, which used literacy tests, challenged the law. The Court upheld the law, holding that Section 2 of the Fifteenth Amendment grants Congress broad power to enforce voting rights by appropriate legislation, which includes banning literacy tests shown to have discriminatory effects. The Court applied a broad reading of Section 5 enforcement power, reasoning that Congress may prohibit voting qualifications that perpetuate discrimination effects even if not explicitly recognized as unconstitutional by courts. Congress need not await judicial decisions; Congress may independently conclude that certain practices violate the Amendment and prohibit them. This gave Congress substantial authority to interpret and enforce constitutional rights beyond what courts had articulated. Morgan represents the high-water mark of Section 5 power before City of Boerne imposed the 'congruence and proportionality' requirement.",
+        lawStatus: "good"
+      },
+      {
+        issue: "Can Congress prohibit religious discrimination in employment to enforce Fourteenth Amendment protections?",
+        caseName: "City of Boerne v. Flores, 521 U.S. 507 (1997)",
+        illustration: "The Religious Freedom Restoration Act prohibited federal and state action substantially burdening religion without compelling interest. Boerne applied for a building permit denied under historic preservation rules; Flores's church was located in the historic district. The Court held RFRA unconstitutional as applied to states, reasoning that Section 5 of the Fourteenth Amendment grants Congress power to enforce identified constitutional violations, but RFRA was too sweeping and not proportionate. The Court articulated the 'congruence and proportionality' test: Section 5 legislation must be narrowly tailored to remedy documented constitutional violations; it cannot expand substantive rights beyond what the courts have recognized as constitutional. Congress had provided no evidence of widespread state religious discrimination requiring such broad protection. The decision significantly limited Section 5 power to legislation that is precisely tailored and proportionate to identified constitutional violations of equal magnitude.",
+        lawStatus: "good"
+      },
+      {
+        issue: "Can a state be sued for violating federal law in federal court?",
+        caseName: "Chisholm v. Georgia, 2 U.S. 419 (1793)",
+        illustration: "A South Carolina citizen sued Georgia in federal court for breach of contract. Georgia claimed sovereign immunity. The Court held that states could be sued in federal court by citizens of other states. The Court reasoned that the Constitution established federal supremacy and federal courts had jurisdiction over disputes between states and citizens. This decision provoked outrage from states, leading to the Eleventh Amendment, which restored state sovereign immunity. The brief period of federal supremacy over state immunity was quickly reversed.",
+        lawStatus: "landmark"
+      },
+      {
+        issue: "Can a citizen sue his own state in federal court?",
+        caseName: "Hans v. Louisiana, 134 U.S. 1 (1890)",
+        illustration: "A Louisiana citizen sued Louisiana for violating a state constitutional bond obligation. The Court held that states have sovereign immunity from suit by their own citizens in federal court. The Court reasoned that the Eleventh Amendment, though textually limited to suits by out-of-state citizens, reflects a broader principle that states retain sovereign immunity from federal court jurisdiction. The decision extended sovereign immunity to bar suits by citizens against their own states. This principle became foundational to the modern sovereign immunity doctrine.",
+        lawStatus: "good"
+      },
+      {
+        issue: "Can Congress use the Fourteenth Amendment to abrogate state sovereign immunity?",
+        caseName: "Alden v. Maine, 527 U.S. 706 (1999)",
+        illustration: "The Fair Labor Standards Act required states to pay wages and overtime. Employees sued Maine in state court. Maine claimed sovereign immunity. The Court held that the Eleventh Amendment and state sovereignty principles prevent Congress from subjecting states to private suits in state court, even under valid federal law. The Court reasoned that state sovereign immunity is a fundamental principle retained by states and Congress cannot erase it through the Fourteenth Amendment. This severely limited Congress's ability to enforce federal rights against states.",
+        lawStatus: "good"
+      },
+      {
+        issue: "Can Congress abrogate state sovereign immunity under the Age Discrimination in Employment Act?",
+        caseName: "Kimel v. Fla. Bd. of Regents, 528 U.S. 62 (2000)",
+        illustration: "Employees sued Florida under the ADEA for age discrimination. The Court held the ADEA unconstitutional as applied to states, reasoning that Congress exceeded Section 5 power to abrogate sovereign immunity. The Court required that any abrogation be proportionate to documented constitutional violations. While some age discrimination might violate the Fourteenth Amendment, Congress had not demonstrated pervasive state age discrimination requiring abrogation of sovereign immunity. The decision limited Section 5 enforcement power to address identified discriminations.",
+        lawStatus: "good"
+      },
+      {
+        issue: "Can Congress abrogate state sovereign immunity to enforce the Disabilities Act?",
+        caseName: "Board of Trustees v. Garrett, 531 U.S. 356 (2001)",
+        illustration: "Employees sued their employer state under the ADA for disability discrimination. The Court held that Congress exceeded Section 5 power to the extent the ADA applies to states regarding disability. The Court reasoned that while disability discrimination might violate equal protection, Congress had not documented widespread unconstitutional state discrimination justifying abrogation. The abrogation was not proportionate to a documented constitutional violation. This reaffirmed that Section 5 abrogation requires evidence of constitutional violations targeted by the remedy.",
+        lawStatus: "good"
+      },
+      {
+        issue: "Can Congress abrogate state sovereign immunity under the Family and Medical Leave Act?",
+        caseName: "Nevada Dept. of Human Resources v. Hibbs, 538 U.S. 721 (2003)",
+        illustration: "Hibbs sued Nevada for violating the FMLA's 12-week leave guarantee. The Court upheld Congress's abrogation of sovereign immunity, holding the FMLA a valid exercise of Section 5 power. The Court found evidence of widespread state gender discrimination in employment affecting family leave and reasoned that the FMLA was proportionate to eliminating discrimination. Unlike Kimel and Garrett, Congress had documented a pattern of unconstitutional gender discrimination. The decision showed that abrogation is permissible when targeted to proven constitutional violations.",
+        lawStatus: "good"
+      },
+      {
+        issue: "Can Congress abrogate state sovereign immunity to enforce the Eleventh Commandment religious rights guarantee?",
+        caseName: "Coleman v. Court of Appeals of Maryland, 566 U.S. 30 (2012)",
+        illustration: "Coleman sued Maryland under the Volunteer Fire Fighters' Relief and Bail Fund Act for denying leave to serve as a juror. The Court held the law unconstitutional as applied to states under sovereign immunity doctrine. The Court reasoned that the law was not targeted at a constitutional violation but merely protected jury service, which is not a fundamental right. The abrogation was not proportionate to any documented Fourteenth Amendment violation. The decision continued to require proof of constitutional violations justifying abrogation.",
+        lawStatus: "good"
+      },
+      {
+        issue: "Can Congress abrogate state sovereign immunity to enforce the Disabilities Act in court access?",
+        caseName: "Tennessee v. Lane, 541 U.S. 509 (2004)",
+        illustration: "Lane sued Tennessee for denying him adequate access to courts due to disability. The Court upheld the ADA as applied, holding that access to courts is a fundamental interest and Congress had documented widespread state failures to ensure it. The Court reasoned that abrogation was proportionate to addressing unconstitutional denial of court access to disabled persons. The decision showed that when Congress identifies a fundamental right and documents violations, abrogation will survive. This provided greater deference to Section 5 enforcement of core constitutional rights.",
+        lawStatus: "good"
+      },
+      {
+        issue: "Can Congress abrogate state sovereign immunity under the Disabilities Act regarding state prisoners?",
+        caseName: "United States v. Georgia, 546 U.S. 151 (2006)",
+        illustration: "A prisoner sued Georgia under the ADA for disability discrimination in prison. The Court held that to the extent the ADA enforces the Fourteenth Amendment's substantive disability protections (where conduct violates a rule of law established independently), Congress could abrogate sovereign immunity. The Court distinguished cases where substantive rights conflicted with state policy from those merely requiring procedural compliance. This refined the abrogation doctrine to focus on whether conduct would independently violate constitutional rights.",
+        lawStatus: "good"
+      },
+      {
+        issue: "Does the Constitution grant Congress power to regulate matters by treaty that lie outside enumerated powers?",
+        caseName: "Missouri v. Holland, 252 U.S. 416 (1920)",
+        illustration: "Congress implemented a treaty with Canada protecting migratory birds. Missouri challenged the law as exceeding federal power, since protecting migratory birds seemed reserved to states. The Court upheld the law, holding that treaty implementation can expand federal power beyond enumerated limits. The Court reasoned that the treaty power is superior to reserved state powers; matters reserved to states may be regulated if necessary to fulfill a treaty. This gave Congress broad power to regulate through treaties matters it could not regulate directly.",
+        lawStatus: "good"
+      },
+      {
+        issue: "Must the President obtain Senate approval before unilaterally binding the U.S. by executive agreement instead of a treaty?",
+        caseName: "Medellin v. Texas, 552 U.S. 491 (2008)",
+        illustration: "The ICJ issued an opinion interpreting a treaty regarding consular rights; the President agreed to comply. Medellin sought enforcement of that obligation. The Court held that the treaty's consular provisions were self-executing and could be enforced directly by courts (a self-executing treaty operates as supreme law without Congressional implementation), but the President's executive agreement to comply with the ICJ judgment was not self-executing. Non-self-executing treaties do not automatically supersede state law; Congressional implementation is required. The distinction between self-executing and non-self-executing treaties is critical: self-executing treaties become law immediately upon ratification, while non-self-executing treaties require Congressional legislation to implement. Executive agreements, even on matters within the President's foreign affairs authority, generally do not supersede state law absent Congressional ratification or some independent constitutional basis. This limited both the President's treaty power and executive agreement power regarding enforcement against state law.",
+        lawStatus: "good"
+      }
+    ]
+  },
+  {
+    id: "ch3",
+    title: "Chapter 3: The Dormant Commerce Clause",
+    cards: [
+      {
+        issue: "Can a state prohibit the import of waste material to protect the environment?",
+        caseName: "City of Philadelphia v. New Jersey, 437 U.S. 617 (1978)",
+        illustration: "New Jersey prohibited importing waste material into the state to protect the environment. Philadelphia and waste companies challenged the law as discriminating against interstate commerce. The Court held the law was facially discriminatory but applied strict scrutiny and upheld the ban, finding a legitimate local purpose (environmental protection) without less discriminatory alternatives. The decision established that facially discriminatory laws receive strict scrutiny but can be upheld if the purpose is legitimate and cannot be achieved through nondiscriminatory means.",
+        lawStatus: "good"
+      },
+      {
+        issue: "Can a state restrict the importation of out-of-state fish to protect local marine life?",
+        caseName: "Maine v. Taylor, 477 U.S. 131 (1986)",
+        illustration: "Maine prohibited importing baitfish to prevent parasites and diseases that threatened native fish. Taylor challenged the ban as discriminatory. The Court upheld the law under strict scrutiny, finding that Maine had legitimate environmental concerns and had no adequate nondiscriminatory alternative. Requiring certification of imported fish was impractical because the disease could not be detected before importation. This rare exception to striking down facially discriminatory laws showed that environmental protection can justify discrimination when no alternatives exist.",
+        lawStatus: "good"
+      },
+      {
+        issue: "Can a town require waste to be processed at a designated local facility?",
+        caseName: "C & A Carbone, Inc. v. Clarkstown, 511 U.S. 383 (1994)",
+        illustration: "Clarkstown required all solid waste to be processed at a local facility before export. Carbone, a waste processor, challenged the law. The Court struck down the law as facially discriminatory and applied strict scrutiny. While the town claimed environmental and health benefits, the Court reasoned that less discriminatory alternatives existed, such as weight-based or volume-based taxes on waste. The law did not target a legitimate local concern; it was protectionist. The decision showed that discriminatory laws will rarely survive strict scrutiny.",
+        lawStatus: "good"
+      },
+      {
+        issue: "Does the dormant commerce clause prevent a city from preferring locally managed waste processing?",
+        caseName: "United Haulers Ass'n v. Oneida-Herkimer, 550 U.S. 330 (2007)",
+        illustration: "New York required waste to be delivered to local government-operated facilities. Private waste handlers challenged the law as discriminatory. The Court upheld the law, holding that discrimination favoring government entities is treated differently than discrimination favoring private entities. The Court reasoned that the law did not trigger strict scrutiny because it did not benefit private in-state interests over out-of-state interests; it simply preferred government management. This created an exception for government discrimination but not private discrimination.",
+        lawStatus: "good"
+      },
+      {
+        issue: "Can a state require milk sold in-state to meet higher standards than federal law?",
+        caseName: "Dean Milk Co. v. Madison, 340 U.S. 349 (1951)",
+        illustration: "Madison required milk sold in the city to be pasteurized within five miles of the city. Dean Milk, an out-of-state supplier, challenged the law. The Court held the law was facially discriminatory as it clearly favored local suppliers and processors. The law could not meet strict scrutiny; local health could be protected by requiring certification that milk met state standards. The discrimination went beyond what was necessary. The decision established that health and safety rationales do not justify facially discriminatory laws when nondiscriminatory alternatives exist.",
+        lawStatus: "good"
+      },
+      {
+        issue: "Can a state require in-state recycling of waste before export?",
+        caseName: "West Lynn Creamery, Inc. v. Healy, 512 U.S. 186 (1994)",
+        illustration: "Massachusetts imposed a tax on all milk sold in-state and rebated it to in-state dairy producers. This effectively subsidized in-state producers while taxing out-of-state competitors. West Lynn challenged the scheme. The Court held it facially discriminatory, reasoning that while states may tax, they cannot do so in a way that subsidizes in-state producers at the expense of out-of-state competitors. The scheme was not a true tax but a protectionist measure. The decision prevented states from using tax policy to discriminate against interstate commerce.",
+        lawStatus: "good"
+      },
+      {
+        issue: "What law-of-the-land must be considered when evaluating a state's regulation of produce?",
+        caseName: "Hunt v. Washington State Apple Advertising Commission, 432 U.S. 333 (1977)",
+        illustration: "North Carolina required apples sold in-state to display either federal or state grade labels, but not private labels. Washington, a major apple producer, challenged the law. The Court held the law unconstitutionally discriminated against interstate commerce. While the law applied equally to in-state and out-of-state producers, it had a disparate impact on out-of-state producers because Washington's reputation depended on private labels. Facially neutral laws can be struck down based on discriminatory effects if they burden interstate commerce.",
+        lawStatus: "good"
+      },
+      {
+        issue: "Can a state require containers of products to be returnable to in-state stores?",
+        caseName: "Minnesota v. Clover Leaf Creamery Co., 449 U.S. 456 (1981)",
+        illustration: "Minnesota prohibited the sale of milk in plastic nonreturnable containers, allowing only returnable glass containers. Creamery challenged the law as discriminatory. The Court upheld the law, holding that it was facially neutral and applied equally to in-state and out-of-state sellers. Though it had disparate effects on out-of-state plastic container manufacturers, the law served legitimate environmental purposes (reducing solid waste). The decision showed that facially neutral laws survive commerce clause scrutiny if they serve legitimate purposes and are not designed to protect local interests.",
+        lawStatus: "good"
+      },
+      {
+        issue: "Can a state impose a tax on oil refining in-state but not elsewhere?",
+        caseName: "Exxon Corp. v. Governor of Maryland, 437 U.S. 117 (1978)",
+        illustration: "Maryland imposed a tax on oil refining in-state but not on oil imported from other states. Exxon challenged the law. The Court upheld the law, holding it facially neutral despite taxing in-state refiners. The law did not treat in-state commerce more favorably than out-of-state commerce; it simply imposed a tax on a local activity. A state may tax local economic activity without violating the dormant commerce clause. The decision showed that dormant commerce clause challenges fail when a law does not discriminate between in-state and out-of-state commerce.",
+        lawStatus: "good"
+      },
+      {
+        issue: "Do state regulations of truck safety create an undue burden on interstate commerce?",
+        caseName: "Bibb v. Navajo Freight Lines, 359 U.S. 520 (1959)",
+        illustration: "Illinois required trucks with curved or splash guards while adjacent states allowed straight guards. Navajo Freight transported trucks through Illinois. The Court held the regulation unconstitutional, applying the Pike test: even facially neutral laws can burden interstate commerce unduly if the burden on interstate commerce clearly exceeds the local benefits. Illinois's safety interest was minimal compared to the burden on interstate carriers. The decision established that facially neutral laws must pass the Pike balancing test.",
+        lawStatus: "good"
+      },
+      {
+        issue: "Do state truck length regulations violate the dormant commerce clause?",
+        caseName: "Kassel v. Consolidated Freightways Corp., 450 U.S. 662 (1981)",
+        illustration: "Iowa prohibited 65-foot double trucks while neighboring states allowed them. Freightways challenged the law as burdening interstate commerce. The Court held the law unconstitutional under Pike, finding that safety benefits were speculative while the burden on interstate commerce was substantial. Truckers had to reroute, refigure routes, or use smaller trucks. Iowa's local interest did not justify the burden. The decision showed that even safety rationales must be based on real, not speculative, benefits to survive Pike scrutiny.",
+        lawStatus: "good"
+      },
+      {
+        issue: "Can a state restrict municipal contracting preference to local bidders?",
+        caseName: "United Building and Construction Trades Council v. City of Camden, 465 U.S. 208 (1984)",
+        illustration: "Camden required that at least 40% of the workforce on city-funded projects be residents. The Court analyzed this under the Privileges and Immunities Clause of Article IV, which protects citizens' right to work in other states. Though the case involved dormant commerce issues, the Clause applies: states cannot restrict access to essential economic activity based on residency. Camden's discrimination was not justified by substantial local economic effects or lack of alternative means. The decision showed that Privileges and Immunities provides an additional check on discriminatory state action.",
+        lawStatus: "good"
+      },
+      {
+        issue: "Can federal law preempt state regulations of nuclear safety?",
+        caseName: "Pacific Gas & Electric v. State Energy Resources, 461 U.S. 190 (1983)",
+        illustration: "California imposed restrictions on nuclear power plant construction based on nuclear waste disposal concerns. Pacific Gas challenged the law as preempted by the Atomic Energy Act. The Court held that state regulations of nuclear safety matters within federal jurisdiction are preempted. However, state laws regulating economic and safety concerns not related to nuclear safety (such as electricity pricing) are not preempted. The decision established that preemption can override dormant commerce clause deference to state regulations when federal law occupies the field.",
+        lawStatus: "good"
+      }
+    ]
+  }
+];
+
+const chapters4to8 = [
+  {
+    id: "ch4",
+    title: "Chapter 4: Executive Power",
+    cards: [
+      {
+        issue: "Can the President seize private property (steel mills) during wartime without express statutory authorization?",
+        caseName: "Youngstown Sheet & Tube Co. v. Sawyer, 343 U.S. 579 (1952)",
+        illustration: "During the Korean War, the President ordered seizure of steel mills to prevent a strike. Justice Jackson's concurrence established the foundational three-zone framework for presidential power: (1) When the President acts with Congressional authorization, his power is at its maximum and presumed constitutional; (2) When the President acts without Congressional authorization or against Congressional will, his power is uncertain and requires case-by-case analysis; (3) When the President acts contrary to Congressional will, his power is at its nadir and must be justified by his own constitutional powers. Here, the President acted in zone 3—Congress had refused to authorize seizure and the FTSA provided alternative procedures. The seizure violated separated powers and lacked constitutional justification. The President lacks inherent power to take property; even in emergencies, the President must act pursuant to Congressional authorization or within delegated statutory authority.",
+        lawStatus: "good"
+      },
+      {
+        issue: "Can the President exercise inherent power to protect federal officers and execute the laws without express statutory authorization?",
+        caseName: "In re Neagle, 135 U.S. 1 (1890)",
+        illustration: "A deputy marshal killed someone attacking a federal judge (Justice Field). Holding: The deputy could be protected from state prosecution. The President has inherent constitutional authority to protect federal officers and execute federal laws, even absent express statute. This power derives from the President's duty to 'take Care that the Laws be faithfully executed.'",
+        lawStatus: "good"
+      },
+      {
+        issue: "Does the President have plenary power in foreign affairs and war power?",
+        caseName: "United States v. Curtiss-Wright Corp., 299 U.S. 304 (1936)",
+        illustration: "Congress delegated to the President broad authority to regulate arms sales to warring South American nations. Holding: The President has broad, plenary power in foreign affairs and national defense. Justice Sutherland described the President as 'the sole organ of the federal government in the field of international relations.' Unlike domestic power, presidential foreign affairs authority derives from the nation's external sovereignty as a unified actor rather than enumerated powers. The President's foreign affairs powers are inherent in the nature of sovereignty, not textually limited. Congress may delegate even more broadly to the President in foreign affairs than in domestic affairs because the President's foreign relations role is qualitatively distinct from and superior to domestic executive power.",
+        lawStatus: "good"
+      },
+      {
+        issue: "Can the President settle claims against a foreign government by executive agreement without Congressional approval?",
+        caseName: "Dames & Moore v. Regan, 453 U.S. 654 (1981)",
+        illustration: "Following the Iran hostage crisis, the President settled American claims against Iran by executive agreement. Holding: The President may settle international claims without explicit Congressional authorization when Congress has historically acquiesced in such arrangements and implicit congressional authorization exists. The Court applied Jackson's Youngstown framework: though Congress had not expressly authorized the settlement, Congress's historical acquiescence in similar executive arrangements and failure to prohibit them placed the President in zone 2 (uncertainty), not zone 3 (contra-Congressional). The executive agreement power derives from the President's foreign affairs authority, and Congress's silence or practice of acquiescence can effectively authorize executive action in foreign affairs.",
+        lawStatus: "good"
+      },
+      {
+        issue: "Can state law regarding foreign commerce be preempted by federal executive agreements?",
+        caseName: "Am. Ins. Ass'n v. Garamendi, 539 U.S. 396 (2003)",
+        illustration: "A California insurance regulation (regarding Holocaust-era assets) conflicted with a federal executive agreement with Germany and Austria. Holding: Federal executive agreements occupy the field of foreign commerce and may preempt state law without Congressional authorization. The President's foreign affairs power can supersede state authority through executive agreements.",
+        lawStatus: "good"
+      },
+      {
+        issue: "Must Congress authorize war before military hostilities, or does the President have unilateral war power?",
+        caseName: "Dellums v. Bush, 752 F. Supp. 1141 (D.D.C. 1990)",
+        illustration: "Members of Congress challenged the President's authority to use military force against Iraq without a declaration of war. Holding (dismissing for lack of ripeness): The case presented a political question, but the Court suggested serious constitutional limits exist on presidential war power without Congressional authorization. The President likely cannot unilaterally initiate major military operations.",
+        lawStatus: "good"
+      },
+      {
+        issue: "Can the President seize private property and wages during wartime for national defense?",
+        caseName: "Prize Cases, 67 U.S. (2 Black) 635 (1863)",
+        illustration: "The President, without Congressional declaration of war, seized vessels believed to be enemy ships during the Civil War. Holding: The President may respond to invasions and rebellions with military force without prior Congressional authorization. Emergency circumstances justify immediate executive action to protect the nation; the President may act in zone 3 (against Congressional will) when national survival is at stake. The President's power as Commander in Chief to repel sudden attacks and rebellions exists independent of Congressional declarations of war. Congress may subsequently ratify this action by legislation, or it may confine the President's war power through appropriations riders and statutory limits. This recognized that extreme emergencies might justify presidential action even in the absence of prior Congressional authorization.",
+        lawStatus: "good"
+      },
+      {
+        issue: "Can the President indefinitely detain a U.S. citizen captured on the battlefield without judicial review?",
+        caseName: "Hamdi v. Rumsfeld, 542 U.S. 507 (2004)",
+        illustration: "A U.S. citizen was detained as an enemy combatant in Afghanistan. Holding: The President may detain enemy combatants, but due process requires meaningful judicial review and constitutional constraints. A detainee is entitled to notice of charges and an opportunity to be heard before a neutral decision-maker. The Court applied Youngstown framework: though Congress authorized military force and detentions in the AUMF, zone 1 power is not absolute; due process applies even to enemy combatants. The President's war powers, though extraordinarily broad in Jackson's zone 1 (with Congressional authorization), remain subject to due process constraints and fundamental constitutional protections. Indefinite detention without any opportunity for judicial review violates due process even in wartime.",
+        lawStatus: "good"
+      },
+      {
+        issue: "Can the President establish military commissions to try detainees without Congressional authorization?",
+        caseName: "Hamdan v. Rumsfeld, 548 U.S. 557 (2006)",
+        illustration: "The President established military commissions by executive order to try Guantanamo detainees. Holding: Military commissions must comply with the Uniform Code of Military Justice and laws of war. The President lacks unilateral authority to create tribunals in deviation from statutory frameworks; Congress must authorize such departures. Executive power is bound by statutory limits in military matters.",
+        lawStatus: "good"
+      },
+      {
+        issue: "Can the President invoke executive privilege to withhold evidence in a criminal trial?",
+        caseName: "United States v. Nixon, 418 U.S. 683 (1974)",
+        illustration: "The President sought to withhold White House tape recordings from a criminal trial. Holding: Executive privilege exists and protects presidential communications, but it is not absolute and must yield to a criminal defendant's need for evidence. A generalized claim of national security is insufficient; the prosecution must show specific need for the materials.",
+        lawStatus: "good"
+      },
+      {
+        issue: "Does the President have absolute immunity from civil damages for official acts?",
+        caseName: "Nixon v. Fitzgerald, 457 U.S. 731 (1982)",
+        illustration: "An Air Force official sued the President for damages based on alleged unconstitutional termination of employment. Holding: The President has absolute immunity from civil damages liability for official acts taken within the scope of presidential authority. This immunity is necessary to shield the President from constant litigation and enable decisive executive action.",
+        lawStatus: "good"
+      },
+      {
+        issue: "Can a sitting President be sued for damages in civil actions based on unofficial conduct?",
+        caseName: "Clinton v. Jones, 520 U.S. 681 (1997)",
+        illustration: "A woman sued the President for damages based on alleged sexual harassment before he took office. Holding: Presidential immunity does not protect the President from civil damages suits based on unofficial conduct. While the President may request a stay, immunity for official acts does not extend to purely private conduct occurring before or outside his official duties.",
+        lawStatus: "good"
+      },
+      {
+        issue: "Can the President assert executive privilege to withhold materials from Congress?",
+        caseName: "Cheney v. U.S. Dist. Court for D.C., 542 U.S. 367 (2004)",
+        illustration: "Congress sought documents from the Vice President's energy task force. Holding: Executive privilege protects presidential communications from congressional discovery. The President may invoke privilege over internal deliberative processes and communications with advisors. Congress must demonstrate a substantial need before executive privilege must yield.",
+        lawStatus: "good"
+      },
+      {
+        issue: "Must the President comply with congressional subpoenas for personal financial records?",
+        caseName: "Trump v. Mazars USA, LLP, 591 U.S. 848 (2020)",
+        illustration: "Congress subpoenaed the President's accounting firm for financial records. Holding: Congress may subpoena the President's records, but courts must balance congressional investigative power against executive prerogatives. The President's status as a party to private transactions does not automatically shield him from subpoena; Congress must demonstrate a legitimate legislative purpose.",
+        lawStatus: "good"
+      },
+      {
+        issue: "Must the President comply with state criminal subpoenas for personal records?",
+        caseName: "Trump v. Vance, 591 U.S. 786 (2020)",
+        illustration: "A state grand jury sought the President's tax records. Holding: The President is not absolutely immune from state criminal subpoenas. While separation of powers concerns exist, the President may be required to produce records in state criminal investigations. The President's concerns may be addressed through protective orders or stays, not blanket immunity.",
+        lawStatus: "good"
+      },
+      {
+        issue: "Does the President have absolute immunity from federal criminal prosecution?",
+        caseName: "Trump v. United States, 603 U.S. 593 (2024)",
+        illustration: "The President was indicted in federal court. Holding: The President has absolute immunity from federal criminal prosecution for acts committed within the scope of official authority. Acts within the 'outer perimeter' of official presidential power cannot be prosecuted. This immunity extends to core executive functions and decisions.",
+        lawStatus: "good"
+      },
+      {
+        issue: "Is a legislative veto (allowing one or both chambers to reject executive action) constitutional?",
+        caseName: "INS v. Chadha, 462 U.S. 919 (1983)",
+        illustration: "Congress passed an immigration statute with a one-House legislative veto allowing the House to reject executive deportation decisions. Holding: Legislative veto provisions violate separation of powers and the Presentment Clause. Any legislative action affecting rights must be passed by both chambers and presented to the President for signature or veto; unicameral congressional action cannot override executive action.",
+        lawStatus: "good"
+      },
+      {
+        issue: "Can Congress limit the President's power to remove appointed officers?",
+        caseName: "Myers v. United States, 272 U.S. 52 (1926)",
+        illustration: "Congress required Senate consent for removal of a postmaster appointed with Senate consent. Holding: The President has broad removal power over executive officers. Statutory restrictions on removal violate separation of powers because removal power is essential to presidential control of the executive branch and accountability.",
+        lawStatus: "good"
+      },
+      {
+        issue: "Can Congress restrict the President's removal of independent agency officials?",
+        caseName: "Humphrey's Executor v. United States, 295 U.S. 602 (1935)",
+        illustration: "Congress restricted presidential removal of Federal Trade Commission members to cases of 'cause.' Holding: Congress may restrict removal of officers in independent agencies exercising quasi-legislative or quasi-judicial functions. Removal restrictions are constitutional when Congress is delegating authority outside the President's direct control; this differs from purely executive officers.",
+        lawStatus: "good"
+      },
+      {
+        issue: "Can Congress use the legislative veto to overturn agency rules?",
+        caseName: "Consumers Union v. F.T.C., 691 F.2d 575 (D.C. Cir. 1982)",
+        illustration: "Congress enacted a statute allowing either chamber to veto FTC rules within 60 days. Holding (pre-Chadha analysis): Legislative veto provisions on agency rules violate separation of powers. Agency rule-making is executive action; congressional modification requires bicameral passage and presentment to the President.",
+        lawStatus: "good"
+      },
+      {
+        issue: "Can the President use a line-item veto to delete provisions from appropriations legislation?",
+        caseName: "Clinton v. City of New York, 524 U.S. 417 (1998)",
+        illustration: "Congress granted the President a line-item veto allowing him to cancel specific provisions of appropriations bills. Holding: The line-item veto violates the Presentment Clause. The President must accept or reject legislation in its entirety; selective cancellation is legislative action requiring bicameral passage and presentment. Presidential authority is limited to signing or vetoing bills as passed.",
+        lawStatus: "good"
+      },
+      {
+        issue: "Can Congress delegate appointment of executive officers to someone other than the President, the courts, or department heads?",
+        caseName: "Buckley v. Valeo, 424 U.S. 1 (1976)",
+        illustration: "A federal campaign finance statute authorized Congress to appoint some members of the Federal Election Commission. Holding: The Appointments Clause requires that 'Officers of the United States' be appointed by the President with Senate consent or by departmental heads. Congress cannot appoint executive officers; doing so violates separation of powers and the Appointments Clause.",
+        lawStatus: "good"
+      },
+      {
+        issue: "Can Congress vest executive powers in an officer that Congress retains removal authority over?",
+        caseName: "Bowsher v. Synar, 478 U.S. 714 (1986)",
+        illustration: "A budget reduction act gave the Comptroller General (removable by Congress) authority to make binding sequestration decisions affecting executive spending. Holding: Congress cannot retain removal authority over an officer vested with executive power. The Comptroller General's executive functions violate separation of powers; congressional removal authority makes the officer a creature of Congress, not the President.",
+        lawStatus: "good"
+      },
+      {
+        issue: "Must the President follow statutory limits on executive action, or can he assert inherent power to disregard ministerial duties?",
+        caseName: "Kendall v. U.S. ex rel. Stokes, 37 U.S. 524 (1838)",
+        illustration: "A Postmaster General refused to pay a claim allegedly required by law. Holding: The President and executive officers are bound by ministerial duties imposed by statute. Where the law prescribes a specific duty, executive officers cannot claim presidential discretion to avoid compliance. Statutory constraints on executive action are valid.",
+        lawStatus: "good"
+      },
+      {
+        issue: "Is an independent counsel (prosecutor) appointed by a court and removable only for cause constitutional?",
+        caseName: "Morrison v. Olson, 487 U.S. 654 (1988)",
+        illustration: "Congress authorized courts to appoint an independent counsel to investigate executive officials, with removal limited to cause. Holding: The independent counsel provision is constitutional. Officers with limited executive functions can be insulated from presidential removal. The removal restriction does not impermissibly interfere with presidential power; the counsel is subordinate and not a principal officer.",
+        lawStatus: "good"
+      },
+      {
+        issue: "Can a statute limit the President's removal of the head of an independent consumer protection agency?",
+        caseName: "Seila Law LLC v. Consumer Financial Protection Bureau, 591 U.S. 197 (2020)",
+        illustration: "Congress created the Consumer Financial Protection Bureau with a single director removable only for 'inefficiency, neglect of duty, or malfeasance.' Holding: The removal restriction violates separation of powers. The President must be able to remove the head of an executive agency without cause limitations. Even for independent agencies, principal officers exercising significant executive power must be removable by the President.",
+        lawStatus: "good"
+      },
+      {
+        issue: "Can Congress delegate broad rule-making authority to the President without establishing an intelligible principle?",
+        caseName: "Mistretta v. United States, 488 U.S. 361 (1989)",
+        illustration: "Congress created a sentencing commission (with judicial members) to develop sentencing guidelines under broad delegated authority. Holding: Modern non-delegation doctrine is highly permissive. Congress may delegate broad authority to the President and agencies so long as Congress establishes general policy standards and purposes. Intelligible principle requirements are satisfied by statements of policy and purpose, however general.",
+        lawStatus: "good"
+      },
+      {
+        issue: "Can Congress give itself a veto over executive action through a board with congressional representatives?",
+        caseName: "Metropolitan Washington Airports Authority v. Citizens for Abatement of Aircraft Noise, 501 U.S. 252 (1991)",
+        illustration: "Congress created an airport authority board with seats for congressional members, giving them veto power over airport operations. Holding: Congressional participation in executing the laws violates separation of powers. Congress cannot retain seats on executive bodies or voting power over executive decisions. Even though Congress can delegate authority, it cannot directly participate in execution.",
+        lawStatus: "good"
+      }
+    ]
+  },
+  {
+    id: "ch5",
+    title: "Chapter 5: The Contracts Clause",
+    cards: [
+      {
+        issue: "Does the Contracts Clause prevent states from regulating contracts in the exercise of police power?",
+        caseName: "Manigault v. Springs, 199 U.S. 473 (1905)",
+        illustration: "South Carolina modified riparian rights under state law affecting property owners. Holding: The Contracts Clause does not prevent states from exercising police power to regulate property and contracts in the public interest. States retain broad authority to modify contractual terms and property rights through legislation protecting public health, safety, and welfare. The Clause does not invalidate reasonable exercises of police power.",
+        lawStatus: "good"
+      },
+      {
+        issue: "Can a state impose a moratorium on mortgage foreclosure during economic emergency?",
+        caseName: "Home Building & Loan Assoc. v. Blaisdell, 290 U.S. 398 (1934)",
+        illustration: "Minnesota enacted a mortgage moratorium law during the Great Depression, delaying foreclosures and extending redemption periods. Holding: The moratorium does not violate the Contracts Clause. The state may modify contractual remedies in emergencies to protect welfare; the temporary modification for a legitimate public purpose does not substantially impair contract rights. Emergency circumstances justify reasonable contractual modifications.",
+        lawStatus: "good"
+      },
+      {
+        issue: "Can a state pass a law retroactively impairing a public contract it entered into?",
+        caseName: "United States Trust Co. v. New Jersey, 431 U.S. 1 (1977)",
+        illustration: "New Jersey and New York repealed a covenant in a Port Authority bond issue, allowing the Authority to use bridge revenues for deficit funding. Holding: A state cannot retroactively impair a public contract to which it is a party without severe scrutiny. While private contracts receive more protection, even public contracts receive meaningful protection. The repeal failed because the state had alternative means to address its fiscal crisis and directly benefited from the repeal.",
+        lawStatus: "good"
+      }
+    ]
+  },
+  {
+    id: "ch6",
+    title: "Chapter 6: The Takings Clause",
+    cards: [
+      {
+        issue: "Does transferring property from one private owner to another constitute a 'public use'?",
+        caseName: "Hawaii Housing Authority v. Midkiff, 467 U.S. 229 (1984)",
+        illustration: "Hawaii seized land from large private owners and transferred it to tenants to reduce land concentration. Holding: 'Public use' means any public purpose or conceivable public benefit, not necessarily public ownership or occupation. Land transfer to remedy oligopoly, reduce prices, and achieve social goals constitutes a public use. The judiciary defers to legislative judgments of public purpose.",
+        lawStatus: "good"
+      },
+      {
+        issue: "Can a city seize private property for economic development and transfer it to a private developer?",
+        caseName: "Kelo v. City of New London, 545 U.S. 469 (2005)",
+        illustration: "New London seized residential properties for redevelopment by a private pharmaceutical company to expand the tax base. Holding: Economic development and tax revenue generation constitute valid public purposes satisfying the public use requirement. The city need not show the specific economic benefits will materialize; rational basis review applies. The Fifth Amendment does not prohibit takings for economic development.",
+        lawStatus: "good"
+      },
+      {
+        issue: "Can a state restrict property use (prevention of logging) without compensating the owner as a regulatory taking?",
+        caseName: "Pennsylvania Coal Co. v. Mahon, 260 U.S. 393 (1922)",
+        illustration: "Pennsylvania prohibited coal mining (subsidence) under residences, preventing coal company from extracting minerals under properties it owned. Holding: A regulation that goes 'too far' in restricting economic use and value may constitute a taking requiring compensation. If regulation denies substantially all beneficial use or economically destroys a property right, compensation is due. Not all property regulation constitutes a taking.",
+        lawStatus: "good"
+      },
+      {
+        issue: "Does a regulation preventing mining to protect the environment constitute a regulatory taking?",
+        caseName: "Keystone Bituminous Coal v. DeBenedictis, 480 U.S. 470 (1987)",
+        illustration: "Pennsylvania required coal operators to leave supporting coal pillars in place to prevent subsidence, reducing extractable coal. Holding: The regulation does not constitute a taking. The operator retained economic viability and beneficial use of the property despite reduced profitability. Not every diminution in value or restriction on extraction constitutes a taking; reasonable environmental regulations do not.",
+        lawStatus: "good"
+      },
+      {
+        issue: "Can a state require destruction of private property to protect another's property without compensation?",
+        caseName: "Miller v. Schoene, 276 U.S. 272 (1928)",
+        illustration: "Virginia required destruction of diseased cedar trees to prevent spread to neighboring apple orchards. Holding: The state may choose between competing property interests; destroying one owner's property to protect another's is not a compensable taking. The legislature may decide that public benefit (apple production) outweighs private interest in diseased trees. Destruction of property without compensation is valid when reasonable.",
+        lawStatus: "good"
+      },
+      {
+        issue: "When does a regulation restricting property use constitute a compensable taking?",
+        caseName: "Penn Central Transportation Co. v. New York City, 438 U.S. 104 (1978)",
+        illustration: "New York City designated Grand Central Terminal as a landmark, preventing its demolition and redevelopment. Holding: Courts apply a multi-factor test: economic impact, interference with investment expectations, and character of the government action. Landmark designation did not constitute a taking because the owner could still operate the terminal profitably and develop the air rights. The test requires substantial diminution in value and reasonable return.",
+        lawStatus: "good"
+      },
+      {
+        issue: "Is a requirement to allow cable television access across property a compensable per se physical taking?",
+        caseName: "Loretto v. Teleprompter Manhattan CATV Corp., 458 U.S. 419 (1982)",
+        illustration: "New York law required apartment building owners to allow cable companies to install equipment on roofs and walls. Holding: A permanent physical invasion of property, however minor, constitutes a per se taking requiring compensation. Physical occupancy is categorically different from regulation; even minimal permanent physical intrusion requires compensation. Intent or economic impact is irrelevant for physical takings.",
+        lawStatus: "good"
+      },
+      {
+        issue: "Does a rate regulation on utility property constitute a compensable taking?",
+        caseName: "FCC v. Florida Power Corp., 480 U.S. 245 (1987)",
+        illustration: "The FCC required utility companies to make rearrangements of poles and wires to accommodate cable television companies. Holding: Reasonable utility rate regulation does not constitute a taking. Regulation of rates and reasonable service obligations are not takings so long as the owner receives reasonable return on investment. Regulatory commands affecting profitability are not per se takings.",
+        lawStatus: "good"
+      },
+      {
+        issue: "Can a shopping center be required to allow private speech/demonstration on its property?",
+        caseName: "Pruneyard Shopping Ctr. v. Robins, 447 U.S. 74 (1980)",
+        illustration: "California's state constitution protected free speech rights on private property; it required a shopping mall to allow political demonstrations. Holding: A state may protect speech rights under its own constitution without violating the Fifth Amendment Takings Clause. The mall retained use and ownership; the compelled speech did not constitute a physical taking. State constitutional protections do not violate federal Takings Clause.",
+        lawStatus: "good"
+      },
+      {
+        issue: "Is a requirement to grant public access easement across property a compensable per se physical taking?",
+        caseName: "Cedar Point Nursery v. Hassid, 594 U.S. 139 (2021)",
+        illustration: "California regulation allowed union organizers to access private agricultural property for brief periods. Holding: The regulation granted a permanent physical easement (however limited in duration and scope) for public use, constituting a per se physical taking. Minimal or occasional physical invasions do not escape the per se rule; compensation is required. Physical occupation triggers strict liability regardless of extent.",
+        lawStatus: "good"
+      },
+      {
+        issue: "Can Congress restrict Native Americans' right to devise property without compensation?",
+        caseName: "Hodel v. Irving, 481 U.S. 704 (1987)",
+        illustration: "Federal law eliminated the right of Native Americans to devise trust property; the property passed to the tribe instead. Holding: Abolishing a fundamental property right (devise) constitutes a compensable taking. The government cannot simply eliminate basic property rights without compensation. Even when applied to trust property or special legal categories, elimination of devise rights requires compensation.",
+        lawStatus: "good"
+      },
+      {
+        issue: "Can the government restrict use of property (selling eagle parts) without compensation?",
+        caseName: "Andrus v. Allard, 444 U.S. 51 (1979)",
+        illustration: "Federal law prohibited sale of eagle parts, restricting how property owners could use their birds. Holding: Property use restrictions do not constitute takings if owners retain possession and some beneficial use. The owner could still possess and display eagles; the restriction on sale was a reasonable regulation. Not all diminution in value or economic impact constitutes a taking.",
+        lawStatus: "good"
+      },
+      {
+        issue: "Can a city impose zoning regulations restricting property development?",
+        caseName: "Village of Euclid v. Ambler Realty Co., 272 U.S. 365 (1926)",
+        illustration: "Euclid adopted comprehensive zoning ordinances restricting use of residential property to single-family homes. Holding: Zoning regulations are constitutional exercises of police power; they do not constitute takings despite reducing property value and development potential. Reasonable zoning that reduces use and value is valid if it protects public welfare. Zoning reflects constitutional exercises of state power.",
+        lawStatus: "good"
+      },
+      {
+        issue: "Does navigational servitude doctrine allow the government to flood private property without compensation?",
+        caseName: "Kaiser Aetna v. United States, 444 U.S. 164 (1979)",
+        illustration: "The government claimed that a privately developed marina became a navigable waterway subject to public access and flooding risk under navigational servitude. Holding: Navigational servitude does not authorize uncompensated flooding or destruction of property; it permits navigation but not confiscation. The government must pay if it causes flooding or other invasion of property. Navigational easement does not include uncompensated physical taking.",
+        lawStatus: "good"
+      },
+      {
+        issue: "Can an agency require dedication of property as a condition of development permission?",
+        caseName: "Nollan v. California Coastal Comm'n, 483 U.S. 825 (1987)",
+        illustration: "The Coastal Commission required owners to dedicate a beach easement as a condition of renovating their home. Holding: A conditional exaction requires an 'essential nexus' between the condition and a legitimate government purpose served by the regulation. A mere assertion of connection is insufficient; there must be an actual connection between the burden and the purpose. Unconditioned exactions are takings; unconstitutional conditions violate the Fifth Amendment.",
+        lawStatus: "good"
+      },
+      {
+        issue: "Does a total ban on economic use of property constitute a compensable regulatory taking?",
+        caseName: "Lucas v. South Carolina Coastal Council, 505 U.S. 1003 (1992)",
+        illustration: "South Carolina banned beachfront construction to prevent erosion, eliminating all economically beneficial use of two coastal lots. Holding: When a regulation eliminates all beneficial use of property, a per se taking occurs (unless the prohibited use was never permitted under common law). Total elimination of economic value requires compensation without regard to public purpose. Complete deprivation of use differs from partial restrictions.",
+        lawStatus: "good"
+      },
+      {
+        issue: "Is a temporary moratorium on development a compensable taking?",
+        caseName: "Tahoe-Sierra Preservation Council v. Tahoe Regional Planning Agency, 535 U.S. 302 (2002)",
+        illustration: "A regional agency imposed a temporary moratorium on development while developing a comprehensive plan. Holding: A temporary moratorium does not constitute a per se taking. Temporary restrictions on use, even for extended periods, are subject to the Penn Central test and do not automatically require compensation. Timing and duration matter; temporary deprivations differ from permanent takings.",
+        lawStatus: "good"
+      },
+      {
+        issue: "Does a regulation enacted after a property owner purchases property defeat the owner's reasonable investment expectations?",
+        caseName: "Palazzolo v. Rhode Island, 533 U.S. 606 (2001)",
+        illustration: "An owner inherited protected wetlands; after acquisition, regulations prevented development. Holding: Pre-existing regulation does not automatically defeat takings claims or reasonable investment expectations. Even if regulation precedes purchase, an owner may have reasonable expectations based on prior uses or permitted variances. Later acquisition does not waive takings protection, though notice of regulation is relevant to expectations.",
+        lawStatus: "good"
+      }
+    ]
+  },
+  {
+    id: "ch7",
+    title: "Chapter 7: The Incorporation Controversy",
+    cards: [
+      {
+        issue: "Do the first eight amendments (Bill of Rights) apply to the states, or only to the federal government?",
+        caseName: "Barron v. Mayor & City Council of Baltimore, 32 U.S. 243 (1833)",
+        illustration: "A city altered harbor roads causing sediment runoff damaging a wharf. Holding: The Bill of Rights applies only to the federal government, not the states. The Fifth Amendment Takings Clause does not restrict state action. States may adopt their own protections, but the Constitution does not impose federal Bill of Rights restrictions on state governments.",
+        lawStatus: "landmark"
+      },
+      {
+        issue: "Which fundamental rights do the Due Process Clause and Fourteenth Amendment require states to protect?",
+        caseName: "Palko v. Connecticut, 302 U.S. 319 (1937)",
+        illustration: "Connecticut allowed retrial of a defendant resulting in a harsher sentence. Holding: The Fourteenth Amendment incorporates only those Bill of Rights protections that are 'fundamental' or 'implicit in the concept of ordered liberty.' Not all rights are incorporated; the Court applies selective incorporation based on fundamental importance. Double jeopardy protection was not fundamental; states could allow retrial.",
+        lawStatus: "good"
+      },
+      {
+        issue: "Is the right to a jury trial in criminal cases fundamental and incorporated against the states?",
+        caseName: "Duncan v. Louisiana, 391 U.S. 145 (1968)",
+        illustration: "Louisiana denied jury trial to a defendant in a misdemeanor prosecution. Holding: The Sixth Amendment right to jury trial is fundamental and incorporated into the Fourteenth Amendment, binding the states. Jury trial is essential to ordered liberty and fair procedures. States must provide jury trials in serious criminal cases; fundamental rights receive full incorporation.",
+        lawStatus: "good"
+      },
+      {
+        issue: "Is the Second Amendment right to bear arms incorporated against the states?",
+        caseName: "McDonald v. Chicago, 561 U.S. 742 (2010)",
+        illustration: "Chicago banned handgun possession, preventing individual self-defense. Holding: The Second Amendment is incorporated into the Fourteenth Amendment and applies to states and municipalities. The individual right to keep and bear arms for self-defense is fundamental to ordered liberty. States cannot completely ban handguns; the incorporated right applies to all persons.",
+        lawStatus: "good"
+      }
+    ]
+  },
+  {
+    id: "ch8",
+    title: "Chapter 8: The Privileges and Immunities Clause of the 14th Amendment",
+    cards: [
+      {
+        issue: "What fundamental rights does the Privileges or Immunities Clause of the Fourteenth Amendment protect against state interference?",
+        caseName: "The Slaughter-House Cases, 83 U.S. (16 Wall.) 36 (1873)",
+        illustration: "Louisiana granted a monopoly to one slaughterhouse; other butchers claimed the monopoly violated their privileges and immunities. Holding: The Privileges or Immunities Clause protects only rights of national citizenship, not substantive economic or property rights. The Clause has a narrow scope; it does not prevent states from regulating business or occupations. Most individual rights protections come from Due Process, not Privileges or Immunities.",
+        lawStatus: "landmark"
+      }
+    ]
+  }
+];
+
+        // ==================== STATE & STORAGE ====================
+        let allChapters = [...chapters1to3, ...chapters4to8];
+        let currentChapterIndex = 0;
+        let currentCardIndex = 0;
+        let shuffledCards = [];
+        let studyMode = 'all'; // 'all' or 'unmastered'
+        let timerInterval = null;
+        let timerSeconds = 25 * 60;
+
+        // Load state from localStorage
+        function loadState() {
+            const saved = localStorage.getItem('conlawFlashcardState');
+            if (saved) {
+                const state = JSON.parse(saved);
+                return state;
+            }
+            return { mastered: {} };
+        }
+
+        function saveState(state) {
+            localStorage.setItem('conlawFlashcardState', JSON.stringify(state));
+        }
+
+        let appState = loadState();
+
+        // ==================== UTILITY FUNCTIONS ====================
+        function getCurrentChapter() {
+            return allChapters[currentChapterIndex];
+        }
+
+        function getChapterCards() {
+            const chapter = getCurrentChapter();
+            let cards = chapter.cards;
+
+            if (studyMode === 'unmastered') {
+                cards = cards.filter((card, idx) => {
+                    const cardId = `${chapter.id}-${idx}`;
+                    return !appState.mastered[cardId];
+                });
+            }
+
+            if (shuffledCards.length > 0) {
+                return shuffledCards;
+            }
+            return cards;
+        }
+
+        function getCurrentCard() {
+            const cards = getChapterCards();
+            return cards[currentCardIndex];
+        }
+
+        function getCardId(chapterIndex, cardIndex) {
+            return `${allChapters[chapterIndex].id}-${cardIndex}`;
+        }
+
+        function isMastered(chapterIndex, cardIndex) {
+            const cardId = getCardId(chapterIndex, cardIndex);
+            return appState.mastered[cardId] === true;
+        }
+
+        function toggleMastery(chapterIndex, cardIndex) {
+            const cardId = getCardId(chapterIndex, cardIndex);
+            appState.mastered[cardId] = !appState.mastered[cardId];
+            saveState(appState);
+            updateStats();
+        }
+
+        function updateStats() {
+            const totalMastered = Object.values(appState.mastered).filter(v => v === true).length;
+            const totalCards = allChapters.reduce((sum, ch) => sum + ch.cards.length, 0);
+            const progress = Math.round((totalMastered / totalCards) * 100);
+
+            document.getElementById('totalMastered').textContent = totalMastered;
+            document.getElementById('totalCards').textContent = totalCards;
+            document.getElementById('studyProgress').textContent = progress + '%';
+            document.getElementById('currentChapterStat').textContent = getCurrentChapter().id.toUpperCase();
+        }
+
+        function updateProgressBadges() {
+            allChapters.forEach((chapter, idx) => {
+                const mastered = chapter.cards.filter((_, cardIdx) => isMastered(idx, cardIdx)).length;
+                const badge = document.querySelector(`[data-chapter="${chapter.id}"] .progress-badge`);
+                if (badge) {
+                    badge.textContent = `${mastered}/${chapter.cards.length}`;
+                }
+            });
+        }
+
+        function renderCard() {
+            const cardContent = document.getElementById('cardContent');
+            
+            const cards = getCurrentFilteredCards();
+            
+            if (cards.length === 0) {
+                cardContent.innerHTML = '<div class="empty-state"><h2>No cards to display</h2><p>Try changing your filter settings</p></div>';
+                updateStats();
+                return;
+            }
+            
+            if (currentCardIndex >= cards.length) {
+                currentCardIndex = 0;
+            }
+            
+            const card = cards[currentCardIndex];
+            
+            document.getElementById('cardCounter').textContent = `Card ${currentCardIndex + 1} of ${cards.length}`;
+            
+            cardContent.innerHTML = `
+                <div class="card">
+                    <div class="card-inner">
+                        <div class="card-face card-front">
+                            <h2>${card.issue}</h2>
+                            <div class="flip-hint">Click to flip →</div>
+                        </div>
+                        <div class="card-face card-back">
+                            <div class="law-status-badge ${card.lawStatus}">
+                                ${card.lawStatus === 'landmark' ? '⭐ ' : (card.lawStatus === 'good' ? '✓ ' : '✗ ')} 
+                                ${card.lawStatus.charAt(0).toUpperCase() + card.lawStatus.slice(1)} Law
+                            </div>
+                            <h3>${card.caseName}</h3>
+                            <p>${card.illustration}</p>
+                        </div>
+                    </div>
+                </div>
+            `;
+            
+            const cardEl = cardContent.querySelector('.card');
+            cardEl.addEventListener('click', () => {
+                cardEl.classList.toggle('flipped');
+            });
+            
+            updateStats();
+        }
+
+        function nextCard() {
+            const cards = getChapterCards();
+            currentCardIndex = (currentCardIndex + 1) % cards.length;
+            renderCard();
+        }
+
+        function prevCard() {
+            const cards = getChapterCards();
+            currentCardIndex = (currentCardIndex - 1 + cards.length) % cards.length;
+            renderCard();
+        }
+
+        function switchChapter(idx) {
+            currentChapterIndex = idx;
+            currentCardIndex = 0;
+            shuffledCards = [];
+            // Update active tab highlight
+            document.querySelectorAll('.chapter-tab').forEach((tab, i) => {
+                tab.classList.toggle('active', i === idx);
+            });
+            renderCard();
+            updateProgressBadges();
+            updateStats();
+        }
+
+        function renderChapterTabs() {
+            const container = document.getElementById('chapterTabs');
+            container.innerHTML = '';
+            allChapters.forEach((chapter, idx) => {
+                const tab = document.createElement('button');
+                tab.className = 'chapter-tab' + (idx === currentChapterIndex ? ' active' : '');
+                tab.textContent = chapter.id.toUpperCase();
+                tab.innerHTML = `
+                    <span>${chapter.id.toUpperCase()}</span>
+                    <span class="progress-badge">0/${chapter.cards.length}</span>
+                `;
+                tab.setAttribute('data-chapter', chapter.id);
+                tab.addEventListener('click', () => switchChapter(idx));
+                container.appendChild(tab);
+            });
+            updateProgressBadges();
+        }
+
+        // ==================== TIMER ====================
+        function formatTime(seconds) {
+            const mins = Math.floor(seconds / 60);
+            const secs = seconds % 60;
+            return `${mins}:${secs.toString().padStart(2, '0')}`;
+        }
+
+        function updateTimerDisplay() {
+            document.getElementById('timerDisplay').textContent = formatTime(timerSeconds);
+        }
+
+        document.getElementById('timerStart').addEventListener('click', () => {
+            if (timerInterval) {
+                clearInterval(timerInterval);
+                timerInterval = null;
+                document.getElementById('timerStart').textContent = 'Start';
+            } else {
+                document.getElementById('timerStart').textContent = 'Pause';
+                timerInterval = setInterval(() => {
+                    if (timerSeconds > 0) {
+                        timerSeconds--;
+                        updateTimerDisplay();
+                    } else {
+                        clearInterval(timerInterval);
+                        timerInterval = null;
+                        document.getElementById('timerStart').textContent = 'Start';
+                    }
+                }, 1000);
+            }
+        });
+
+        document.getElementById('timerReset').addEventListener('click', () => {
+            clearInterval(timerInterval);
+            timerInterval = null;
+            timerSeconds = 25 * 60;
+            updateTimerDisplay();
+            document.getElementById('timerStart').textContent = 'Start';
+        });
+
+        // ==================== MODE SELECTION ====================
+        document.getElementById('modeSelect').addEventListener('change', (e) => {
+            studyMode = e.target.value;
+            currentCardIndex = 0;
+            shuffledCards = [];
+            renderCard();
+        });
+
+        // ==================== SHUFFLE ====================
+        document.getElementById('shuffleBtn').addEventListener('click', () => {
+            const cards = getCurrentChapter().cards.slice();
+            shuffledCards = cards.sort(() => Math.random() - 0.5);
+            currentCardIndex = 0;
+            renderCard();
+        });
+
+        // ==================== JUST DO 1 ====================
+        document.getElementById('justOneBtn').addEventListener('click', () => {
+            const chapter = getCurrentChapter();
+            const unmasteredCards = chapter.cards
+                .map((card, idx) => ({ card, idx }))
+                .filter(({ idx }) => !isMastered(currentChapterIndex, idx));
+
+            if (unmasteredCards.length === 0) {
+                alert('All cards mastered in this chapter! Great job!');
+                return;
+            }
+
+            const randomCard = unmasteredCards[Math.floor(Math.random() * unmasteredCards.length)];
+            currentCardIndex = chapter.cards.indexOf(randomCard.card);
+            shuffledCards = [];
+            studyMode = 'all';
+            document.getElementById('modeSelect').value = 'all';
+            renderCard();
+        });
+
+
+        let lawStatusFilter = 'all';
+
+        // ==================== LAW STATUS FILTERING ====================
+        document.querySelectorAll('.law-filter-btn').forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                document.querySelectorAll('.law-filter-btn').forEach(b => b.classList.remove('active'));
+                e.target.classList.add('active');
+                lawStatusFilter = e.target.getAttribute('data-filter');
+                currentCardIndex = 0;
+                shuffledCards = [];
+                renderCard();
+            });
+        });
+
+        function getCurrentFilteredCards() {
+            const cards = shuffledCards.length > 0 ? shuffledCards : getCurrentChapter().cards;
+            
+            if (lawStatusFilter === 'all') {
+                return cards;
+            }
+            
+            return cards.filter(card => card.lawStatus === lawStatusFilter);
+        }
+
+        // ==================== NAVIGATION ====================
+        document.getElementById('nextBtn').addEventListener('click', nextCard);
+        document.getElementById('prevBtn').addEventListener('click', prevCard);
+
+        // ==================== INIT ====================
+        renderChapterTabs();
+        updateStats();
+        renderCard();
+    </script>
+</body>
+</html>

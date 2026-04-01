@@ -1,0 +1,1496 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Crim Law Quiz — Prof. Herbert's Exam Prep</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: #1a0a2e;
+            color: #f0f0f0;
+            line-height: 1.6;
+            padding: 1rem;
+        }
+        .container { max-width: 800px; margin: 0 auto; }
+
+        header { text-align: center; margin-bottom: 1.5rem; }
+        h1 { font-size: 1.6rem; color: #ff6b81; margin-bottom: 0.3rem; }
+        .subtitle { font-size: 0.9rem; color: #c4b5fd; margin-bottom: 1rem; }
+
+        /* Tab navigation */
+        .tab-nav {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.4rem;
+            margin-bottom: 1.5rem;
+            justify-content: center;
+        }
+        .tab-btn {
+            padding: 0.5rem 0.8rem;
+            border: 2px solid rgba(255,107,129,0.3);
+            border-radius: 20px;
+            background: rgba(255,255,255,0.05);
+            color: #c4b5fd;
+            cursor: pointer;
+            font-size: 0.8rem;
+            font-weight: 600;
+            transition: all 0.2s;
+        }
+        .tab-btn:hover { border-color: #ff6b81; color: #fff; }
+        .tab-btn.active {
+            background: #ff6b81;
+            color: #fff;
+            border-color: #ff6b81;
+        }
+        .tab-btn .badge {
+            display: inline-block;
+            background: rgba(0,0,0,0.3);
+            padding: 0 6px;
+            border-radius: 10px;
+            font-size: 0.7rem;
+            margin-left: 4px;
+        }
+
+        /* Score bar */
+        .score-bar {
+            background: rgba(255,255,255,0.05);
+            border-radius: 8px;
+            padding: 1rem 1.5rem;
+            margin-bottom: 1.5rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-left: 4px solid #ff6b81;
+        }
+        .score-bar .score-text { font-size: 1.1rem; font-weight: 700; }
+        .score-bar .streak { color: #fbbf24; font-size: 0.9rem; }
+        .score-bar .reset-btn {
+            padding: 0.4rem 0.8rem;
+            border: 1px solid rgba(255,107,129,0.5);
+            border-radius: 6px;
+            background: transparent;
+            color: #ff6b81;
+            cursor: pointer;
+            font-size: 0.8rem;
+        }
+        .score-bar .reset-btn:hover { background: rgba(255,107,129,0.2); }
+
+        /* Quiz section */
+        .quiz-section { display: none; }
+        .quiz-section.active { display: block; }
+
+        .section-header {
+            background: rgba(255,107,129,0.1);
+            border-radius: 8px;
+            padding: 1rem 1.5rem;
+            margin-bottom: 1rem;
+            border-left: 4px solid #ff6b81;
+        }
+        .section-header h2 { font-size: 1.1rem; color: #ff6b81; margin-bottom: 0.3rem; }
+        .section-header p { font-size: 0.85rem; color: #c4b5fd; }
+        .section-header .progress-mini {
+            margin-top: 0.5rem;
+            height: 4px;
+            background: rgba(255,255,255,0.1);
+            border-radius: 2px;
+        }
+        .section-header .progress-mini-fill {
+            height: 100%;
+            background: #ff6b81;
+            border-radius: 2px;
+            transition: width 0.3s;
+        }
+
+        /* Question card */
+        .question-card {
+            background: rgba(255,255,255,0.05);
+            border-radius: 10px;
+            padding: 1.5rem;
+            margin-bottom: 1rem;
+            border: 1px solid rgba(255,255,255,0.08);
+        }
+        .question-card.answered-correct {
+            border-color: rgba(52,211,153,0.4);
+            background: rgba(52,211,153,0.05);
+        }
+        .question-card.answered-wrong {
+            border-color: rgba(251,113,133,0.4);
+            background: rgba(251,113,133,0.05);
+        }
+        .q-number {
+            font-size: 0.75rem;
+            color: #ff6b81;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            margin-bottom: 0.5rem;
+        }
+        .q-tag {
+            display: inline-block;
+            background: rgba(255,107,129,0.2);
+            color: #ff6b81;
+            padding: 2px 8px;
+            border-radius: 4px;
+            font-size: 0.7rem;
+            margin-left: 0.5rem;
+        }
+        .q-tag.govt { background: rgba(251,191,36,0.2); color: #fbbf24; }
+        .q-text {
+            font-size: 1rem;
+            margin-bottom: 1rem;
+            line-height: 1.5;
+        }
+        .q-hypo {
+            background: rgba(196,181,253,0.1);
+            border-left: 3px solid #c4b5fd;
+            padding: 0.8rem 1rem;
+            margin-bottom: 1rem;
+            border-radius: 0 6px 6px 0;
+            font-size: 0.9rem;
+            color: #e0d5ff;
+            font-style: italic;
+        }
+
+        /* Answer options */
+        .options { display: flex; flex-direction: column; gap: 0.5rem; }
+        .option-btn {
+            padding: 0.8rem 1rem;
+            border: 2px solid rgba(255,255,255,0.12);
+            border-radius: 8px;
+            background: rgba(255,255,255,0.03);
+            color: #e0e0e0;
+            cursor: pointer;
+            text-align: left;
+            font-size: 0.9rem;
+            transition: all 0.15s;
+        }
+        .option-btn:hover:not(.selected):not(.disabled) {
+            border-color: rgba(196,181,253,0.5);
+            background: rgba(196,181,253,0.1);
+        }
+        .option-btn.selected.correct {
+            border-color: #34d399;
+            background: rgba(52,211,153,0.15);
+            color: #34d399;
+        }
+        .option-btn.selected.wrong {
+            border-color: #fb7185;
+            background: rgba(251,113,133,0.15);
+            color: #fb7185;
+            text-decoration: line-through;
+        }
+        .option-btn.show-correct {
+            border-color: #34d399;
+            background: rgba(52,211,153,0.1);
+        }
+        .option-btn.disabled { cursor: default; opacity: 0.7; }
+
+        /* Explanation */
+        .explanation {
+            display: none;
+            margin-top: 1rem;
+            padding: 1rem;
+            background: rgba(255,255,255,0.05);
+            border-radius: 8px;
+            border-left: 3px solid #c4b5fd;
+            font-size: 0.88rem;
+            line-height: 1.6;
+        }
+        .explanation.visible { display: block; }
+        .explanation strong { color: #ff6b81; }
+        .explanation .herbert-tip {
+            margin-top: 0.5rem;
+            padding: 0.5rem 0.8rem;
+            background: rgba(251,191,36,0.1);
+            border-radius: 6px;
+            font-size: 0.82rem;
+            color: #fbbf24;
+        }
+        .explanation .herbert-tip::before { content: "⚠️ Herbert Tip: "; font-weight: 700; }
+
+        /* Just Do 1 button */
+        .just-do-1 {
+            display: block;
+            margin: 1.5rem auto;
+            padding: 0.8rem 2rem;
+            background: linear-gradient(135deg, #ff6b81, #c4b5fd);
+            border: none;
+            border-radius: 25px;
+            color: #fff;
+            font-size: 1rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: transform 0.15s;
+        }
+        .just-do-1:hover { transform: scale(1.05); }
+
+        /* Pomodoro timer */
+        .timer-bar {
+            background: rgba(255,255,255,0.05);
+            border-radius: 8px;
+            padding: 0.8rem 1.2rem;
+            margin-bottom: 1.5rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .timer-display { font-size: 1.3rem; font-weight: 700; font-family: monospace; color: #ff6b81; }
+        .timer-controls { display: flex; gap: 0.5rem; }
+        .timer-btn {
+            padding: 0.3rem 0.7rem;
+            border: 1px solid rgba(255,107,129,0.4);
+            border-radius: 6px;
+            background: transparent;
+            color: #ff6b81;
+            cursor: pointer;
+            font-size: 0.8rem;
+        }
+        .timer-btn:hover { background: rgba(255,107,129,0.15); }
+
+        @media (max-width: 600px) {
+            .tab-btn { font-size: 0.7rem; padding: 0.4rem 0.6rem; }
+            .question-card { padding: 1rem; }
+        }
+    </style>
+
+    <style>
+    .hub-nav {
+        position: fixed;
+        top: 0; left: 0; right: 0;
+        z-index: 9999;
+        background: rgba(10,10,46,0.96);
+        backdrop-filter: blur(10px);
+        border-bottom: 1px solid rgba(255,255,255,0.08);
+        padding: 0.55rem 1.2rem;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1rem;
+        font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    }
+    .hub-nav a.hub-home {
+        color: #c4b5fd;
+        text-decoration: none;
+        font-weight: 700;
+        font-size: 0.85rem;
+        letter-spacing: 0.02em;
+        white-space: nowrap;
+    }
+    .hub-nav a.hub-home:hover { color: #fff; }
+    .hub-nav-links {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.4rem 0.8rem;
+        justify-content: flex-end;
+    }
+    .hub-nav-links a {
+        color: #a0a0c0;
+        text-decoration: none;
+        font-size: 0.75rem;
+        white-space: nowrap;
+        padding: 0.2rem 0.5rem;
+        border-radius: 6px;
+        transition: background 0.15s, color 0.15s;
+    }
+    .hub-nav-links a:hover { background: rgba(255,255,255,0.08); color: #fff; }
+    .hub-nav-links a.active { color: #fbbf24; font-weight: 600; }
+    body { padding-top: 42px !important; }
+    @media(max-width:600px){
+        .hub-nav-links { display: none; }
+    }
+    </style>
+
+</head>
+<body>
+<div class="hub-nav">
+        <a class="hub-home" href="index.html">i'yanna's no mountains ✦</a>
+        <div class="hub-nav-links">
+            <a href="index.html">🏠 Hub</a>
+            <a href="crim_law_quiz.html" class="active">Crim Quiz</a>
+            <a href="causation_quiz.html">Causation</a>
+            <a href="Rule-Flashcards.html">Crim Cards</a>
+            <a href="Exam-Writer-Simulator.html">Exam Writer</a>
+            <a href="herbert_language_guide.html">Herbert Guide</a>
+            <a href="crim_intoxication_causation_notes.html">Intox Notes</a>
+            <a href="contracts_study_tool.html">Contracts</a>
+            <a href="Contracts-Rule-Order.html">Rule Order</a>
+            <a href="contracts_reverse_quiz.html">Reverse Quiz</a>
+            <a href="property_quiz.html">Property Quiz</a>
+            <a href="property_mc.html">PROPERTY MC</a>
+            <a href="conlaw_quiz.html">Con Law Quiz</a>
+            <a href="conlaw_flashcards.html">Con Law Cards</a>
+            <a href="conlaw_rules.html">Con Law Rules</a>
+            <a href="exam_prep_checklists.html">Checklists</a>
+            <a href="exam_study_plan.html">Study Plan</a>
+            <a href="Mastery-Analytics.html">Mastery</a>
+        </div>
+    </div>
+<div style="max-width:960px;margin:0 auto;padding:10px 20px 0;"><a href="index.html" style="color:#fbbf24;text-decoration:none;font-size:0.9em;font-family:Segoe UI,sans-serif;">← Back to Study Hub</a></div>
+<div class="container">
+    <header>
+        <h1>🔴 Crim Law Quiz Bank</h1>
+        <div class="subtitle">Prof. Herbert — Howard University School of Law<br>Mapped to your exam prep checklist</div>
+    </header>
+
+    <!-- Timer -->
+    <div class="timer-bar">
+        <div class="timer-display" id="timer">25:00</div>
+        <div class="timer-controls">
+            <button class="timer-btn" onclick="startTimer()">▶ Start</button>
+            <button class="timer-btn" onclick="pauseTimer()">⏸ Pause</button>
+            <button class="timer-btn" onclick="resetTimer()">↺ Reset</button>
+        </div>
+    </div>
+
+    <!-- Score bar -->
+    <div class="score-bar">
+        <div>
+            <div class="score-text" id="score-display">0 / 0 correct</div>
+            <div class="streak" id="streak-display">🔥 Streak: 0</div>
+        </div>
+        <button class="reset-btn" onclick="resetAllQuizzes()">Reset All</button>
+    </div>
+
+    <!-- Tab navigation -->
+    <div class="tab-nav" id="tab-nav">
+        <button class="tab-btn active" onclick="switchSection('actus-reus')">Actus Reus <span class="badge" id="badge-actus-reus">0/8</span></button>
+        <button class="tab-btn" onclick="switchSection('mens-rea')">Mens Rea <span class="badge" id="badge-mens-rea">0/10</span></button>
+        <button class="tab-btn" onclick="switchSection('causation')">Causation <span class="badge" id="badge-causation">0/8</span></button>
+        <button class="tab-btn" onclick="switchSection('prima-facie')">Prima Facie <span class="badge" id="badge-prima-facie">0/6</span></button>
+        <button class="tab-btn" onclick="switchSection('foundations')">Foundations <span class="badge" id="badge-foundations">0/5</span></button>
+        <button class="tab-btn" onclick="switchSection('homicide')">Homicide <span class="badge" id="badge-homicide">0/8</span></button>
+        <button class="tab-btn" onclick="switchSection('defenses')">Defenses <span class="badge" id="badge-defenses">0/7</span></button>
+        <button class="tab-btn" onclick="switchSection('inchoate')">Inchoate/Theft <span class="badge" id="badge-inchoate">0/6</span></button>
+    </div>
+
+    <button class="just-do-1" onclick="jumpToNextUnanswered()">⚡ Just Do 1</button>
+
+    <!-- ==================== ACTUS REUS (8 questions) ==================== -->
+    <div class="quiz-section active" id="section-actus-reus">
+        <div class="section-header">
+            <h2>Actus Reus — Ch. 4</h2>
+            <p>Voluntary act + omission liability. Herbert says: you MUST address BOTH on the exam.</p>
+            <div class="progress-mini"><div class="progress-mini-fill" id="progress-actus-reus" style="width:0%"></div></div>
+        </div>
+
+        <div class="question-card" id="q-ar1">
+            <div class="q-number">Actus Reus Q1 <span class="q-tag govt">Gov't Prima Facie</span></div>
+            <div class="q-text">Which of the following is NOT a requirement for establishing the actus reus element of the government's prima facie case?</div>
+            <div class="options">
+                <button class="option-btn" onclick="answer('ar1',this,0)">A. A voluntary act</button>
+                <button class="option-btn" onclick="answer('ar1',this,1)">B. An act that causes social harm</button>
+                <button class="option-btn" onclick="answer('ar1',this,2)">C. A guilty mind at the time of the act</button>
+                <button class="option-btn" onclick="answer('ar1',this,3)">D. The act must not be a mere status or condition</button>
+            </div>
+            <div class="explanation" id="exp-ar1">
+                <strong>C is correct.</strong> A guilty mind (mens rea) is a separate element — it is NOT part of actus reus. The actus reus element requires: (1) a voluntary act (or omission where there is a legal duty to act), (2) that causes (3) social harm. Mens rea is its own element in the government's prima facie case.
+                <div class="herbert-tip">Herbert wants you to analyze actus reus and mens rea as SEPARATE elements. Don't blend them together on the exam.</div>
+            </div>
+        </div>
+
+        <div class="question-card" id="q-ar2">
+            <div class="q-number">Actus Reus Q2</div>
+            <div class="q-text">Under the MPC, which of the following would NOT qualify as a "voluntary act"?</div>
+            <div class="options">
+                <button class="option-btn" onclick="answer('ar2',this,0)">A. A reflex or convulsion</button>
+                <button class="option-btn" onclick="answer('ar2',this,1)">B. Walking to the store to buy a weapon</button>
+                <button class="option-btn" onclick="answer('ar2',this,2)">C. Consciously choosing to drive while exhausted</button>
+                <button class="option-btn" onclick="answer('ar2',this,3)">D. Pointing a loaded gun at someone and pulling the trigger</button>
+            </div>
+            <div class="explanation" id="exp-ar2">
+                <strong>A is correct.</strong> Under MPC §2.01(2), the following are NOT voluntary acts: reflexes/convulsions, bodily movements during unconsciousness or sleep, conduct during hypnosis, and movements that are not a product of the effort or determination of the actor. All the other options involve conscious, willed bodily movements.
+                <div class="herbert-tip">Know the MPC's list of involuntary acts cold — Herbert tests this directly.</div>
+            </div>
+        </div>
+
+        <div class="question-card" id="q-ar3">
+            <div class="q-number">Actus Reus Q3</div>
+            <div class="q-hypo">Dan is an epileptic who has a seizure while driving and kills a pedestrian. He knew he was prone to seizures but chose to drive anyway.</div>
+            <div class="q-text">Can Dan be held criminally liable even though the seizure itself was involuntary?</div>
+            <div class="options">
+                <button class="option-btn" onclick="answer('ar3',this,0)">A. No — the seizure was involuntary, so there is no actus reus</button>
+                <button class="option-btn" onclick="answer('ar3',this,1)">B. Yes — the voluntary act was choosing to drive knowing he was prone to seizures</button>
+                <button class="option-btn" onclick="answer('ar3',this,2)">C. Yes — but only if he intended to kill someone</button>
+                <button class="option-btn" onclick="answer('ar3',this,3)">D. No — epilepsy is a status, and you cannot criminalize a status</button>
+            </div>
+            <div class="explanation" id="exp-ar3">
+                <strong>B is correct.</strong> The law only requires that ONE act in the chain of events be voluntary. The voluntary act here was the decision to drive knowing about his condition. The involuntary seizure doesn't negate liability because the prosecution can point to the earlier voluntary act (getting behind the wheel). This is the "time-framing" principle — the prosecution can select the relevant time frame.
+                <div class="herbert-tip">Herbert emphasizes this: look for the voluntary act ANYWHERE in the sequence, not just at the moment of harm.</div>
+            </div>
+        </div>
+
+        <div class="question-card" id="q-ar4">
+            <div class="q-number">Actus Reus Q4</div>
+            <div class="q-text">Under the common law, which of the following is NOT one of the recognized categories creating a legal duty to act (making omission criminal)?</div>
+            <div class="options">
+                <button class="option-btn" onclick="answer('ar4',this,0)">A. Statutory duty (e.g., tax filing, reporting child abuse)</button>
+                <button class="option-btn" onclick="answer('ar4',this,1)">B. Special relationship (parent-child, spouse)</button>
+                <button class="option-btn" onclick="answer('ar4',this,2)">C. Moral obligation based on friendship</button>
+                <button class="option-btn" onclick="answer('ar4',this,3)">D. Voluntary assumption of care that isolates the person from others</button>
+            </div>
+            <div class="explanation" id="exp-ar4">
+                <strong>C is correct.</strong> The 5 categories of legal duty to act are: (1) statute, (2) special relationship (status), (3) contractual obligation, (4) voluntary assumption of care, and (5) creation of peril (you caused the danger). A mere moral obligation — even a close friendship — does NOT create a legal duty. This is the key lesson from <em>People v. Beardsley</em>.
+                <div class="herbert-tip">Memorize all 5 categories. On the exam, identify which specific duty applies — don't just say "there was a duty."</div>
+            </div>
+        </div>
+
+        <div class="question-card" id="q-ar5">
+            <div class="q-number">Actus Reus Q5</div>
+            <div class="q-hypo">In People v. Beardsley, the defendant's mistress took morphine tablets in his home. He did not seek medical help, and she died.</div>
+            <div class="q-text">Why was Beardsley NOT convicted for her death?</div>
+            <div class="options">
+                <button class="option-btn" onclick="answer('ar5',this,0)">A. He did not supply the morphine</button>
+                <button class="option-btn" onclick="answer('ar5',this,1)">B. He had no legal duty to act because she was not his wife — their relationship was not one recognized by law as creating a duty</button>
+                <button class="option-btn" onclick="answer('ar5',this,2)">C. Her death was a suicide, so he could not be liable</button>
+                <button class="option-btn" onclick="answer('ar5',this,3)">D. He attempted to help but was too intoxicated to do so effectively</button>
+            </div>
+            <div class="explanation" id="exp-ar5">
+                <strong>B is correct.</strong> The court held that Beardsley had no legal duty to his mistress. While a husband would have a duty to his wife (special relationship), a paramour/mistress does not fall into any of the recognized categories of legal duty. Without a legal duty, there can be no criminal omission, and without an omission or voluntary act, there is no actus reus.
+                <div class="herbert-tip">Beardsley is a Herbert favorite. Know the holding AND be ready to argue whether the result is just. She'll push you on policy.</div>
+            </div>
+        </div>
+
+        <div class="question-card" id="q-ar6">
+            <div class="q-number">Actus Reus Q6 <span class="q-tag govt">Gov't Prima Facie</span></div>
+            <div class="q-hypo">A lifeguard at a public pool sees a child drowning but is texting on his phone and makes no attempt to rescue the child, who dies.</div>
+            <div class="q-text">What is the basis for the lifeguard's criminal liability?</div>
+            <div class="options">
+                <button class="option-btn" onclick="answer('ar6',this,0)">A. Voluntary act — he voluntarily chose to text instead of rescue</button>
+                <button class="option-btn" onclick="answer('ar6',this,1)">B. Omission — he had a contractual duty to act and failed to do so</button>
+                <button class="option-btn" onclick="answer('ar6',this,2)">C. Omission — he created the peril by being distracted</button>
+                <button class="option-btn" onclick="answer('ar6',this,3)">D. Transferred intent from his negligent texting to the child's death</button>
+            </div>
+            <div class="explanation" id="exp-ar6">
+                <strong>B is correct.</strong> The lifeguard's liability is based on omission. His contractual duty (employment contract as a lifeguard) created a legal obligation to rescue. When he failed to act, that omission satisfies the actus reus element. Note: the prosecution must prove (1) legal duty existed, (2) defendant knew of the facts giving rise to the duty, (3) it was reasonably possible to perform, and (4) defendant failed to act.
+            </div>
+        </div>
+
+        <div class="question-card" id="q-ar7">
+            <div class="q-number">Actus Reus Q7</div>
+            <div class="q-text">Robinson v. California established which important constitutional limit on criminal law?</div>
+            <div class="options">
+                <button class="option-btn" onclick="answer('ar7',this,0)">A. You cannot be punished for thoughts alone</button>
+                <button class="option-btn" onclick="answer('ar7',this,1)">B. You cannot be punished for a status or condition (being a drug addict)</button>
+                <button class="option-btn" onclick="answer('ar7',this,2)">C. You cannot be punished without a jury trial</button>
+                <button class="option-btn" onclick="answer('ar7',this,3)">D. You cannot be punished for possession of small quantities of drugs</button>
+            </div>
+            <div class="explanation" id="exp-ar7">
+                <strong>B is correct.</strong> Robinson v. California (1962) held that criminalizing the mere status of being a narcotics addict violated the 8th Amendment's prohibition on cruel and unusual punishment. The government can criminalize the USE of drugs (an act), but not the STATUS of being addicted. This is the status-crime distinction — no actus reus exists where the "crime" is merely being something rather than doing something.
+            </div>
+        </div>
+
+        <div class="question-card" id="q-ar8">
+            <div class="q-number">Actus Reus Q8 <span class="q-tag govt">Gov't Prima Facie</span></div>
+            <div class="q-text">On Professor Herbert's exam, when analyzing actus reus, which approach will get the most points?</div>
+            <div class="options">
+                <button class="option-btn" onclick="answer('ar8',this,0)">A. Only analyze voluntary act — omission is a separate issue</button>
+                <button class="option-btn" onclick="answer('ar8',this,1)">B. Only analyze omission if no obvious voluntary act exists</button>
+                <button class="option-btn" onclick="answer('ar8',this,2)">C. Address BOTH voluntary act AND omission, even if one doesn't apply — explain why it doesn't apply</button>
+                <button class="option-btn" onclick="answer('ar8',this,3)">D. Skip actus reus and go straight to mens rea if the facts clearly show criminal conduct</button>
+            </div>
+            <div class="explanation" id="exp-ar8">
+                <strong>C is correct.</strong> Herbert wants you to address BOTH prongs of actus reus on every exam answer. Even if there's an obvious voluntary act, briefly address omission and explain why it does or doesn't apply (and vice versa). This shows thoroughness and demonstrates you understand the full framework. NEVER skip an element because it seems "obvious."
+                <div class="herbert-tip">This is Herbert's #1 exam tip for actus reus. Address BOTH. Always. Even a sentence saying "There is no omission liability here because D had no legal duty to act" earns points.</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== MENS REA (10 questions) ==================== -->
+    <div class="quiz-section" id="section-mens-rea">
+        <div class="section-header">
+            <h2>Mens Rea — Ch. 5</h2>
+            <p>Common law + MPC mental states. Know purpose vs. knowledge vs. recklessness vs. negligence COLD.</p>
+            <div class="progress-mini"><div class="progress-mini-fill" id="progress-mens-rea" style="width:0%"></div></div>
+        </div>
+
+        <div class="question-card" id="q-mr1">
+            <div class="q-number">Mens Rea Q1</div>
+            <div class="q-text">Under the MPC, what are the four levels of culpability in descending order of blameworthiness?</div>
+            <div class="options">
+                <button class="option-btn" onclick="answer('mr1',this,0)">A. Intentional, knowing, reckless, careless</button>
+                <button class="option-btn" onclick="answer('mr1',this,1)">B. Purposely, knowingly, recklessly, negligently</button>
+                <button class="option-btn" onclick="answer('mr1',this,2)">C. Malicious, intentional, negligent, strict</button>
+                <button class="option-btn" onclick="answer('mr1',this,3)">D. Willful, deliberate, wanton, inadvertent</button>
+            </div>
+            <div class="explanation" id="exp-mr1">
+                <strong>B is correct.</strong> The MPC §2.02 establishes exactly four levels: (1) <strong>Purposely</strong> — conscious object to engage in conduct or cause result; (2) <strong>Knowingly</strong> — aware conduct is of that nature or practically certain result will occur; (3) <strong>Recklessly</strong> — consciously disregards a substantial and unjustifiable risk; (4) <strong>Negligently</strong> — should be aware of a substantial and unjustifiable risk. The key distinction between recklessness and negligence is AWARENESS of the risk.
+            </div>
+        </div>
+
+        <div class="question-card" id="q-mr2">
+            <div class="q-number">Mens Rea Q2</div>
+            <div class="q-text">What is the critical distinction between MPC "recklessly" and "negligently"?</div>
+            <div class="options">
+                <button class="option-btn" onclick="answer('mr2',this,0)">A. Recklessness requires intent; negligence does not</button>
+                <button class="option-btn" onclick="answer('mr2',this,1)">B. Recklessness is a conscious disregard of risk; negligence is when the actor SHOULD have been aware but was not</button>
+                <button class="option-btn" onclick="answer('mr2',this,2)">C. Recklessness applies only to serious crimes; negligence applies to minor offenses</button>
+                <button class="option-btn" onclick="answer('mr2',this,3)">D. There is no meaningful distinction — courts use them interchangeably</button>
+            </div>
+            <div class="explanation" id="exp-mr2">
+                <strong>B is correct.</strong> Both recklessness and negligence involve a "substantial and unjustifiable risk" — the language is identical for both. The ONLY difference is awareness: <strong>Reckless</strong> = actor consciously DISREGARDS the risk (subjective — they KNEW). <strong>Negligent</strong> = actor SHOULD HAVE BEEN aware but wasn't (objective — reasonable person standard). This is the single most tested distinction in mens rea.
+                <div class="herbert-tip">If Herbert gives you a hypo where someone "didn't think about" the risk — that's negligence. If they "knew but didn't care" — that's recklessness. The awareness line is everything.</div>
+            </div>
+        </div>
+
+        <div class="question-card" id="q-mr3">
+            <div class="q-number">Mens Rea Q3</div>
+            <div class="q-hypo">Alex fires a gun into a crowd of 100 people. He doesn't want to kill anyone — he's just trying to scare them. A bullet strikes and kills Victim.</div>
+            <div class="q-text">Under the MPC, what is Alex's mental state with respect to the death?</div>
+            <div class="options">
+                <button class="option-btn" onclick="answer('mr3',this,0)">A. Purposely — he chose to fire into a crowd</button>
+                <button class="option-btn" onclick="answer('mr3',this,1)">B. Knowingly — he was practically certain someone would be hit</button>
+                <button class="option-btn" onclick="answer('mr3',this,2)">C. Recklessly — he consciously disregarded a substantial risk of death</button>
+                <button class="option-btn" onclick="answer('mr3',this,3)">D. Negligently — a reasonable person would have known someone might die</button>
+            </div>
+            <div class="explanation" id="exp-mr3">
+                <strong>B or C could be argued, but B is the stronger answer.</strong> Firing into a crowd of 100 people makes it practically certain someone will be struck — that's "knowingly." If the crowd were smaller (say 5 people), the risk might be "substantial" but not "practically certain," making it recklessness. The size of the crowd and probability of harm determine where on the spectrum we land. It's NOT purposely because his conscious object was to scare, not to kill.
+                <div class="herbert-tip">Herbert loves hypos where the line between "knowingly" and "recklessly" is blurry. Always analyze probability — "practically certain" = knowingly; "substantial risk" = recklessly.</div>
+            </div>
+        </div>
+
+        <div class="question-card" id="q-mr4">
+            <div class="q-number">Mens Rea Q4</div>
+            <div class="q-text">Under the common law, "general intent" means:</div>
+            <div class="options">
+                <button class="option-btn" onclick="answer('mr4',this,0)">A. The defendant intended to commit the specific crime charged</button>
+                <button class="option-btn" onclick="answer('mr4',this,1)">B. The defendant intended to do the physical act — awareness of committing the act, even if not aware it was criminal</button>
+                <button class="option-btn" onclick="answer('mr4',this,2)">C. The defendant acted with malice aforethought</button>
+                <button class="option-btn" onclick="answer('mr4',this,3)">D. The defendant had a motive to commit the crime</button>
+            </div>
+            <div class="explanation" id="exp-mr4">
+                <strong>B is correct.</strong> General intent = the defendant intended to perform the physical act that constitutes the crime. The prosecution doesn't need to prove any further mental state beyond the intent to do the act itself. Specific intent, by contrast, requires proof of an intent to achieve some further consequence beyond the act. Important: motive ≠ intent. Motive is WHY someone acts; intent is the mental state during the act.
+            </div>
+        </div>
+
+        <div class="question-card" id="q-mr5">
+            <div class="q-number">Mens Rea Q5</div>
+            <div class="q-text">Under the doctrine of transferred intent:</div>
+            <div class="options">
+                <button class="option-btn" onclick="answer('mr5',this,0)">A. Intent can transfer from one crime to a completely different type of crime</button>
+                <button class="option-btn" onclick="answer('mr5',this,1)">B. The defendant's intent toward the intended victim transfers to the actual victim</button>
+                <button class="option-btn" onclick="answer('mr5',this,2)">C. A victim's intent to provoke transfers liability to the victim</button>
+                <button class="option-btn" onclick="answer('mr5',this,3)">D. Intent only transfers if the defendant was reckless</button>
+            </div>
+            <div class="explanation" id="exp-mr5">
+                <strong>B is correct.</strong> Transferred intent: If D intends to kill A but accidentally kills B instead, the intent to kill A "transfers" to B. D is guilty of murdering B. The doctrine applies when the actual harm is the same TYPE as the intended harm, just to a different victim. It does NOT transfer across crime types (e.g., intent to commit arson doesn't transfer to murder).
+            </div>
+        </div>
+
+        <div class="question-card" id="q-mr6">
+            <div class="q-number">Mens Rea Q6</div>
+            <div class="q-text">Strict liability offenses are unique because:</div>
+            <div class="options">
+                <button class="option-btn" onclick="answer('mr6',this,0)">A. They require proof of purpose or knowledge</button>
+                <button class="option-btn" onclick="answer('mr6',this,1)">B. They require no mens rea at all — guilt is established by the act alone</button>
+                <button class="option-btn" onclick="answer('mr6',this,2)">C. They only apply to violent crimes</button>
+                <button class="option-btn" onclick="answer('mr6',this,3)">D. They allow mistake of law as a defense</button>
+            </div>
+            <div class="explanation" id="exp-mr6">
+                <strong>B is correct.</strong> Strict liability = no mens rea required. The prosecution only needs to prove the actus reus. Common examples: statutory rape, selling alcohol to minors, regulatory offenses (food safety, traffic violations). Neither mistake of fact NOR mistake of law is a defense to strict liability. The MPC disfavors strict liability and limits it to "violations" (non-criminal offenses).
+            </div>
+        </div>
+
+        <div class="question-card" id="q-mr7">
+            <div class="q-number">Mens Rea Q7</div>
+            <div class="q-text">Under the MPC, if a statute defines a crime but does NOT specify a mental state, what mens rea applies?</div>
+            <div class="options">
+                <button class="option-btn" onclick="answer('mr7',this,0)">A. Strict liability — no mental state needed</button>
+                <button class="option-btn" onclick="answer('mr7',this,1)">B. Purpose — the highest standard applies by default</button>
+                <button class="option-btn" onclick="answer('mr7',this,2)">C. Recklessness — it is the MPC's default mental state</button>
+                <button class="option-btn" onclick="answer('mr7',this,3)">D. Negligence — the minimum culpability standard</button>
+            </div>
+            <div class="explanation" id="exp-mr7">
+                <strong>C is correct.</strong> Under MPC §2.02(3), when a statute does not specify a culpability level, the default is <strong>recklessness</strong>. This is a major MPC principle — the Code is designed to ensure almost no crime is strict liability, so it reads in recklessness as a floor.
+                <div class="herbert-tip">This is a classic exam trap. If the statute is silent on mens rea, DO NOT assume strict liability under the MPC — default to recklessness.</div>
+            </div>
+        </div>
+
+        <div class="question-card" id="q-mr8">
+            <div class="q-number">Mens Rea Q8</div>
+            <div class="q-hypo">Sam finds a jacket at a restaurant and takes it home, genuinely believing it was the one he left there last week. It actually belongs to someone else.</div>
+            <div class="q-text">Sam is charged with larceny (a specific intent crime requiring intent to permanently deprive). Does mistake of fact apply?</div>
+            <div class="options">
+                <button class="option-btn" onclick="answer('mr8',this,0)">A. No — ignorance of the law is no excuse</button>
+                <button class="option-btn" onclick="answer('mr8',this,1)">B. Yes — his honest mistake negates the specific intent to steal, even if the mistake was unreasonable</button>
+                <button class="option-btn" onclick="answer('mr8',this,2)">C. Yes, but only if his mistake was reasonable</button>
+                <button class="option-btn" onclick="answer('mr8',this,3)">D. No — he should have checked more carefully</button>
+            </div>
+            <div class="explanation" id="exp-mr8">
+                <strong>B is correct.</strong> For specific intent crimes, even an UNREASONABLE mistake of fact is a defense if it negates the required intent. Sam genuinely believed the jacket was his, so he did not have the intent to permanently deprive another of their property. For general intent crimes, the mistake must be reasonable. This is a crucial distinction — the type of crime determines what kind of mistake works as a defense.
+            </div>
+        </div>
+
+        <div class="question-card" id="q-mr9">
+            <div class="q-number">Mens Rea Q9</div>
+            <div class="q-text">Voluntary intoxication can negate mens rea for which type of crime?</div>
+            <div class="options">
+                <button class="option-btn" onclick="answer('mr9',this,0)">A. Any crime — intoxication always negates mens rea</button>
+                <button class="option-btn" onclick="answer('mr9',this,1)">B. Specific intent crimes only — it can negate the specific intent required</button>
+                <button class="option-btn" onclick="answer('mr9',this,2)">C. General intent crimes only</button>
+                <button class="option-btn" onclick="answer('mr9',this,3)">D. No crime — voluntary intoxication is never a defense</button>
+            </div>
+            <div class="explanation" id="exp-mr9">
+                <strong>B is correct.</strong> Under both common law and MPC: voluntary intoxication may negate SPECIFIC intent (common law) or purpose/knowledge (MPC §2.08). It CANNOT negate general intent or recklessness — the MPC specifically says intoxication-caused unawareness of risk = recklessness. Involuntary intoxication, however, is treated like insanity and can be a full defense.
+                <div class="herbert-tip">Herbert drills this: intoxication + recklessness = still guilty. MPC §2.08 substitutes recklessness for the awareness the defendant would have had if sober.</div>
+            </div>
+        </div>
+
+        <div class="question-card" id="q-mr10">
+            <div class="q-number">Mens Rea Q10 <span class="q-tag govt">Gov't Prima Facie</span></div>
+            <div class="q-hypo">D is charged with burglary (breaking and entering a dwelling at night with intent to commit a felony therein). The prosecution proves D broke into the house at night but offers no evidence about why he entered.</div>
+            <div class="q-text">Has the government established mens rea for burglary?</div>
+            <div class="options">
+                <button class="option-btn" onclick="answer('mr10',this,0)">A. Yes — breaking in at night implies criminal intent</button>
+                <button class="option-btn" onclick="answer('mr10',this,1)">B. Yes — general intent to break in is sufficient</button>
+                <button class="option-btn" onclick="answer('mr10',this,2)">C. No — burglary is a specific intent crime requiring proof of intent to commit a felony inside, which the prosecution has not established</button>
+                <button class="option-btn" onclick="answer('mr10',this,3)">D. No — mens rea is not required for burglary</button>
+            </div>
+            <div class="explanation" id="exp-mr10">
+                <strong>C is correct.</strong> Burglary is a specific intent crime. The prosecution must prove not just the act of breaking and entering, but the FURTHER INTENT to commit a felony therein. Without evidence of that specific intent, the government's prima facie case fails on the mens rea element. This is a perfect example of why you must identify whether a crime is general or specific intent — it determines what the prosecution must prove.
+                <div class="herbert-tip">Always identify whether the crime is general or specific intent FIRST. This determines the prosecution's burden and affects which defenses (mistake, intoxication) are available.</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== CAUSATION (8 questions) ==================== -->
+    <div class="quiz-section" id="section-causation">
+        <div class="section-header">
+            <h2>Causation — Ch. 6</h2>
+            <p>But-for cause + proximate cause. Herbert's terms: coincidental = independent, responsive = dependent.</p>
+            <div class="progress-mini"><div class="progress-mini-fill" id="progress-causation" style="width:0%"></div></div>
+        </div>
+
+        <div class="question-card" id="q-ca1">
+            <div class="q-number">Causation Q1 <span class="q-tag govt">Gov't Prima Facie</span></div>
+            <div class="q-text">To establish causation as part of the government's prima facie case, the prosecution must prove:</div>
+            <div class="options">
+                <button class="option-btn" onclick="answer('ca1',this,0)">A. But-for (actual) cause only</button>
+                <button class="option-btn" onclick="answer('ca1',this,1)">B. Proximate (legal) cause only</button>
+                <button class="option-btn" onclick="answer('ca1',this,2)">C. Both but-for cause AND proximate cause</button>
+                <button class="option-btn" onclick="answer('ca1',this,3)">D. Either but-for or proximate cause — whichever is easier to prove</button>
+            </div>
+            <div class="explanation" id="exp-ca1">
+                <strong>C is correct.</strong> Causation requires BOTH: (1) <strong>Actual (but-for) cause</strong> — "but for" the defendant's conduct, would the result have occurred? AND (2) <strong>Proximate (legal) cause</strong> — was the result foreseeable and not too remote/accidental? Both must be satisfied for the government to establish causation.
+            </div>
+        </div>
+
+        <div class="question-card" id="q-ca2">
+            <div class="q-number">Causation Q2</div>
+            <div class="q-text">The but-for test asks:</div>
+            <div class="options">
+                <button class="option-btn" onclick="answer('ca2',this,0)">A. Was the defendant's act the SOLE cause of the harm?</button>
+                <button class="option-btn" onclick="answer('ca2',this,1)">B. But for the defendant's voluntary act, would the social harm have occurred when it did?</button>
+                <button class="option-btn" onclick="answer('ca2',this,2)">C. Was the harm a natural and probable consequence?</button>
+                <button class="option-btn" onclick="answer('ca2',this,3)">D. Did the defendant directly touch or strike the victim?</button>
+            </div>
+            <div class="explanation" id="exp-ca2">
+                <strong>B is correct.</strong> The but-for test: "But for D's voluntary act, would the social harm have occurred <em>when and as it did</em>?" Note the "when and as it did" — this is critical. Even if the victim would have eventually died of natural causes, if D's act caused death to occur SOONER, but-for causation is established. The defendant need not be the sole cause.
+                <div class="herbert-tip">Herbert emphasizes "when and as it did" — don't just ask "would the harm have occurred?" Ask "would it have occurred WHEN and HOW it did?"</div>
+            </div>
+        </div>
+
+        <div class="question-card" id="q-ca3">
+            <div class="q-number">Causation Q3</div>
+            <div class="q-text">When the but-for test fails (e.g., two simultaneous sufficient causes), courts use:</div>
+            <div class="options">
+                <button class="option-btn" onclick="answer('ca3',this,0)">A. The proximate cause test instead</button>
+                <button class="option-btn" onclick="answer('ca3',this,1)">B. The substantial factor test</button>
+                <button class="option-btn" onclick="answer('ca3',this,2)">C. Strict liability</button>
+                <button class="option-btn" onclick="answer('ca3',this,3)">D. The transferred causation doctrine</button>
+            </div>
+            <div class="explanation" id="exp-ca3">
+                <strong>B is correct.</strong> When two independent acts are each sufficient to cause the harm (e.g., two people independently poison the victim, either dose would kill), the but-for test produces an unjust result (neither is the but-for cause). Courts substitute the <strong>substantial factor test</strong>: Was D's conduct a substantial factor in producing the result? If yes, actual causation is satisfied.
+            </div>
+        </div>
+
+        <div class="question-card" id="q-ca4">
+            <div class="q-number">Causation Q4</div>
+            <div class="q-text">In Herbert's terminology, a "coincidental" intervening cause is the same as:</div>
+            <div class="options">
+                <button class="option-btn" onclick="answer('ca4',this,0)">A. A dependent intervening cause</button>
+                <button class="option-btn" onclick="answer('ca4',this,1)">B. An independent intervening cause — it did NOT arise from D's actions</button>
+                <button class="option-btn" onclick="answer('ca4',this,2)">C. A foreseeable intervening cause</button>
+                <button class="option-btn" onclick="answer('ca4',this,3)">D. A superseding cause</button>
+            </div>
+            <div class="explanation" id="exp-ca4">
+                <strong>B is correct.</strong> Herbert uses these interchangeable terms: <strong>Coincidental = Independent</strong> — the intervening cause did NOT grow out of D's actions; it was a mere coincidence. <strong>Responsive = Dependent</strong> — the intervening cause arose IN RESPONSE to D's actions. This distinction matters because coincidental/independent causes are more likely to break the causal chain (supersede), while responsive/dependent causes usually do NOT break the chain unless they are highly abnormal.
+                <div class="herbert-tip">Herbert's interchangeable terms are exam gold. Use HER language: "The intervening cause here is coincidental (i.e., independent) because..."</div>
+            </div>
+        </div>
+
+        <div class="question-card" id="q-ca5">
+            <div class="q-number">Causation Q5</div>
+            <div class="q-hypo">D stabs V. V is taken to the hospital. At the hospital, a nurse gives V the wrong medication, and V dies from the medication error.</div>
+            <div class="q-text">Is the nurse's error a coincidental (independent) or responsive (dependent) intervening cause?</div>
+            <div class="options">
+                <button class="option-btn" onclick="answer('ca5',this,0)">A. Coincidental — the nurse's error had nothing to do with the stabbing</button>
+                <button class="option-btn" onclick="answer('ca5',this,1)">B. Responsive — V was only at the hospital BECAUSE of D's stabbing; the medical treatment was a response to D's act</button>
+                <button class="option-btn" onclick="answer('ca5',this,2)">C. Neither — this is a superseding cause that automatically breaks the chain</button>
+                <button class="option-btn" onclick="answer('ca5',this,3)">D. Coincidental — because the nurse was a third party unrelated to D</button>
+            </div>
+            <div class="explanation" id="exp-ca5">
+                <strong>B is correct.</strong> The medical treatment was a RESPONSE to D's act of stabbing. V was only in the hospital because D stabbed him. Therefore, it's a responsive (dependent) intervening cause. Responsive/dependent causes generally do NOT break the causal chain unless they are extraordinarily abnormal/unforeseeable. Negligent medical treatment is considered a foreseeable response to violent injury, so D is still the proximate cause of V's death.
+                <div class="herbert-tip">Medical negligence following an injury is the classic responsive/dependent cause. Herbert will test this pattern — the answer is almost always that it does NOT break the causal chain.</div>
+            </div>
+        </div>
+
+        <div class="question-card" id="q-ca6">
+            <div class="q-number">Causation Q6</div>
+            <div class="q-hypo">D shoots V and leaves V wounded on the side of the road. Hours later, a bolt of lightning strikes and kills V.</div>
+            <div class="q-text">Is the lightning a coincidental (independent) or responsive (dependent) intervening cause? Does it break the causal chain?</div>
+            <div class="options">
+                <button class="option-btn" onclick="answer('ca6',this,0)">A. Responsive — V was only on the roadside because D shot him; does NOT break the chain</button>
+                <button class="option-btn" onclick="answer('ca6',this,1)">B. Coincidental — it did not arise from D's act; likely DOES break the chain as a superseding cause because it was unforeseeable</button>
+                <button class="option-btn" onclick="answer('ca6',this,2)">C. Coincidental — but does NOT break the chain because D put V in a vulnerable position</button>
+                <button class="option-btn" onclick="answer('ca6',this,3)">D. This is not an intervening cause at all — it's an act of God</button>
+            </div>
+            <div class="explanation" id="exp-ca6">
+                <strong>B is correct.</strong> The lightning is a <strong>coincidental (independent)</strong> intervening cause — it did NOT arise from the stabbing. For coincidental causes, the test is foreseeability: was it foreseeable that V, placed in that position by D, would be struck by lightning? No — lightning strikes are textbook unforeseeable events. Therefore, the lightning is a <strong>superseding cause</strong> that breaks the causal chain. D is not the proximate cause of death (though D may still be liable for attempted murder or assault).
+            </div>
+        </div>
+
+        <div class="question-card" id="q-ca7">
+            <div class="q-number">Causation Q7</div>
+            <div class="q-hypo">Refer to Kibbe v. Henderson: Kibbe and his companion robbed a drunk man, took his money and most of his clothing, and abandoned him on a rural highway on a cold winter night. The victim was later struck and killed by a truck.</div>
+            <div class="q-text">Why was Kibbe's conviction upheld?</div>
+            <div class="options">
+                <button class="option-btn" onclick="answer('ca7',this,0)">A. The truck driver was negligent, making Kibbe vicariously liable</button>
+                <button class="option-btn" onclick="answer('ca7',this,1)">B. The truck striking the victim was a foreseeable result of leaving an intoxicated, barely clothed man on a dark highway in winter</button>
+                <button class="option-btn" onclick="answer('ca7',this,2)">C. The cold weather, not the truck, was the actual cause of death</button>
+                <button class="option-btn" onclick="answer('ca7',this,3)">D. Kibbe had a legal duty to rescue because he created the peril, making this an omission case only</button>
+            </div>
+            <div class="explanation" id="exp-ca7">
+                <strong>B is correct.</strong> The court held that it was entirely foreseeable that a person left intoxicated, nearly unclothed, on a dark rural highway in freezing conditions would be struck by a vehicle. The truck was a coincidental (independent) intervening cause — but it was FORESEEABLE given the circumstances Kibbe created. When a coincidental cause is foreseeable, it does NOT supersede — D remains the proximate cause.
+                <div class="herbert-tip">Kibbe is the key case for when a coincidental/independent cause is still foreseeable. Don't assume coincidental = automatic chain-breaker. Always analyze foreseeability.</div>
+            </div>
+        </div>
+
+        <div class="question-card" id="q-ca8">
+            <div class="q-number">Causation Q8</div>
+            <div class="q-text">Under the MPC approach to causation, proximate cause is determined by asking:</div>
+            <div class="options">
+                <button class="option-btn" onclick="answer('ca8',this,0)">A. Was the result "within the risk" — was the actual result within the scope of risk the defendant created or of which the defendant should have been aware?</button>
+                <button class="option-btn" onclick="answer('ca8',this,1)">B. Was the result a "natural and probable consequence" of the act?</button>
+                <button class="option-btn" onclick="answer('ca8',this,2)">C. Was the defendant the "last wrongdoer" before the harm?</button>
+                <button class="option-btn" onclick="answer('ca8',this,3)">D. Did the defendant have direct physical contact with the victim?</button>
+            </div>
+            <div class="explanation" id="exp-ca8">
+                <strong>A is correct.</strong> The MPC replaces the common law's foreseeability/intervening cause framework with a simpler test: Was the actual result "too remote or accidental in its occurrence to have a just bearing on the actor's liability or on the gravity of his offense"? In practice, this asks: was the result <strong>within the risk</strong> that the defendant created? If yes → proximate cause. If the result is bizarre, freakish, or totally unrelated to the risk → no proximate cause.
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== PRIMA FACIE CASE (6 questions) ==================== -->
+    <div class="quiz-section" id="section-prima-facie">
+        <div class="section-header">
+            <h2>Government's Prima Facie Case</h2>
+            <p>Putting it all together: actus reus + mens rea + causation + concurrence. Herbert's framework.</p>
+            <div class="progress-mini"><div class="progress-mini-fill" id="progress-prima-facie" style="width:0%"></div></div>
+        </div>
+
+        <div class="question-card" id="q-pf1">
+            <div class="q-number">Prima Facie Q1</div>
+            <div class="q-text">The government's prima facie case for any crime requires proof of which elements?</div>
+            <div class="options">
+                <button class="option-btn" onclick="answer('pf1',this,0)">A. Actus reus, mens rea, and motive</button>
+                <button class="option-btn" onclick="answer('pf1',this,1)">B. Actus reus, mens rea, causation (for result crimes), and concurrence</button>
+                <button class="option-btn" onclick="answer('pf1',this,2)">C. Mens rea and social harm only</button>
+                <button class="option-btn" onclick="answer('pf1',this,3)">D. Whatever elements the prosecutor chooses to present</button>
+            </div>
+            <div class="explanation" id="exp-pf1">
+                <strong>B is correct.</strong> The government must prove: (1) <strong>Actus reus</strong> — voluntary act or omission causing social harm; (2) <strong>Mens rea</strong> — the required mental state; (3) <strong>Causation</strong> — but-for AND proximate cause (for result crimes); (4) <strong>Concurrence</strong> — mens rea must exist AT THE TIME of the actus reus. Motive is NOT an element — it may be relevant but never required.
+                <div class="herbert-tip">On the exam, analyze EACH element separately and in order. This is your roadmap for every criminal law essay answer.</div>
+            </div>
+        </div>
+
+        <div class="question-card" id="q-pf2">
+            <div class="q-number">Prima Facie Q2</div>
+            <div class="q-text">The concurrence principle requires:</div>
+            <div class="options">
+                <button class="option-btn" onclick="answer('pf2',this,0)">A. The defendant must confess to having the required mental state</button>
+                <button class="option-btn" onclick="answer('pf2',this,1)">B. The mens rea must occur BEFORE the actus reus</button>
+                <button class="option-btn" onclick="answer('pf2',this,2)">C. The mens rea must exist at the same time as the actus reus — the guilty mind must accompany the guilty act</button>
+                <button class="option-btn" onclick="answer('pf2',this,3)">D. Multiple witnesses must concur on the defendant's guilt</button>
+            </div>
+            <div class="explanation" id="exp-pf2">
+                <strong>C is correct.</strong> Concurrence (or "temporal concurrence") means the mens rea must ACCOMPANY the actus reus — they must exist simultaneously. Classic exam trap: D plans to kill V on Monday, changes his mind, but then accidentally runs over V on Tuesday. No concurrence — the intent (Monday) didn't exist at the time of the act (Tuesday).
+            </div>
+        </div>
+
+        <div class="question-card" id="q-pf3">
+            <div class="q-number">Prima Facie Q3</div>
+            <div class="q-hypo">D plans to kill her husband. She puts rat poison in his coffee on Monday morning. On Sunday night (before the poisoning), her husband coincidentally dies of a heart attack in his sleep.</div>
+            <div class="q-text">Which element of the prima facie case is missing?</div>
+            <div class="options">
+                <button class="option-btn" onclick="answer('pf3',this,0)">A. Actus reus — she never actually poisoned him</button>
+                <button class="option-btn" onclick="answer('pf3',this,1)">B. Mens rea — she didn't intend for him to die of a heart attack</button>
+                <button class="option-btn" onclick="answer('pf3',this,2)">C. Causation — her act was not the but-for cause of his death</button>
+                <button class="option-btn" onclick="answer('pf3',this,3)">D. Concurrence — her intent existed but the death preceded her act</button>
+            </div>
+            <div class="explanation" id="exp-pf3">
+                <strong>C (and arguably A) is correct.</strong> The husband died before she even committed the act. There's no actus reus (she hadn't poisoned him yet when he died) and no causation (her conduct didn't cause his death — he died of natural causes before she acted). She could potentially be charged with attempted murder if she had taken substantial steps toward the poisoning, but NOT murder.
+            </div>
+        </div>
+
+        <div class="question-card" id="q-pf4">
+            <div class="q-number">Prima Facie Q4</div>
+            <div class="q-text">What is the standard of proof the government must meet to establish the prima facie case?</div>
+            <div class="options">
+                <button class="option-btn" onclick="answer('pf4',this,0)">A. Preponderance of the evidence</button>
+                <button class="option-btn" onclick="answer('pf4',this,1)">B. Clear and convincing evidence</button>
+                <button class="option-btn" onclick="answer('pf4',this,2)">C. Beyond a reasonable doubt</button>
+                <button class="option-btn" onclick="answer('pf4',this,3)">D. Probable cause</button>
+            </div>
+            <div class="explanation" id="exp-pf4">
+                <strong>C is correct.</strong> The prosecution must prove EVERY element of the prima facie case <strong>beyond a reasonable doubt</strong>. This is constitutionally required under <em>In re Winship</em> (1970). If the prosecution fails on even ONE element, the defendant must be acquitted. This is the highest standard of proof in the legal system.
+            </div>
+        </div>
+
+        <div class="question-card" id="q-pf5">
+            <div class="q-number">Prima Facie Q5</div>
+            <div class="q-text">Causation is only an element of the prima facie case for which type of crime?</div>
+            <div class="options">
+                <button class="option-btn" onclick="answer('pf5',this,0)">A. All crimes</button>
+                <button class="option-btn" onclick="answer('pf5',this,1)">B. Result crimes — where the statute requires a particular outcome (like death or injury)</button>
+                <button class="option-btn" onclick="answer('pf5',this,2)">C. Conduct crimes only</button>
+                <button class="option-btn" onclick="answer('pf5',this,3)">D. Only felonies</button>
+            </div>
+            <div class="explanation" id="exp-pf5">
+                <strong>B is correct.</strong> Causation is only relevant for <strong>result crimes</strong> — crimes defined by a required outcome (e.g., homicide requires death, battery requires bodily injury). For <strong>conduct crimes</strong> (e.g., DUI, perjury), the crime is complete when the prohibited conduct occurs regardless of any result, so causation is not an element.
+            </div>
+        </div>
+
+        <div class="question-card" id="q-pf6">
+            <div class="q-number">Prima Facie Q6 <span class="q-tag govt">Gov't Prima Facie</span></div>
+            <div class="q-hypo">On Herbert's exam, you get this fact pattern: D, angry at V, picks up a rock and throws it at V's head, killing V instantly.</div>
+            <div class="q-text">What is the correct ORDER to analyze the government's prima facie case?</div>
+            <div class="options">
+                <button class="option-btn" onclick="answer('pf6',this,0)">A. Mens rea → Actus reus → Causation → Defenses</button>
+                <button class="option-btn" onclick="answer('pf6',this,1)">B. Actus reus (voluntary act + omission) → Mens rea → Causation (but-for + proximate) → Concurrence → then Defenses if applicable</button>
+                <button class="option-btn" onclick="answer('pf6',this,2)">C. Defenses first, then elements</button>
+                <button class="option-btn" onclick="answer('pf6',this,3)">D. Just identify the crime and state the conclusion</button>
+            </div>
+            <div class="explanation" id="exp-pf6">
+                <strong>B is correct.</strong> Herbert's framework: (1) <strong>Actus reus</strong> — address BOTH voluntary act AND omission; (2) <strong>Mens rea</strong> — identify the required mental state and apply it; (3) <strong>Causation</strong> — but-for cause THEN proximate cause (with intervening cause analysis if needed); (4) <strong>Concurrence</strong> — confirm mens rea existed at time of act. THEN and only then do you address defenses. This order is your exam template.
+                <div class="herbert-tip">Follow this order EVERY time. Herbert rewards structure. Even if one element is obvious, address it — a quick sentence is enough.</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== FOUNDATIONS (5 questions) ==================== -->
+    <div class="quiz-section" id="section-foundations">
+        <div class="section-header">
+            <h2>General Foundations — Ch. 1-3, 7</h2>
+            <p>Punishment theories, legality, constitutional limits, burden of proof.</p>
+            <div class="progress-mini"><div class="progress-mini-fill" id="progress-foundations" style="width:0%"></div></div>
+        </div>
+
+        <div class="question-card" id="q-fo1">
+            <div class="q-number">Foundations Q1</div>
+            <div class="q-text">Which punishment theory justifies punishment because the offender DESERVES it — they made a free choice to do wrong?</div>
+            <div class="options">
+                <button class="option-btn" onclick="answer('fo1',this,0)">A. Deterrence</button>
+                <button class="option-btn" onclick="answer('fo1',this,1)">B. Incapacitation</button>
+                <button class="option-btn" onclick="answer('fo1',this,2)">C. Retribution</button>
+                <button class="option-btn" onclick="answer('fo1',this,3)">D. Rehabilitation</button>
+            </div>
+            <div class="explanation" id="exp-fo1">
+                <strong>C is correct.</strong> <strong>Retribution</strong> = backward-looking; punishment is deserved because of the moral wrong committed. <strong>Deterrence</strong> = forward-looking; punishment prevents future crime (specific deterrence = this defendant; general deterrence = society). <strong>Incapacitation</strong> = removing the offender from society to prevent future harm. <strong>Rehabilitation</strong> = reforming the offender.
+            </div>
+        </div>
+
+        <div class="question-card" id="q-fo2">
+            <div class="q-number">Foundations Q2</div>
+            <div class="q-text">The principle of legality requires:</div>
+            <div class="options">
+                <button class="option-btn" onclick="answer('fo2',this,0)">A. All crimes be codified in the Constitution</button>
+                <button class="option-btn" onclick="answer('fo2',this,1)">B. No crime without law — a person cannot be punished for conduct that was not defined as criminal before they acted</button>
+                <button class="option-btn" onclick="answer('fo2',this,2)">C. Judges may create new crimes based on community standards</button>
+                <button class="option-btn" onclick="answer('fo2',this,3)">D. The legislature can criminalize conduct retroactively if the conduct was immoral</button>
+            </div>
+            <div class="explanation" id="exp-fo2">
+                <strong>B is correct.</strong> The legality principle (<em>nullum crimen sine lege</em>) has three corollaries: (1) no retroactive criminal laws (ex post facto prohibition); (2) criminal statutes must not be vague; (3) criminal statutes should be strictly construed (rule of lenity). This protects fair notice and prevents arbitrary enforcement.
+            </div>
+        </div>
+
+        <div class="question-card" id="q-fo3">
+            <div class="q-number">Foundations Q3</div>
+            <div class="q-text">The rule of lenity provides that:</div>
+            <div class="options">
+                <button class="option-btn" onclick="answer('fo3',this,0)">A. Courts should always side with the prosecution in ambiguous cases</button>
+                <button class="option-btn" onclick="answer('fo3',this,1)">B. Ambiguous criminal statutes should be construed strictly — in favor of the defendant</button>
+                <button class="option-btn" onclick="answer('fo3',this,2)">C. Lenient sentences should be imposed for first-time offenders</button>
+                <button class="option-btn" onclick="answer('fo3',this,3)">D. The jury should be lenient when the defendant shows remorse</button>
+            </div>
+            <div class="explanation" id="exp-fo3">
+                <strong>B is correct.</strong> The rule of lenity is a canon of statutory construction: when a criminal statute is genuinely ambiguous, the ambiguity is resolved in favor of the defendant. This flows from the legality principle — if the legislature hasn't clearly criminalized conduct, the defendant should get the benefit of the doubt.
+            </div>
+        </div>
+
+        <div class="question-card" id="q-fo4">
+            <div class="q-number">Foundations Q4</div>
+            <div class="q-text">A statute that is so vague that a person of ordinary intelligence cannot understand what conduct is prohibited violates:</div>
+            <div class="options">
+                <button class="option-btn" onclick="answer('fo4',this,0)">A. The rule of lenity</button>
+                <button class="option-btn" onclick="answer('fo4',this,1)">B. The Due Process Clause — void for vagueness doctrine</button>
+                <button class="option-btn" onclick="answer('fo4',this,2)">C. The Equal Protection Clause</button>
+                <button class="option-btn" onclick="answer('fo4',this,3)">D. The Eighth Amendment prohibition on cruel and unusual punishment</button>
+            </div>
+            <div class="explanation" id="exp-fo4">
+                <strong>B is correct.</strong> The void-for-vagueness doctrine (rooted in the Due Process Clause) strikes down criminal statutes that: (1) fail to give fair notice of what conduct is prohibited, and (2) encourage arbitrary or discriminatory enforcement. If a reasonable person can't tell what's criminal, the statute is unconstitutionally vague.
+            </div>
+        </div>
+
+        <div class="question-card" id="q-fo5">
+            <div class="q-number">Foundations Q5</div>
+            <div class="q-text">In re Winship established that:</div>
+            <div class="options">
+                <button class="option-btn" onclick="answer('fo5',this,0)">A. Juveniles cannot be tried as adults</button>
+                <button class="option-btn" onclick="answer('fo5',this,1)">B. The prosecution must prove every element of a crime beyond a reasonable doubt as a matter of due process</button>
+                <button class="option-btn" onclick="answer('fo5',this,2)">C. Defendants have a right to a speedy trial</button>
+                <button class="option-btn" onclick="answer('fo5',this,3)">D. Circumstantial evidence is insufficient for conviction</button>
+            </div>
+            <div class="explanation" id="exp-fo5">
+                <strong>B is correct.</strong> <em>In re Winship</em> (1970) held that the Due Process Clause requires proof beyond a reasonable doubt of <strong>every fact necessary to constitute the crime charged</strong>. This applies to every element of the government's prima facie case.
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== HOMICIDE (8 questions) ==================== -->
+    <div class="quiz-section" id="section-homicide">
+        <div class="section-header">
+            <h2>Homicide — Ch. 8</h2>
+            <p>The full homicide ladder: 1st degree → 2nd degree → voluntary manslaughter → involuntary manslaughter + felony murder.</p>
+            <div class="progress-mini"><div class="progress-mini-fill" id="progress-homicide" style="width:0%"></div></div>
+        </div>
+
+        <div class="question-card" id="q-ho1">
+            <div class="q-number">Homicide Q1</div>
+            <div class="q-text">First-degree murder requires proof of:</div>
+            <div class="options">
+                <button class="option-btn" onclick="answer('ho1',this,0)">A. Recklessness + social harm</button>
+                <button class="option-btn" onclick="answer('ho1',this,1)">B. Premeditation AND deliberation — a conscious decision to kill, made coolly and after reflection</button>
+                <button class="option-btn" onclick="answer('ho1',this,2)">C. Heat of passion killing</button>
+                <button class="option-btn" onclick="answer('ho1',this,3)">D. Any intentional killing, regardless of planning</button>
+            </div>
+            <div class="explanation" id="exp-ho1">
+                <strong>B is correct.</strong> First-degree murder = willful (intent to kill) + premeditated (thought about it in advance) + deliberate (cool, dispassionate reflection). The key is quality of thought, not quantity of time — premeditation can occur in a moment, but it must be a true decision, not a spontaneous reaction.
+            </div>
+        </div>
+
+        <div class="question-card" id="q-ho2">
+            <div class="q-number">Homicide Q2</div>
+            <div class="q-text">"Depraved heart" murder (second-degree) involves:</div>
+            <div class="options">
+                <button class="option-btn" onclick="answer('ho2',this,0)">A. Intentional killing without premeditation</button>
+                <button class="option-btn" onclick="answer('ho2',this,1)">B. Killing during the commission of a felony</button>
+                <button class="option-btn" onclick="answer('ho2',this,2)">C. Extremely reckless conduct showing a wanton disregard for human life — acting with awareness of a very high risk of death</button>
+                <button class="option-btn" onclick="answer('ho2',this,3)">D. Negligent conduct resulting in death</button>
+            </div>
+            <div class="explanation" id="exp-ho2">
+                <strong>C is correct.</strong> Depraved heart murder = extreme recklessness. The actor doesn't necessarily intend to kill but engages in conduct so reckless, so dangerous, that it manifests a "depraved indifference to human life." Classic examples: shooting into an occupied building, driving 100mph through a school zone, playing Russian roulette. It's more than ordinary recklessness — it's recklessness so extreme it approaches intent.
+            </div>
+        </div>
+
+        <div class="question-card" id="q-ho3">
+            <div class="q-number">Homicide Q3</div>
+            <div class="q-text">Voluntary manslaughter is typically an intentional killing mitigated by:</div>
+            <div class="options">
+                <button class="option-btn" onclick="answer('ho3',this,0)">A. Intoxication</button>
+                <button class="option-btn" onclick="answer('ho3',this,1)">B. Adequate provocation / heat of passion — the defendant was provoked in a way that would cause a reasonable person to lose self-control</button>
+                <button class="option-btn" onclick="answer('ho3',this,2)">C. Self-defense</button>
+                <button class="option-btn" onclick="answer('ho3',this,3)">D. Accident</button>
+            </div>
+            <div class="explanation" id="exp-ho3">
+                <strong>B is correct.</strong> Voluntary manslaughter = an intentional killing committed in the "heat of passion" after "adequate provocation." Four requirements: (1) adequate provocation (would provoke a reasonable person); (2) actual provocation (defendant was actually provoked); (3) no adequate cooling time; (4) defendant did not actually cool off. If all four are met, murder is reduced to voluntary manslaughter. Self-defense is a complete defense, not a mitigation.
+            </div>
+        </div>
+
+        <div class="question-card" id="q-ho4">
+            <div class="q-number">Homicide Q4</div>
+            <div class="q-hypo">D catches his spouse in bed with another person and immediately grabs a gun and kills the spouse's lover.</div>
+            <div class="q-text">Under the common law, this is most likely:</div>
+            <div class="options">
+                <button class="option-btn" onclick="answer('ho4',this,0)">A. First-degree murder — he chose to pick up the gun</button>
+                <button class="option-btn" onclick="answer('ho4',this,1)">B. Voluntary manslaughter — classic adequate provocation / heat of passion</button>
+                <button class="option-btn" onclick="answer('ho4',this,2)">C. Involuntary manslaughter — no intent to kill</button>
+                <button class="option-btn" onclick="answer('ho4',this,3)">D. Justifiable homicide</button>
+            </div>
+            <div class="explanation" id="exp-ho4">
+                <strong>B is correct.</strong> Catching a spouse in the act of adultery is the classic example of adequate provocation under common law. The killing was intentional (grabbing a gun, shooting), but the provocation + heat of passion + no cooling time reduces it from murder to voluntary manslaughter. Note: the modern trend and MPC take a broader view of what constitutes provocation through the "extreme mental or emotional disturbance" test.
+            </div>
+        </div>
+
+        <div class="question-card" id="q-ho5">
+            <div class="q-number">Homicide Q5</div>
+            <div class="q-text">Involuntary manslaughter is a killing caused by:</div>
+            <div class="options">
+                <button class="option-btn" onclick="answer('ho5',this,0)">A. Criminal negligence (or recklessness, in some jurisdictions) — an unintentional killing from conduct that creates an unreasonable risk of death</button>
+                <button class="option-btn" onclick="answer('ho5',this,1)">B. Premeditated action taken to protect oneself</button>
+                <button class="option-btn" onclick="answer('ho5',this,2)">C. An intentional killing after adequate provocation</button>
+                <button class="option-btn" onclick="answer('ho5',this,3)">D. Any killing during the commission of a felony</button>
+            </div>
+            <div class="explanation" id="exp-ho5">
+                <strong>A is correct.</strong> Involuntary manslaughter = unintentional killing resulting from criminal negligence (or sometimes recklessness, depending on the jurisdiction). It sits at the bottom of the homicide ladder. Also includes "misdemeanor-manslaughter" — a death caused during the commission of a misdemeanor or non-inherently-dangerous felony.
+            </div>
+        </div>
+
+        <div class="question-card" id="q-ho6">
+            <div class="q-number">Homicide Q6</div>
+            <div class="q-text">The felony murder rule provides that:</div>
+            <div class="options">
+                <button class="option-btn" onclick="answer('ho6',this,0)">A. Any death during ANY felony is first-degree murder</button>
+                <button class="option-btn" onclick="answer('ho6',this,1)">B. A killing during an inherently dangerous felony is murder, even if the killing was unintentional — the intent to commit the felony substitutes for the intent to kill</button>
+                <button class="option-btn" onclick="answer('ho6',this,2)">C. Only the person who actually kills is liable for felony murder</button>
+                <button class="option-btn" onclick="answer('ho6',this,3)">D. Felony murder only applies to crimes against persons, not property crimes</button>
+            </div>
+            <div class="explanation" id="exp-ho6">
+                <strong>B is correct.</strong> Felony murder: if someone dies during the commission of an inherently dangerous felony (traditionally: BARRK — burglary, arson, rape, robbery, kidnapping), the felons are guilty of murder even if the death was accidental. The intent to commit the underlying felony is "transferred" to the killing. Limitations include: the inherently dangerous felony requirement, the merger doctrine, and the res gestae (during and in furtherance of) requirement.
+            </div>
+        </div>
+
+        <div class="question-card" id="q-ho7">
+            <div class="q-number">Homicide Q7</div>
+            <div class="q-text">The merger doctrine limits felony murder by providing that:</div>
+            <div class="options">
+                <button class="option-btn" onclick="answer('ho7',this,0)">A. Two felonies committed simultaneously merge into one count</button>
+                <button class="option-btn" onclick="answer('ho7',this,1)">B. If the underlying felony is an integral part of the homicide (like assault), it "merges" with the killing and cannot serve as the predicate felony for felony murder</button>
+                <button class="option-btn" onclick="answer('ho7',this,2)">C. Multiple defendants' liability merges into one charge</button>
+                <button class="option-btn" onclick="answer('ho7',this,3)">D. State and federal felony murder charges must merge</button>
+            </div>
+            <div class="explanation" id="exp-ho7">
+                <strong>B is correct.</strong> The merger doctrine prevents the felony murder rule from swallowing all intentional killings. If the only underlying felony is an assault that resulted in death, the assault "merges" into the homicide — otherwise, every killing could be felony murder (since every murder involves an assault). The predicate felony must be independent of the killing itself.
+            </div>
+        </div>
+
+        <div class="question-card" id="q-ho8">
+            <div class="q-number">Homicide Q8</div>
+            <div class="q-text">Place these homicides in order from MOST serious to LEAST serious:</div>
+            <div class="options">
+                <button class="option-btn" onclick="answer('ho8',this,0)">A. Voluntary manslaughter → 1st degree murder → 2nd degree murder → involuntary manslaughter</button>
+                <button class="option-btn" onclick="answer('ho8',this,1)">B. 1st degree murder → 2nd degree murder → voluntary manslaughter → involuntary manslaughter</button>
+                <button class="option-btn" onclick="answer('ho8',this,2)">C. 2nd degree murder → 1st degree murder → involuntary manslaughter → voluntary manslaughter</button>
+                <button class="option-btn" onclick="answer('ho8',this,3)">D. 1st degree murder → voluntary manslaughter → 2nd degree murder → involuntary manslaughter</button>
+            </div>
+            <div class="explanation" id="exp-ho8">
+                <strong>B is correct.</strong> The homicide ladder from most to least serious: <strong>1st degree murder</strong> (premeditated + deliberate) → <strong>2nd degree murder</strong> (intent to kill without premeditation, or depraved heart, or felony murder) → <strong>Voluntary manslaughter</strong> (intentional killing mitigated by heat of passion) → <strong>Involuntary manslaughter</strong> (unintentional killing from criminal negligence). Memorize this ladder — on the exam, always start at the top and work down.
+                <div class="herbert-tip">Herbert wants you to analyze from the top of the ladder down. Start with 1st degree and explain why each level does or doesn't apply before settling on the correct charge.</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== DEFENSES (7 questions) ==================== -->
+    <div class="quiz-section" id="section-defenses">
+        <div class="section-header">
+            <h2>Defenses — Ch. 15-17, 20</h2>
+            <p>Self-defense, necessity, duress, intoxication. Justification vs. excuse.</p>
+            <div class="progress-mini"><div class="progress-mini-fill" id="progress-defenses" style="width:0%"></div></div>
+        </div>
+
+        <div class="question-card" id="q-de1">
+            <div class="q-number">Defenses Q1</div>
+            <div class="q-text">What is the key difference between a justification defense and an excuse defense?</div>
+            <div class="options">
+                <button class="option-btn" onclick="answer('de1',this,0)">A. Justifications are only for violent crimes; excuses are for property crimes</button>
+                <button class="option-btn" onclick="answer('de1',this,1)">B. Justification = the act was right/permissible under the circumstances; Excuse = the act was wrong, but the actor is not blameworthy</button>
+                <button class="option-btn" onclick="answer('de1',this,2)">C. Justifications are statutory; excuses are common law only</button>
+                <button class="option-btn" onclick="answer('de1',this,3)">D. There is no practical difference — both result in acquittal</button>
+            </div>
+            <div class="explanation" id="exp-de1">
+                <strong>B is correct.</strong> <strong>Justification</strong>: society says the defendant's conduct was the right thing to do (or at least permissible) — e.g., self-defense, necessity. The ACT is not wrongful. <strong>Excuse</strong>: society acknowledges the act was wrong, but the defendant is not morally blameworthy — e.g., insanity, duress, involuntary intoxication. The ACTOR is not culpable. Both result in acquittal, but the moral reasoning differs.
+            </div>
+        </div>
+
+        <div class="question-card" id="q-de2">
+            <div class="q-number">Defenses Q2</div>
+            <div class="q-text">Self-defense requires the defendant to have:</div>
+            <div class="options">
+                <button class="option-btn" onclick="answer('de2',this,0)">A. An actual threat — the attacker must truly intend harm</button>
+                <button class="option-btn" onclick="answer('de2',this,1)">B. A reasonable belief of an imminent threat of unlawful force, and the force used must be proportional</button>
+                <button class="option-btn" onclick="answer('de2',this,2)">C. A duty to retreat before using any force</button>
+                <button class="option-btn" onclick="answer('de2',this,3)">D. Prior authorization from law enforcement</button>
+            </div>
+            <div class="explanation" id="exp-de2">
+                <strong>B is correct.</strong> Self-defense elements: (1) reasonable belief (2) of an imminent (3) threat of unlawful force, and (4) the responsive force must be proportional (can't use deadly force against non-deadly force). Note: it's a REASONABLE BELIEF — the threat doesn't have to be real, just reasonably perceived. And the threat must be IMMINENT — not past or future.
+            </div>
+        </div>
+
+        <div class="question-card" id="q-de3">
+            <div class="q-number">Defenses Q3</div>
+            <div class="q-text">Under the retreat rule (common law majority), a defendant must retreat before using deadly force EXCEPT:</div>
+            <div class="options">
+                <button class="option-btn" onclick="answer('de3',this,0)">A. When in their own home (castle doctrine)</button>
+                <button class="option-btn" onclick="answer('de3',this,1)">B. When attacked by a stranger</button>
+                <button class="option-btn" onclick="answer('de3',this,2)">C. When the attacker is unarmed</button>
+                <button class="option-btn" onclick="answer('de3',this,3)">D. When retreat would be embarrassing</button>
+            </div>
+            <div class="explanation" id="exp-de3">
+                <strong>A is correct.</strong> The castle doctrine: there is NO duty to retreat when you are in your own home. You can "stand your ground" in your castle. Outside the home, the majority common law rule requires retreat if it can be done safely before resorting to deadly force. Stand-your-ground states eliminate the duty to retreat entirely, even outside the home.
+            </div>
+        </div>
+
+        <div class="question-card" id="q-de4">
+            <div class="q-number">Defenses Q4</div>
+            <div class="q-text">Imperfect self-defense applies when:</div>
+            <div class="options">
+                <button class="option-btn" onclick="answer('de4',this,0)">A. The defendant's belief in the threat was genuine but UNREASONABLE — it reduces murder to voluntary manslaughter</button>
+                <button class="option-btn" onclick="answer('de4',this,1)">B. The defendant used disproportionate force but wins anyway</button>
+                <button class="option-btn" onclick="answer('de4',this,2)">C. The defendant successfully defended themselves but was injured</button>
+                <button class="option-btn" onclick="answer('de4',this,3)">D. The defendant was the initial aggressor but retreated</button>
+            </div>
+            <div class="explanation" id="exp-de4">
+                <strong>A is correct.</strong> Imperfect self-defense: D genuinely believed deadly force was necessary, but that belief was UNREASONABLE (or D used excessive force, or the threat wasn't actually imminent). It's not a complete defense — it doesn't result in acquittal. Instead, it <strong>reduces murder to voluntary manslaughter</strong>. This is a partial defense / mitigating doctrine.
+            </div>
+        </div>
+
+        <div class="question-card" id="q-de5">
+            <div class="q-number">Defenses Q5</div>
+            <div class="q-text">How do you distinguish necessity from duress?</div>
+            <div class="options">
+                <button class="option-btn" onclick="answer('de5',this,0)">A. They are the same defense with different names</button>
+                <button class="option-btn" onclick="answer('de5',this,1)">B. Necessity = choice of lesser evil from natural/non-human forces; Duress = coercion by another PERSON threatening imminent death or serious bodily harm</button>
+                <button class="option-btn" onclick="answer('de5',this,2)">C. Necessity applies to felonies; duress applies to misdemeanors</button>
+                <button class="option-btn" onclick="answer('de5',this,3)">D. Necessity requires retreat; duress does not</button>
+            </div>
+            <div class="explanation" id="exp-de5">
+                <strong>B is correct.</strong> <strong>Necessity</strong> (justification): D chooses the lesser evil when faced with a natural threat or circumstances beyond anyone's control — e.g., breaking into a cabin during a blizzard. <strong>Duress</strong> (excuse): another PERSON threatens D with imminent death/serious bodily harm unless D commits a crime. Key limitation: duress is traditionally NOT a defense to murder (you can't kill an innocent person even if someone threatens to kill you).
+                <div class="herbert-tip">On the exam, always identify whether the threat is from nature (necessity) or a human (duress). This determines which defense framework to apply.</div>
+            </div>
+        </div>
+
+        <div class="question-card" id="q-de6">
+            <div class="q-number">Defenses Q6</div>
+            <div class="q-text">Under MPC §2.08, voluntary intoxication:</div>
+            <div class="options">
+                <button class="option-btn" onclick="answer('de6',this,0)">A. Is a complete defense to all crimes</button>
+                <button class="option-btn" onclick="answer('de6',this,1)">B. Can negate purpose or knowledge, but recklessness is established if the defendant WOULD have been aware of the risk had they been sober</button>
+                <button class="option-btn" onclick="answer('de6',this,2)">C. Only applies if the defendant was unknowingly drugged</button>
+                <button class="option-btn" onclick="answer('de6',this,3)">D. Is never relevant to any defense</button>
+            </div>
+            <div class="explanation" id="exp-de6">
+                <strong>B is correct.</strong> MPC §2.08: voluntary intoxication can negate purpose or knowledge (the two highest mental states). BUT it CANNOT negate recklessness — the MPC says that unawareness of a risk caused by self-induced intoxication is treated as recklessness (i.e., if D would have been aware of the risk while sober, recklessness is established). Involuntary intoxication gets full defense treatment.
+                <div class="herbert-tip">This is a Herbert favorite. The formula: drunk + would have known if sober = reckless. Intoxication is NOT an excuse for reckless crimes.</div>
+            </div>
+        </div>
+
+        <div class="question-card" id="q-de7">
+            <div class="q-number">Defenses Q7</div>
+            <div class="q-hypo">D, while severely intoxicated, breaks into V's house thinking it's his own and falls asleep on the couch. He is charged with burglary (breaking and entering with intent to commit a felony therein).</div>
+            <div class="q-text">Can voluntary intoxication be a defense?</div>
+            <div class="options">
+                <button class="option-btn" onclick="answer('de7',this,0)">A. No — voluntary intoxication is never a defense</button>
+                <button class="option-btn" onclick="answer('de7',this,1)">B. Yes — burglary requires specific intent (intent to commit a felony therein), and intoxication negated his ability to form that specific intent</button>
+                <button class="option-btn" onclick="answer('de7',this,2)">C. Yes, but only if he can prove he was involuntarily intoxicated</button>
+                <button class="option-btn" onclick="answer('de7',this,3)">D. No — he still broke into the house regardless of intent</button>
+            </div>
+            <div class="explanation" id="exp-de7">
+                <strong>B is correct.</strong> Burglary is a specific intent crime (requires intent to commit a felony inside). Voluntary intoxication CAN negate specific intent. If D was so intoxicated he genuinely believed it was his own house and had no intent to commit a felony, the specific intent element is not met. He might still be guilty of trespass (general intent) or criminal mischief, but not burglary.
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== INCHOATE/THEFT (6 questions) ==================== -->
+    <div class="quiz-section" id="section-inchoate">
+        <div class="section-header">
+            <h2>Inchoate Crimes & Theft — Ch. 10-11</h2>
+            <p>Attempt, theft offenses (larceny, embezzlement, false pretenses).</p>
+            <div class="progress-mini"><div class="progress-mini-fill" id="progress-inchoate" style="width:0%"></div></div>
+        </div>
+
+        <div class="question-card" id="q-in1">
+            <div class="q-number">Inchoate Q1</div>
+            <div class="q-text">Criminal attempt requires:</div>
+            <div class="options">
+                <button class="option-btn" onclick="answer('in1',this,0)">A. Completing the crime but failing to achieve the desired result</button>
+                <button class="option-btn" onclick="answer('in1',this,1)">B. Specific intent to commit the target crime + a substantial step beyond mere preparation</button>
+                <button class="option-btn" onclick="answer('in1',this,2)">C. General intent + any act in furtherance of the crime</button>
+                <button class="option-btn" onclick="answer('in1',this,3)">D. An agreement between two or more persons to commit a crime</button>
+            </div>
+            <div class="explanation" id="exp-in1">
+                <strong>B is correct.</strong> Attempt = (1) <strong>specific intent</strong> to commit the target crime (even if the target crime is general intent), + (2) an act that goes beyond <strong>mere preparation</strong>. Under the MPC, this is a "substantial step" that strongly corroborates criminal purpose. D in answer choice D describes conspiracy, not attempt.
+            </div>
+        </div>
+
+        <div class="question-card" id="q-in2">
+            <div class="q-number">Inchoate Q2</div>
+            <div class="q-text">Under the MPC's "substantial step" test for attempt, which of the following would likely qualify?</div>
+            <div class="options">
+                <button class="option-btn" onclick="answer('in2',this,0)">A. Thinking about robbing a bank</button>
+                <button class="option-btn" onclick="answer('in2',this,1)">B. Telling a friend you plan to rob a bank</button>
+                <button class="option-btn" onclick="answer('in2',this,2)">C. Buying a ski mask, studying the bank's layout, and parking outside with a weapon</button>
+                <button class="option-btn" onclick="answer('in2',this,3)">D. Researching banks online</button>
+            </div>
+            <div class="explanation" id="exp-in2">
+                <strong>C is correct.</strong> The MPC's substantial step must be "strongly corroborative of the actor's criminal purpose." Buying a disguise, casing the location, and arriving armed goes well beyond preparation — it demonstrates clear criminal intent through action. Mere thoughts (A), words (B), and research (D) are preparatory only.
+            </div>
+        </div>
+
+        <div class="question-card" id="q-in3">
+            <div class="q-number">Inchoate Q3</div>
+            <div class="q-text">Factual impossibility is:</div>
+            <div class="options">
+                <button class="option-btn" onclick="answer('in3',this,0)">A. A complete defense to attempt</button>
+                <button class="option-btn" onclick="answer('in3',this,1)">B. NOT a defense — if D intended to commit the crime and took a substantial step, the fact that completion was impossible doesn't matter</button>
+                <button class="option-btn" onclick="answer('in3',this,2)">C. Only a defense under the MPC, not common law</button>
+                <button class="option-btn" onclick="answer('in3',this,3)">D. The same as legal impossibility</button>
+            </div>
+            <div class="explanation" id="exp-in3">
+                <strong>B is correct.</strong> Factual impossibility = D tries to commit the crime but can't because of some factual circumstance (e.g., pickpocketing an empty pocket, shooting at an empty bed thinking victim is sleeping). This is NOT a defense — D had the mens rea + took a substantial step. Legal impossibility (D's conduct is not actually a crime, even though D thinks it is) IS traditionally a defense.
+            </div>
+        </div>
+
+        <div class="question-card" id="q-in4">
+            <div class="q-number">Inchoate Q4</div>
+            <div class="q-text">Larceny requires:</div>
+            <div class="options">
+                <button class="option-btn" onclick="answer('in4',this,0)">A. A trespassory taking and carrying away of the personal property of another with the intent to permanently deprive</button>
+                <button class="option-btn" onclick="answer('in4',this,1)">B. Obtaining title to property by fraud or misrepresentation</button>
+                <button class="option-btn" onclick="answer('in4',this,2)">C. Converting property you lawfully possess to your own use</button>
+                <button class="option-btn" onclick="answer('in4',this,3)">D. Any taking of property without permission</button>
+            </div>
+            <div class="explanation" id="exp-in4">
+                <strong>A is correct.</strong> Larceny = <strong>trespassory</strong> (without consent/right) <strong>taking and carrying away</strong> (caption and asportation) of the <strong>personal property of another</strong> with <strong>intent to permanently deprive</strong>. B describes false pretenses. C describes embezzlement. The distinctions matter — they're different crimes.
+            </div>
+        </div>
+
+        <div class="question-card" id="q-in5">
+            <div class="q-number">Inchoate Q5</div>
+            <div class="q-text">How does embezzlement differ from larceny?</div>
+            <div class="options">
+                <button class="option-btn" onclick="answer('in5',this,0)">A. Embezzlement involves violence; larceny does not</button>
+                <button class="option-btn" onclick="answer('in5',this,1)">B. In embezzlement, D already has LAWFUL possession of the property and then converts it — there is no trespassory taking</button>
+                <button class="option-btn" onclick="answer('in5',this,2)">C. Embezzlement only applies to money; larceny applies to all property</button>
+                <button class="option-btn" onclick="answer('in5',this,3)">D. They are the same crime in different jurisdictions</button>
+            </div>
+            <div class="explanation" id="exp-in5">
+                <strong>B is correct.</strong> The key distinction: in <strong>larceny</strong>, D takes property they have NO right to possess (trespassory taking). In <strong>embezzlement</strong>, D already has lawful possession (e.g., a bank teller, an employee managing funds) and then fraudulently converts the property to their own use. No trespassory taking needed because the possession was initially lawful.
+            </div>
+        </div>
+
+        <div class="question-card" id="q-in6">
+            <div class="q-number">Inchoate Q6</div>
+            <div class="q-text">False pretenses differs from larceny because in false pretenses:</div>
+            <div class="options">
+                <button class="option-btn" onclick="answer('in6',this,0)">A. The victim voluntarily transfers TITLE (ownership) to the defendant based on the defendant's false representation of a material fact</button>
+                <button class="option-btn" onclick="answer('in6',this,1)">B. The defendant uses force to take the property</button>
+                <button class="option-btn" onclick="answer('in6',this,2)">C. The property is real estate, not personal property</button>
+                <button class="option-btn" onclick="answer('in6',this,3)">D. The defendant intends to return the property later</button>
+            </div>
+            <div class="explanation" id="exp-in6">
+                <strong>A is correct.</strong> False pretenses = obtaining TITLE (not just possession) through a knowing false representation of a material PAST or PRESENT fact, with intent to defraud. The victim voluntarily hands over ownership based on the lie. Compare: larceny = no consent (trespassory taking); embezzlement = lawful possession converted; false pretenses = consent obtained by fraud, with title transferring.
+                <div class="herbert-tip">The theft offense distinctions are: WHO had possession first and HOW did D get it? Trespassory taking = larceny. Lawful possession converted = embezzlement. Title by fraud = false pretenses.</div>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<script>
+    // State management
+    const state = {
+        answers: {},
+        score: 0,
+        total: 0,
+        streak: 0,
+        bestStreak: 0
+    };
+
+    const correctAnswers = {
+        ar1: 2, ar2: 0, ar3: 1, ar4: 2, ar5: 1, ar6: 1, ar7: 1, ar8: 2,
+        mr1: 1, mr2: 1, mr3: 1, mr4: 1, mr5: 1, mr6: 1, mr7: 2, mr8: 1, mr9: 1, mr10: 2,
+        ca1: 2, ca2: 1, ca3: 1, ca4: 1, ca5: 1, ca6: 1, ca7: 1, ca8: 0,
+        pf1: 1, pf2: 2, pf3: 2, pf4: 2, pf5: 1, pf6: 1,
+        fo1: 2, fo2: 1, fo3: 1, fo4: 1, fo5: 1,
+        ho1: 1, ho2: 2, ho3: 1, ho4: 1, ho5: 0, ho6: 1, ho7: 1, ho8: 1,
+        de1: 1, de2: 1, de3: 0, de4: 0, de5: 1, de6: 1, de7: 1,
+        in1: 1, in2: 2, in3: 1, in4: 0, in5: 1, in6: 0
+    };
+
+    const sections = ['actus-reus', 'mens-rea', 'causation', 'prima-facie', 'foundations', 'homicide', 'defenses', 'inchoate'];
+    const sectionCounts = {
+        'actus-reus': 8, 'mens-rea': 10, 'causation': 8, 'prima-facie': 6,
+        'foundations': 5, 'homicide': 8, 'defenses': 7, 'inchoate': 6
+    };
+
+    // Load saved state
+    function loadState() {
+        try {
+            const saved = JSON.parse(localStorage.getItem('crimQuizState') || '{}');
+            if (saved.answers) {
+                state.answers = saved.answers;
+                state.score = saved.score || 0;
+                state.total = saved.total || 0;
+                state.streak = saved.streak || 0;
+                state.bestStreak = saved.bestStreak || 0;
+
+                // Restore visual state for answered questions
+                Object.keys(saved.answers).forEach(qId => {
+                    const { selectedIdx, correct } = saved.answers[qId];
+                    const card = document.getElementById('q-' + qId);
+                    if (!card) return;
+                    const buttons = card.querySelectorAll('.option-btn');
+                    buttons.forEach((btn, idx) => {
+                        btn.classList.add('disabled');
+                        if (idx === selectedIdx) {
+                            btn.classList.add('selected', correct ? 'correct' : 'wrong');
+                        }
+                        if (idx === correctAnswers[qId] && !correct) {
+                            btn.classList.add('show-correct');
+                        }
+                    });
+                    card.classList.add(correct ? 'answered-correct' : 'answered-wrong');
+                    document.getElementById('exp-' + qId).classList.add('visible');
+                });
+            }
+        } catch (e) {}
+        updateDisplay();
+    }
+
+    function saveState() {
+        try {
+            localStorage.setItem('crimQuizState', JSON.stringify(state));
+        } catch (e) {}
+    }
+
+    function answer(qId, btn, idx) {
+        if (state.answers[qId]) return; // already answered
+
+        const correct = idx === correctAnswers[qId];
+        state.answers[qId] = { selectedIdx: idx, correct };
+        state.total++;
+
+        if (correct) {
+            state.score++;
+            state.streak++;
+            if (state.streak > state.bestStreak) state.bestStreak = state.streak;
+            btn.classList.add('selected', 'correct');
+        } else {
+            state.streak = 0;
+            btn.classList.add('selected', 'wrong');
+            // Show correct answer
+            const card = document.getElementById('q-' + qId);
+            card.querySelectorAll('.option-btn')[correctAnswers[qId]].classList.add('show-correct');
+        }
+
+        // Disable all buttons
+        const card = document.getElementById('q-' + qId);
+        card.querySelectorAll('.option-btn').forEach(b => b.classList.add('disabled'));
+        card.classList.add(correct ? 'answered-correct' : 'answered-wrong');
+
+        // Show explanation
+        document.getElementById('exp-' + qId).classList.add('visible');
+
+        updateDisplay();
+        saveState();
+    }
+
+    function updateDisplay() {
+        document.getElementById('score-display').textContent = `${state.score} / ${state.total} correct`;
+        document.getElementById('streak-display').textContent = `🔥 Streak: ${state.streak}` + (state.bestStreak > state.streak ? ` (Best: ${state.bestStreak})` : '');
+
+        // Update badges and progress bars
+        sections.forEach(sec => {
+            const prefix = sec === 'actus-reus' ? 'ar' : sec === 'mens-rea' ? 'mr' : sec === 'causation' ? 'ca' : sec === 'prima-facie' ? 'pf' : sec === 'foundations' ? 'fo' : sec === 'homicide' ? 'ho' : sec === 'defenses' ? 'de' : 'in';
+            let answered = 0;
+            const total = sectionCounts[sec];
+            for (let i = 1; i <= total; i++) {
+                if (state.answers[prefix + i]) answered++;
+            }
+            const badge = document.getElementById('badge-' + sec);
+            if (badge) badge.textContent = `${answered}/${total}`;
+            const progress = document.getElementById('progress-' + sec);
+            if (progress) progress.style.width = (answered / total * 100) + '%';
+        });
+    }
+
+    function switchSection(sec) {
+        document.querySelectorAll('.quiz-section').forEach(el => el.classList.remove('active'));
+        document.querySelectorAll('.tab-btn').forEach(el => el.classList.remove('active'));
+        document.getElementById('section-' + sec).classList.add('active');
+        // Find the right tab button
+        const tabs = document.querySelectorAll('.tab-btn');
+        tabs.forEach(t => {
+            if (t.textContent.toLowerCase().includes(sec.split('-')[0])) t.classList.add('active');
+        });
+    }
+
+    function jumpToNextUnanswered() {
+        for (const sec of sections) {
+            const prefix = sec === 'actus-reus' ? 'ar' : sec === 'mens-rea' ? 'mr' : sec === 'causation' ? 'ca' : sec === 'prima-facie' ? 'pf' : sec === 'foundations' ? 'fo' : sec === 'homicide' ? 'ho' : sec === 'defenses' ? 'de' : 'in';
+            for (let i = 1; i <= sectionCounts[sec]; i++) {
+                if (!state.answers[prefix + i]) {
+                    switchSection(sec);
+                    setTimeout(() => {
+                        document.getElementById('q-' + prefix + i).scrollIntoView({ behavior: 'smooth', block: 'center' });
+                    }, 100);
+                    return;
+                }
+            }
+        }
+        alert('🎉 You\'ve answered all 58 questions! Hit "Reset All" to try again.');
+    }
+
+    function resetAllQuizzes() {
+        if (!confirm('Reset all quiz progress? This cannot be undone.')) return;
+        state.answers = {};
+        state.score = 0;
+        state.total = 0;
+        state.streak = 0;
+        state.bestStreak = 0;
+        localStorage.removeItem('crimQuizState');
+
+        // Reset all visual states
+        document.querySelectorAll('.question-card').forEach(card => {
+            card.classList.remove('answered-correct', 'answered-wrong');
+        });
+        document.querySelectorAll('.option-btn').forEach(btn => {
+            btn.classList.remove('selected', 'correct', 'wrong', 'show-correct', 'disabled');
+        });
+        document.querySelectorAll('.explanation').forEach(exp => {
+            exp.classList.remove('visible');
+        });
+        updateDisplay();
+    }
+
+    // Pomodoro timer
+    let timerInterval = null;
+    let timerSeconds = 25 * 60;
+
+    function startTimer() {
+        if (timerInterval) return;
+        timerInterval = setInterval(() => {
+            timerSeconds--;
+            if (timerSeconds <= 0) {
+                clearInterval(timerInterval);
+                timerInterval = null;
+                timerSeconds = 0;
+                alert('⏰ Pomodoro complete! Take a 5-minute break.');
+            }
+            updateTimerDisplay();
+        }, 1000);
+    }
+
+    function pauseTimer() {
+        clearInterval(timerInterval);
+        timerInterval = null;
+    }
+
+    function resetTimer() {
+        pauseTimer();
+        timerSeconds = 25 * 60;
+        updateTimerDisplay();
+    }
+
+    function updateTimerDisplay() {
+        const mins = Math.floor(timerSeconds / 60);
+        const secs = timerSeconds % 60;
+        document.getElementById('timer').textContent = `${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
+    }
+
+    // Init
+    loadState();
+</script>
+</body>
+</html>

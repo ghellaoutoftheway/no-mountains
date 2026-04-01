@@ -1,0 +1,787 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Contracts Reverse Quiz — Define the Elements</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        :root {
+            --navy: #001a4d;
+            --deep-blue: #0d2963;
+            --bright-blue: #2563eb;
+            --accent-gold: #fbbf24;
+            --light-text: #e5e7eb;
+            --light-gray: #d1d5db;
+            --success: #10b981;
+            --warning: #f59e0b;
+            --danger: #ef4444;
+            --dark-gray: #374151;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            background-color: var(--navy);
+            color: var(--light-text);
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        header {
+            background: linear-gradient(135deg, var(--deep-blue) 0%, var(--navy) 100%);
+            padding: 30px 20px;
+            border-bottom: 3px solid var(--accent-gold);
+            margin-bottom: 30px;
+            border-radius: 8px;
+            text-align: center;
+        }
+
+        header h1 {
+            font-size: 1.8em;
+            margin-bottom: 8px;
+            color: var(--accent-gold);
+        }
+
+        header p {
+            font-size: 0.9em;
+            color: var(--light-gray);
+        }
+
+        .stats-bar {
+            display: flex;
+            justify-content: space-around;
+            background: var(--deep-blue);
+            border: 2px solid var(--bright-blue);
+            border-radius: 8px;
+            padding: 16px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .stat { text-align: center; }
+        .stat-num { font-size: 1.8em; font-weight: 700; color: var(--accent-gold); }
+        .stat-label { font-size: 0.75em; color: var(--light-gray); text-transform: uppercase; letter-spacing: 0.5px; }
+
+        .progress-bar {
+            width: 100%;
+            height: 8px;
+            background: var(--dark-gray);
+            border-radius: 4px;
+            margin-bottom: 25px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--accent-gold), var(--success));
+            border-radius: 4px;
+            transition: width 0.4s ease;
+        }
+
+        /* Rule Group Card */
+        .rule-group {
+            background: var(--deep-blue);
+            border: 2px solid var(--bright-blue);
+            border-radius: 10px;
+            padding: 28px;
+            margin-bottom: 20px;
+        }
+
+        .rule-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 8px;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .rule-title {
+            color: var(--accent-gold);
+            font-weight: 700;
+            font-size: 1.15em;
+        }
+
+        .rule-step-badge {
+            background: var(--bright-blue);
+            color: #fff;
+            font-size: 0.7em;
+            font-weight: 700;
+            padding: 3px 10px;
+            border-radius: 12px;
+            letter-spacing: 0.5px;
+        }
+
+        .rule-element-count {
+            color: var(--light-gray);
+            font-size: 0.85em;
+            margin-bottom: 18px;
+        }
+
+        /* Section Number Input */
+        .section-row {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 20px;
+            padding: 12px 14px;
+            background: rgba(251, 191, 36, 0.08);
+            border: 1px dashed var(--accent-gold);
+            border-radius: 6px;
+        }
+
+        .section-label {
+            color: var(--accent-gold);
+            font-weight: 700;
+            font-size: 0.85em;
+            white-space: nowrap;
+        }
+
+        .section-input {
+            flex: 1;
+            max-width: 200px;
+            padding: 8px 12px;
+            border: 2px solid var(--dark-gray);
+            border-radius: 6px;
+            background: rgba(0, 0, 0, 0.3);
+            color: var(--light-text);
+            font-size: 0.9em;
+            font-family: 'Inter', sans-serif;
+            transition: border-color 0.3s;
+        }
+
+        .section-input:focus { outline: none; border-color: var(--accent-gold); }
+        .section-input.correct { border-color: var(--success); background: rgba(16, 185, 129, 0.1); color: var(--success); }
+        .section-input.incorrect { border-color: var(--danger); background: rgba(239, 68, 68, 0.1); }
+
+        .section-answer {
+            color: var(--success);
+            font-size: 0.85em;
+            font-weight: 600;
+            display: none;
+            margin-left: 8px;
+        }
+
+        .section-answer.show { display: inline; }
+
+        /* Element Rows */
+        .element-row {
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+            margin-bottom: 14px;
+            padding: 12px 14px;
+            background: rgba(0, 26, 77, 0.5);
+            border-radius: 6px;
+        }
+
+        .element-number {
+            color: var(--accent-gold);
+            font-weight: 700;
+            min-width: 28px;
+            padding-top: 8px;
+        }
+
+        .element-body { flex: 1; }
+
+        .element-term {
+            font-weight: 600;
+            color: #fff;
+            font-size: 0.95em;
+            margin-bottom: 6px;
+        }
+
+        .ie-input {
+            width: 100%;
+            padding: 10px 12px;
+            border: 2px solid var(--dark-gray);
+            border-radius: 6px;
+            background: rgba(0, 0, 0, 0.3);
+            color: var(--light-text);
+            font-size: 0.9em;
+            font-family: 'Inter', sans-serif;
+            transition: border-color 0.3s;
+        }
+
+        .ie-input:focus { outline: none; border-color: var(--accent-gold); }
+        .ie-input.correct { border-color: var(--success); background: rgba(16, 185, 129, 0.1); color: var(--success); }
+        .ie-input.incorrect { border-color: var(--danger); background: rgba(239, 68, 68, 0.1); }
+
+        .ie-placeholder {
+            font-size: 0.8em;
+            color: #6b7280;
+            margin-top: 2px;
+        }
+
+        .ie-answer {
+            color: var(--success);
+            font-size: 0.83em;
+            font-weight: 600;
+            margin-top: 5px;
+            display: none;
+            line-height: 1.5;
+        }
+
+        .ie-answer.show { display: block; }
+
+        /* Buttons */
+        .btn {
+            padding: 10px 22px;
+            border: none;
+            border-radius: 6px;
+            font-size: 0.95em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .btn-primary { background: var(--bright-blue); color: #fff; }
+        .btn-primary:hover { background: #1d4ed8; transform: translateY(-2px); box-shadow: 0 4px 12px rgba(37, 99, 235, 0.4); }
+        .btn-success { background: var(--success); color: #fff; }
+        .btn-success:hover { background: #059669; transform: translateY(-2px); }
+        .btn-gold { background: var(--accent-gold); color: var(--navy); }
+        .btn-gold:hover { background: #f59e0b; transform: translateY(-2px); }
+
+        .nav-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 20px;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .nav-label { color: var(--light-gray); font-size: 0.85em; }
+
+        /* Results */
+        .results {
+            text-align: center;
+            padding: 50px 20px;
+        }
+
+        .results h2 { color: var(--accent-gold); font-size: 2em; margin-bottom: 12px; }
+        .results .big-score { font-size: 3.5em; font-weight: 700; color: var(--accent-gold); margin: 15px 0; }
+        .results .sub { color: var(--light-gray); font-size: 1.05em; margin-bottom: 25px; }
+
+        /* Back link */
+        .back-link {
+            display: inline-block;
+            color: var(--accent-gold);
+            text-decoration: none;
+            font-size: 0.85em;
+            margin-bottom: 15px;
+            opacity: 0.8;
+        }
+
+        .back-link:hover { opacity: 1; text-decoration: underline; }
+
+        @media (max-width: 600px) {
+            header h1 { font-size: 1.4em; }
+            .rule-group { padding: 18px; }
+            .section-row { flex-direction: column; align-items: flex-start; }
+            .section-input { max-width: 100%; }
+        }
+    </style>
+
+    <style>
+    .hub-nav {
+        position: fixed;
+        top: 0; left: 0; right: 0;
+        z-index: 9999;
+        background: rgba(10,10,46,0.96);
+        backdrop-filter: blur(10px);
+        border-bottom: 1px solid rgba(255,255,255,0.08);
+        padding: 0.55rem 1.2rem;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1rem;
+        font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    }
+    .hub-nav a.hub-home {
+        color: #c4b5fd;
+        text-decoration: none;
+        font-weight: 700;
+        font-size: 0.85rem;
+        letter-spacing: 0.02em;
+        white-space: nowrap;
+    }
+    .hub-nav a.hub-home:hover { color: #fff; }
+    .hub-nav-links {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.4rem 0.8rem;
+        justify-content: flex-end;
+    }
+    .hub-nav-links a {
+        color: #a0a0c0;
+        text-decoration: none;
+        font-size: 0.75rem;
+        white-space: nowrap;
+        padding: 0.2rem 0.5rem;
+        border-radius: 6px;
+        transition: background 0.15s, color 0.15s;
+    }
+    .hub-nav-links a:hover { background: rgba(255,255,255,0.08); color: #fff; }
+    .hub-nav-links a.active { color: #fbbf24; font-weight: 600; }
+    body { padding-top: 42px !important; }
+    @media(max-width:600px){
+        .hub-nav-links { display: none; }
+    }
+    </style>
+
+</head>
+<body>
+<div class="hub-nav">
+        <a class="hub-home" href="index.html">i'yanna's no mountains ✦</a>
+        <div class="hub-nav-links">
+            <a href="index.html">🏠 Hub</a>
+            <a href="crim_law_quiz.html">Crim Quiz</a>
+            <a href="causation_quiz.html">Causation</a>
+            <a href="Rule-Flashcards.html">Crim Cards</a>
+            <a href="Exam-Writer-Simulator.html">Exam Writer</a>
+            <a href="herbert_language_guide.html">Herbert Guide</a>
+            <a href="crim_intoxication_causation_notes.html">Intox Notes</a>
+            <a href="contracts_study_tool.html">Contracts</a>
+            <a href="Contracts-Rule-Order.html">Rule Order</a>
+            <a href="contracts_reverse_quiz.html" class="active">Reverse Quiz</a>
+            <a href="property_quiz.html">Property Quiz</a>
+            <a href="property_mc.html">PROPERTY MC</a>
+            <a href="conlaw_quiz.html">Con Law Quiz</a>
+            <a href="conlaw_flashcards.html">Con Law Cards</a>
+            <a href="conlaw_rules.html">Con Law Rules</a>
+            <a href="exam_prep_checklists.html">Checklists</a>
+            <a href="exam_study_plan.html">Study Plan</a>
+            <a href="Mastery-Analytics.html">Mastery</a>
+        </div>
+    </div>
+    <div class="container">
+        
+        <header>
+            <h1>Reverse Quiz: Define the Elements</h1>
+            <p>You see the legal term — type what it means (i.e.) and the section number</p>
+            <p style="font-size:0.8em; margin-top:8px; color:#9ca3af;">Prof. Thomas's Contracts Framework | Howard University School of Law</p>
+        </header>
+
+        <div class="stats-bar">
+            <div class="stat"><div class="stat-num" id="correctCount">0</div><div class="stat-label">Correct</div></div>
+            <div class="stat"><div class="stat-num" id="missedCount">0</div><div class="stat-label">Missed</div></div>
+            <div class="stat"><div class="stat-num" id="ruleLabel">Step I</div><div class="stat-label" id="groupLabel">Good</div></div>
+        </div>
+
+        <div class="progress-bar"><div class="progress-fill" id="progressFill" style="width:0%"></div></div>
+
+        <div id="quizArea"></div>
+    </div>
+
+    <script>
+        const ruleGroups = [
+            {
+                title: "GOOD",
+                section: "§2-105(1)",
+                citation: "3 Sub-elements, All Necessary",
+                step: "I",
+                elements: [
+                    { term: "Things", ie: "tangible and touchable item (including those that are manufactured)" },
+                    { term: "Moveable", ie: "not fixed to land (transferable, portable, can be shipped)" },
+                    { term: "At the time of identification", ie: "when the contract is made for already existing and identified goods §2-501(1)(a)" }
+                ]
+            },
+            {
+                title: "TRANSACTION",
+                section: "§2-106(1)",
+                citation: "4 Sub-elements, All Necessary",
+                step: "I",
+                elements: [
+                    { term: "Agreement where they are contemplating", ie: "a meeting of the minds about the same thing at the same time (mutual assent)" },
+                    { term: "The passing of title", ie: "transfer of ownership from seller to buyer with no expectation of ever getting it back" },
+                    { term: "From the seller to the buyer", ie: "from the person who owns the title to the person who wants the title" },
+                    { term: "For a price", ie: "an amount payable by money, services, or property" }
+                ]
+            },
+            {
+                title: "PREDOMINATE PURPOSE TEST",
+                section: "Totality of Circumstances",
+                citation: "5 Factors, None Dispositive",
+                step: "I",
+                elements: [
+                    { term: "Language of the contract", ie: "the communication between the offeror and the offeree" },
+                    { term: "Nature of the business of the supplier", ie: "what the supplier specializes in" },
+                    { term: "Intrinsic value of the agreement", ie: "how much money was allocated" },
+                    { term: "Gravamen of the complaint", ie: "where the complaint arises" },
+                    { term: "Intensity of labor", ie: "was there more time spent on goods or services" }
+                ]
+            },
+            {
+                title: "OFFER",
+                section: "R2d §24",
+                citation: "7 Elements, All Necessary",
+                step: "II",
+                elements: [
+                    { term: "Manifestation", ie: "tangible and perceived expression shown through words (oral or written), conduct, and context" },
+                    { term: "Of willingness", ie: "present intent to conclude the deal now" },
+                    { term: "To enter into a bargain", ie: "an exchange of this for that" },
+                    { term: "Justify", ie: "sufficient detail for the court to provide remedy if there has been a breach" },
+                    { term: "Another person", ie: "the specific another to whom the speaker is speaking" },
+                    { term: "Assent is invited", ie: "an invitation to say yes or no" },
+                    { term: "Conclude the deal", ie: "the offeror has said everything that needs to be said to the offeree" }
+                ]
+            },
+            {
+                title: "FIRM OFFER",
+                section: "UCC §2-205",
+                citation: "6 Elements, All Necessary",
+                step: "II",
+                elements: [
+                    { term: "Offer by a merchant", ie: "a bargain made by a person who deals in goods of some kind" },
+                    { term: "To buy or sell goods", ie: "to gain or give possession of a tangible thing" },
+                    { term: "In a signed writing", ie: "written words that are tangible or perceptible by another" },
+                    { term: "Which gives assurance", ie: "definite understanding" },
+                    { term: "Held open", ie: "there is not an immediate need for a promise or performance by the offeree" },
+                    { term: "Time stated not exceeding three months", ie: "defined by the offeror or within a period of three months" }
+                ]
+            },
+            {
+                title: "ACCEPTANCE",
+                section: "Common Law",
+                citation: "5 Elements, All Necessary",
+                step: "II",
+                elements: [
+                    { term: "Manifestation", ie: "tangible and perceived expression shown through words (oral or written), conduct, and context" },
+                    { term: "Unequivocal assent", ie: "an agreement to the same bargain proposed by offeror without any conditional or stipulating language" },
+                    { term: "By the offeree", ie: "the targeted another who holds the power of acceptance" },
+                    { term: "To the terms", ie: "to all the material terms of the offer specified by the offeror without adding or changing anything" },
+                    { term: "In the manner invited", ie: "the mode of acceptance specified by the offeror" }
+                ]
+            },
+            {
+                title: "DIRECT REVOCATION",
+                section: "Common Law",
+                citation: "4 Elements, All Necessary",
+                step: "II",
+                elements: [
+                    { term: "Manifestation", ie: "tangible and perceived expression" },
+                    { term: "Unwillingness", ie: "present intent NOT to go through with the deal" },
+                    { term: "By the offeror", ie: "the person who originally made the offer" },
+                    { term: "To enter into a proposed bargain", ie: "to proceed with the exchange previously offered" }
+                ]
+            },
+            {
+                title: "COUNTEROFFER",
+                section: "Common Law",
+                citation: "7 Elements, All Necessary",
+                step: "II",
+                elements: [
+                    { term: "An offer", ie: "a new proposal with all elements of an offer" },
+                    { term: "By the offeree", ie: "the person who received the original offer" },
+                    { term: "To the offeror", ie: "directed back to the original proposer" },
+                    { term: "Relating to the same matter", ie: "concerning the same subject as the original offer" },
+                    { term: "Substituted", ie: "a replacement set of terms" },
+                    { term: "Bargain", ie: "an exchange of this for that" },
+                    { term: "Differing from the original offer", ie: "with changed or new terms from what the offeror proposed" }
+                ]
+            },
+            {
+                title: "CONSIDERATION",
+                section: "Common Law",
+                citation: "2 Elements, Both Necessary",
+                step: "II",
+                elements: [
+                    { term: "Bargained for", ie: "the returned promise was induced by the original promise — requires inducement and awareness" },
+                    { term: "Legal detriment", ie: "did the offeree agree to do something they were not otherwise legally required to do, or forbear from doing something they had a legal right to do? (Hamer v. Sidway)" }
+                ]
+            },
+            {
+                title: "BARGAINED-FOR",
+                section: "Common Law",
+                citation: "2 Sub-elements, Both Necessary",
+                step: "II",
+                elements: [
+                    { term: "Inducement", ie: "to motivate the party to give something of value to the other or to take an action" },
+                    { term: "Awareness", ie: "to be cognizant of, anticipate, request, or rely upon the promise" }
+                ]
+            },
+            {
+                title: "LEGAL DETRIMENT — HAMER v. SIDWAY",
+                section: "Common Law — 3-Step Test",
+                citation: "Affirmative to Any One Satisfies",
+                step: "II",
+                elements: [
+                    { term: "Seek a detriment from the offeree", ie: "did the offeror seek harm or loss from the offeree?" },
+                    { term: "Seek a selfish benefit unto himself", ie: "if no detriment, did the offeror seek a personal benefit?" },
+                    { term: "Action or forbearance", ie: "did the offeree do something not legally obligated to do, or forbear from something they had a right to do?" }
+                ]
+            },
+            {
+                title: "STATUTE OF FRAUDS",
+                section: "UCC §2-201(1)",
+                citation: "4 Elements",
+                step: "III",
+                elements: [
+                    { term: "$500 or more", ie: "the threshold dollar amount triggering the writing requirement" },
+                    { term: "Sufficient writing", ie: "a written document that meets minimum requirements" },
+                    { term: "Indicate a contract for sale", ie: "the writing must show that a contract for sale has been made between the parties" },
+                    { term: "Signed by party against whom enforcement is sought", ie: "the signature of the person being held to the contract" }
+                ]
+            },
+            {
+                title: "MUTUAL MISTAKE",
+                section: "R2d §152",
+                citation: "4 Elements",
+                step: "III",
+                elements: [
+                    { term: "Shared error of fact at time of contracting", ie: "at the time of contracting, the parties shared an error of fact" },
+                    { term: "Basic assumption", ie: "the erroneous fact was a basic assumption on which the contract was made" },
+                    { term: "Material effect on agreed exchange", ie: "the mistake made a material effect on the agreed exchange of performances" },
+                    { term: "Did not bear the risk", ie: "the adversely affected party must not have borne the risk of the mistake" }
+                ]
+            },
+            {
+                title: "UNILATERAL MISTAKE",
+                section: "R2d §153",
+                citation: "5 Elements",
+                step: "III",
+                elements: [
+                    { term: "Error concerns a fact", ie: "the error is about an actual fact, not opinion" },
+                    { term: "Basic assumption", ie: "the fact is a basic assumption on which the mistaken party made the contract" },
+                    { term: "Material effect adverse to mistaken party", ie: "the mistake has a material effect on the exchange, adverse to the mistaken party" },
+                    { term: "Does not bear the risk", ie: "the mistaken party must not bear the risk of the mistake" },
+                    { term: "Equities favor relief", ie: "the equities favor releasing the mistaken party outweigh the need to uphold reasonable expectations" }
+                ]
+            },
+            {
+                title: "INTEGRATION",
+                section: "R2d §209",
+                citation: "3 Elements, All Necessary",
+                step: "IV",
+                elements: [
+                    { term: "A final written expression", ie: "a concluding statement of all agreed terms, in paper or electronic form" },
+                    { term: "One or more terms", ie: "more than zero terms" },
+                    { term: "Intended by parties to be final", ie: "the terms reflect a final agreement, not ongoing negotiation" }
+                ]
+            },
+            {
+                title: "DEGREE OF INTEGRATION",
+                section: "Totality of Circumstances",
+                citation: "7 Factors, None Dispositive",
+                step: "IV",
+                elements: [
+                    { term: "Merger/integration clauses", ie: "clause stating the agreement is complete and exclusive" },
+                    { term: "Extent of negotiations", ie: "multiple drafts or detailed bargaining" },
+                    { term: "Sophistication of parties", ie: "experienced or legally savvy" },
+                    { term: "Disclaimer clauses", ie: "denies reliance on outside terms" },
+                    { term: "Fine print or hidden clauses", ie: "important terms buried in small print" },
+                    { term: "Involvement of lawyers", ie: "attorneys participated in forming the contract" },
+                    { term: "Omitted term parties would normally include", ie: "term like arbitration usually written down" }
+                ]
+            },
+            {
+                title: "GRATUITOUS PROMISE",
+                section: "Common Law",
+                citation: "4 Elements",
+                step: "VIII",
+                elements: [
+                    { term: "Merely gratuitous", ie: "something given freely out of compassion" },
+                    { term: "Gift promises", ie: "promise to award someone" },
+                    { term: "Cannot be seen as consideration", ie: "not fulfilling the element of a bargain for a legal detriment" },
+                    { term: "Unless it has been delivered", ie: "within the possession of the rightful owner after being moved to the same location" }
+                ]
+            },
+            {
+                title: "PROMISSORY ESTOPPEL",
+                section: "R2d §90",
+                citation: "6 Elements",
+                step: "VIII",
+                elements: [
+                    { term: "A promise", ie: "a guarantee" },
+                    { term: "Made by the promisor", ie: "a guarantee created by the person who is the master of the promise" },
+                    { term: "Reasonably expect promisee to act", ie: "prompting the promisee to move on to the promise given" },
+                    { term: "In fact induce action or forbearance", ie: "creating an act on the part of the promisee" },
+                    { term: "Detriment", ie: "a loss of the ability to do something or have something" },
+                    { term: "Enforces to avoid injustice", ie: "applying the intention to act so as to not create an unjust act" }
+                ]
+            }
+        ];
+
+        let state = {
+            index: 0,
+            correct: 0,
+            incorrect: 0,
+            totalBlanks: ruleGroups.reduce((s, g) => s + g.elements.length + 1, 0) // +1 for section per group
+        };
+
+        function render() {
+            if (state.index >= ruleGroups.length) {
+                showResults();
+                return;
+            }
+
+            const g = ruleGroups[state.index];
+            const pct = Math.round((state.index / ruleGroups.length) * 100);
+            document.getElementById('progressFill').style.width = pct + '%';
+            document.getElementById('ruleLabel').textContent = 'Step ' + g.step;
+            document.getElementById('groupLabel').textContent = g.title;
+
+            let html = '<div class="rule-group">';
+            html += '<div class="rule-header"><span class="rule-title">' + g.title + '</span>';
+            html += '<span class="rule-step-badge">STEP ' + g.step + '</span></div>';
+            html += '<div class="rule-element-count">' + g.citation + '</div>';
+
+            // Section number input
+            html += '<div class="section-row">';
+            html += '<span class="section-label">SECTION #:</span>';
+            html += '<input type="text" class="section-input" id="sectionInput" placeholder="e.g., §2-105(1)" autocomplete="off">';
+            html += '<span class="section-answer" id="sectionAnswer">✓ ' + g.section + '</span>';
+            html += '</div>';
+
+            // Element rows — term visible, i.e. is the blank
+            g.elements.forEach((el, idx) => {
+                html += '<div class="element-row">';
+                html += '<div class="element-number">(' + (idx + 1) + ')</div>';
+                html += '<div class="element-body">';
+                html += '<div class="element-term">' + el.term + '</div>';
+                html += '<input type="text" class="ie-input" id="ie-' + idx + '" placeholder="i.e., what does this mean?" autocomplete="off">';
+                html += '<div class="ie-answer" id="ieAnswer-' + idx + '">✓ i.e., ' + el.ie + '</div>';
+                html += '</div></div>';
+            });
+
+            html += '<div class="nav-row">';
+            html += '<span class="nav-label">Rule ' + (state.index + 1) + ' of ' + ruleGroups.length + '</span>';
+            html += '<div><button class="btn btn-primary" id="checkBtn" onclick="checkAnswers()">Check Answers</button>';
+            html += ' <button class="btn btn-success" id="nextBtn" onclick="nextGroup()" style="display:none;">Next Rule →</button></div>';
+            html += '</div></div>';
+
+            document.getElementById('quizArea').innerHTML = html;
+
+            // Focus section input
+            document.getElementById('sectionInput').focus();
+
+            // Enter key navigation
+            const allInputs = document.querySelectorAll('.section-input, .ie-input');
+            allInputs.forEach((input, i) => {
+                input.addEventListener('keydown', function(e) {
+                    if (e.key === 'Enter') {
+                        e.preventDefault();
+                        if (i < allInputs.length - 1) {
+                            allInputs[i + 1].focus();
+                        } else {
+                            checkAnswers();
+                        }
+                    }
+                });
+            });
+        }
+
+        function normalize(str) {
+            return str.toLowerCase().trim()
+                .replace(/[§\-–—()\/\\.,;:'"!?]/g, ' ')
+                .replace(/\s+/g, ' ')
+                .trim();
+        }
+
+        function scoreMatch(userStr, correctStr) {
+            const u = normalize(userStr);
+            const c = normalize(correctStr);
+            if (u === c) return 1;
+            if (u.length === 0) return 0;
+
+            // Check if key words match
+            const cWords = c.split(' ').filter(w => w.length > 2);
+            if (cWords.length === 0) return u === c ? 1 : 0;
+            const matched = cWords.filter(w => u.includes(w)).length;
+            return matched / cWords.length;
+        }
+
+        function checkAnswers() {
+            const g = ruleGroups[state.index];
+
+            // Check section
+            const secInput = document.getElementById('sectionInput');
+            const secAnswer = document.getElementById('sectionAnswer');
+            const secScore = scoreMatch(secInput.value, g.section);
+            secInput.disabled = true;
+
+            if (secScore >= 0.5) {
+                secInput.classList.add('correct');
+                secInput.value = g.section;
+                state.correct++;
+            } else {
+                secInput.classList.add('incorrect');
+                secAnswer.classList.add('show');
+                state.incorrect++;
+            }
+
+            // Check each i.e.
+            g.elements.forEach((el, idx) => {
+                const input = document.getElementById('ie-' + idx);
+                const answer = document.getElementById('ieAnswer-' + idx);
+                const score = scoreMatch(input.value, el.ie);
+                input.disabled = true;
+
+                if (score >= 0.4) {
+                    input.classList.add('correct');
+                    input.value = 'i.e., ' + el.ie;
+                    state.correct++;
+                } else {
+                    input.classList.add('incorrect');
+                    answer.classList.add('show');
+                    state.incorrect++;
+                }
+            });
+
+            document.getElementById('correctCount').textContent = state.correct;
+            document.getElementById('missedCount').textContent = state.incorrect;
+
+            document.getElementById('checkBtn').style.display = 'none';
+            document.getElementById('nextBtn').style.display = 'inline-block';
+        }
+
+        function nextGroup() {
+            state.index++;
+            render();
+        }
+
+        function showResults() {
+            const total = state.correct + state.incorrect;
+            const pct = Math.round((state.correct / total) * 100);
+            document.getElementById('progressFill').style.width = '100%';
+
+            let grade = '';
+            if (pct >= 90) grade = 'Outstanding!';
+            else if (pct >= 75) grade = 'Strong Work!';
+            else if (pct >= 60) grade = 'Getting There!';
+            else grade = 'Keep Drilling!';
+
+            document.getElementById('quizArea').innerHTML =
+                '<div class="results">' +
+                '<h2>' + grade + '</h2>' +
+                '<div class="sub">' + state.correct + ' correct out of ' + total + ' blanks across ' + ruleGroups.length + ' rules</div>' +
+                '<div class="big-score">' + pct + '%</div>' +
+                '<button class="btn btn-gold" onclick="restart()" style="margin-top:20px;">Start Over</button>' +
+                '</div>';
+        }
+
+        function restart() {
+            state.index = 0;
+            state.correct = 0;
+            state.incorrect = 0;
+            document.getElementById('correctCount').textContent = '0';
+            document.getElementById('missedCount').textContent = '0';
+            render();
+        }
+
+        // Init
+        render();
+    </script>
+</body>
+</html>
